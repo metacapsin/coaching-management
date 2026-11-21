@@ -3,7 +3,7 @@ import { NoticesCard, MaterialCard } from '../ui/HomeCards';
 import { BannerButton, HomeBanner, KpiCard } from '../ui/HomeBlocks';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
-import { CalendarCheck, Clock, Award, Users, Layers, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { CalendarCheck, Clock, Award, Users, Layers, AlertTriangle, CheckCircle2, CalendarX } from 'lucide-react';
 import { plural } from '../utils/helpers';
 
 interface TeacherHomeViewProps {
@@ -274,23 +274,37 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
 
         {/* Upcoming tests (the card is as tall as the left column: no blank space under it) */}
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+          {/* green when there are tests coming, red when there is none (the icon says it too) */}
           <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-            <Award className="w-4 h-4 text-amber-600" />
+            <Award className={`w-4 h-4 ${upcomingExams.length === 0 ? 'text-rose-500' : 'text-emerald-600'}`} />
             <h3 className="text-sm font-semibold text-slate-900">Upcoming Tests</h3>
+            <span
+              className={`ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                upcomingExams.length === 0 ? 'bg-rose-500/15 text-rose-600' : 'bg-emerald-500/15 text-emerald-600'
+              }`}
+            >
+              {upcomingExams.length === 0 ? 'None' : `${upcomingExams.length} coming`}
+            </span>
           </div>
           {upcomingExams.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center py-8 text-center text-xs text-slate-500">
-              <CheckCircle2 className="w-6 h-6 text-emerald-400 mx-auto mb-1" />
-              No upcoming tests.
+            <div className="flex-1 flex flex-col items-center justify-center py-8 px-4 text-center text-xs">
+              <span className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-500 flex items-center justify-center mb-2">
+                <CalendarX className="w-6 h-6" />
+              </span>
+              <span className="font-semibold text-rose-600">No upcoming tests</span>
+              <span className="mt-0.5 text-slate-500">No test is added yet.</span>
             </div>
           ) : (
             <div className="divide-y divide-slate-100 flex-1">
               {upcomingExams.map(exam => (
-                <div key={exam.id} className="p-3 text-xs">
-                  <span className="font-semibold text-slate-900 block">{exam.title}</span>
-                  <span className="text-[11px] text-slate-500">
-                    {exam.batchName} · {formatDate(exam.date)} · Max {exam.maxMarks}
-                  </span>
+                <div key={exam.id} className="p-3 text-xs flex items-start gap-2.5 border-l-4 border-emerald-500">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <span className="font-semibold text-slate-900 block">{exam.title}</span>
+                    <span className="text-[11px] text-slate-500">
+                      {exam.batchName} · {formatDate(exam.date)} · Max {exam.maxMarks}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
