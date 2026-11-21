@@ -546,6 +546,9 @@ html:not(.dark) .ac-modal .text-emerald-400 { color: #059669; }
 html:not(.dark) .ac-modal .text-rose-400, html:not(.dark) .ac-modal .text-rose-200 { color: #be123c; }
 html:not(.dark) .ac-modal [class*="border-white/"] { border-color: #e2e8f0; }
 html:not(.dark) .ac-modal [class*="bg-white/"] { background-color: rgb(15 23 42 / 0.06); }
+/* the line and the arrow between the numbered steps (they are white in dark mode) */
+html:not(.dark) .ac-modal .bg-white\/25 { background-color: #cbd5e1; }
+html:not(.dark) .ac-modal [class*="text-white/"] { color: #94a3b8; }
 html:not(.dark) .ac-modal [class*="bg-rose-500/10"] { background-color: #fff1f2; }
 html:not(.dark) .ac-modal [class*="border-rose-400/"] { border-color: #fda4af; }
 /* what stays white: the text on an orange button or on a coloured circle */
