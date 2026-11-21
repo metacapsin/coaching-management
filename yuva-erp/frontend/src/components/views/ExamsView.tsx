@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam, Student } from '../../types';
 import { fillTemplate, formatDate, rankOf, toLocalISODate } from '../utils/helpers';
@@ -22,6 +22,14 @@ export const ExamsView: React.FC = () => {
   const [admitExam, setAdmitExam] = useState<Exam | null>(null);
 
   const [selectedExamId, setSelectedExamId] = useState(exams[0]?.id || '');
+  // a test that was just made is at the top of the list (the newest first): it is chosen at once, so the panel on the right shows it
+  const pickNewest = useRef(false);
+  useEffect(() => {
+    if (pickNewest.current && exams[0]) {
+      setSelectedExamId(exams[0].id);
+      pickNewest.current = false;
+    }
+  }, [exams]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [examQuery, setExamQuery] = useState('');
   const q = examQuery.trim().toLowerCase();
@@ -545,6 +553,7 @@ export const ExamsView: React.FC = () => {
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}
           onSuccess={(told, mayTell, waitingFor) => {
+            pickNewest.current = true;
             setScheduledNotice(waitingFor ? `Test scheduled. Waiting for ${waitingFor} to confirm the date. After that, press "Tell parents about this test" to tell the parents and the students.` : !mayTell ? 'Test scheduled. The parents were not told: only the teacher of this subject (or the principal) tells the parents about a test.' : told > 0 ? `Test scheduled. The ${told} student${told === 1 ? '' : 's'} and the parent${told === 1 ? '' : 's'} were told: it is in their bell and on their Notice Board. The message to the parents also waits in Parent Broadcasts for WhatsApp.` : 'Test scheduled. There is no student in this batch yet, so nobody was told.');
             setTimeout(() => setScheduledNotice(''), 7000);
           }}
