@@ -165,6 +165,8 @@ describe('Library: the principal adds the books, everybody reads them', () => {
     for (const token of [admin, teacher, student]) {
       const view = (await call('GET', '/api/sync', null, token))[1].institute;
       assert.deepEqual(view.books.map((b: any) => b.title).sort(), ['Chemistry', 'Physics']);
+      // the newest book is the first one (also after a reload: the server keeps the newest first)
+      assert.deepEqual(view.books.map((b: any) => b.title), ['Chemistry', 'Physics']);
     }
   });
 

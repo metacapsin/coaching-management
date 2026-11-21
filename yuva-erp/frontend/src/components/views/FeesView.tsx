@@ -709,7 +709,8 @@ export const FeesView: React.FC<FeesViewProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {courses.map(course => {
+              {/* newest first: a program that was just made is the first one (they are stored oldest first) */}
+              {[...courses].reverse().map(course => {
                 const usage = courseUsage(course);
                 return (
                   <div key={course.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">

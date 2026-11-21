@@ -37,7 +37,7 @@ export const LISTS = [
 ];
 
 // The app shows the newest first for these lists
-const NEWEST_FIRST = new Set(['students', 'attendance', 'transactions', 'exams', 'notificationLogs', 'enquiries', 'announcements', 'materials', 'expenses', 'salaries', 'leaveRequests']);
+const NEWEST_FIRST = new Set(['students', 'attendance', 'transactions', 'exams', 'notificationLogs', 'enquiries', 'announcements', 'materials', 'expenses', 'salaries', 'leaveRequests', 'books']);
 
 export const DEFAULT_ORG = 'default'; // the coaching whose data lives in the plain collection names
 export const PLATFORM_ORG = '__platform__'; // the super admins (they have no institute data)

@@ -439,7 +439,8 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
   const pending = users.filter(u => u.status === 'pending');
   const [memberQuery, setMemberQuery] = useState('');
   const mq = memberQuery.trim().toLowerCase();
-  const allMembers = users.filter(u => u.status !== 'pending');
+  // the own account first, then the newest account first (the server sends them oldest first)
+  const allMembers = [...users.filter(u => u.status !== 'pending')].reverse().sort((a, b) => Number(b.id === user?.id) - Number(a.id === user?.id));
   const members = allMembers.filter(u => !mq || `${u.name} ${u.email} ${u.phone ?? ''}`.toLowerCase().includes(mq));
   const studentsWithoutAccount = students.filter(s => !users.some(u => u.studentId === s.id && !u.isParent));
   const studentsWithoutParent = students.filter(s => !users.some(u => u.studentId === s.id && u.isParent));
