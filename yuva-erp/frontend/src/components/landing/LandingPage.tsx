@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { useEscape } from '../ui/useEscape';
 import {
   GraduationCap,
@@ -404,6 +405,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <ThemeToggle defaultTheme="dark" className="lp-theme" />
             <button type="button" onClick={openRegister} className="px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-lg transition-colors">
               {tr('Add coaching')}
             </button>

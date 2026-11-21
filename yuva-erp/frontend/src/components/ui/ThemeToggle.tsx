@@ -14,8 +14,8 @@ const stored = (): Theme | null => {
   }
 };
 
-const preferred = (): Theme =>
-  stored() ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const preferred = (fallback?: Theme): Theme =>
+  stored() ?? fallback ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 const apply = (theme: Theme) => document.documentElement.classList.toggle('dark', theme === 'dark');
 
@@ -30,8 +30,9 @@ if (typeof window !== 'undefined') {
 }
 
 // Sun / moon button: switches between the light and the dark look, remembered in this browser
-export const ThemeToggle: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const [theme, setTheme] = useState<Theme>(preferred);
+// defaultTheme: the look for somebody who never chose one (the home page starts dark); the choice of the person is remembered
+export const ThemeToggle: React.FC<{ className?: string; defaultTheme?: Theme }> = ({ className = '', defaultTheme }) => {
+  const [theme, setTheme] = useState<Theme>(() => preferred(defaultTheme));
 
   useEffect(() => {
     apply(theme);
