@@ -272,19 +272,19 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
           </div>
         </div>
 
-        {/* Upcoming tests */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm h-fit">
+        {/* Upcoming tests (the card is as tall as the left column: no blank space under it) */}
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
           <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
             <Award className="w-4 h-4 text-amber-600" />
             <h3 className="text-sm font-semibold text-slate-900">Upcoming Tests</h3>
           </div>
           {upcomingExams.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
+            <div className="flex-1 flex flex-col items-center justify-center py-8 text-center text-xs text-slate-500">
               <CheckCircle2 className="w-6 h-6 text-emerald-400 mx-auto mb-1" />
               No upcoming tests.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 flex-1">
               {upcomingExams.map(exam => (
                 <div key={exam.id} className="p-3 text-xs">
                   <span className="font-semibold text-slate-900 block">{exam.title}</span>
