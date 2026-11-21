@@ -245,16 +245,16 @@
 .dark .auth-dark textarea::placeholder { color: #94a3b8; }
 .dark .auth-dark .bg-blue-600 { background-color: #f97316; }
 .dark .auth-dark .hover\:bg-blue-700:hover { background-color: #ea580c; }
-.dark .auth-dark .text-blue-600, .auth-dark .text-blue-700 { color: #fdba74; }
-.dark .auth-dark .text-blue-800, .auth-dark .text-blue-900 { color: #fed7aa; }
-.dark .auth-dark .bg-blue-50, .auth-dark [class*="bg-blue-50/"] { background-color: color-mix(in oklab, #f97316 18%, #1e293b); }
-.dark .auth-dark .border-blue-100, .auth-dark .border-blue-200 { border-color: color-mix(in oklab, #f97316 45%, #1e293b); }
-.dark .auth-dark .bg-rose-50, .auth-dark [class*="bg-rose-50/"] { background-color: color-mix(in oklab, var(--color-rose-500) 14%, #1e293b); }
+.dark .auth-dark .text-blue-600, .dark .auth-dark .text-blue-700 { color: #fdba74; }
+.dark .auth-dark .text-blue-800, .dark .auth-dark .text-blue-900 { color: #fed7aa; }
+.dark .auth-dark .bg-blue-50, .dark .auth-dark [class*="bg-blue-50/"] { background-color: color-mix(in oklab, #f97316 18%, #1e293b); }
+.dark .auth-dark .border-blue-100, .dark .auth-dark .border-blue-200 { border-color: color-mix(in oklab, #f97316 45%, #1e293b); }
+.dark .auth-dark .bg-rose-50, .dark .auth-dark [class*="bg-rose-50/"] { background-color: color-mix(in oklab, var(--color-rose-500) 14%, #1e293b); }
 .dark .auth-dark .border-rose-200 { border-color: color-mix(in oklab, var(--color-rose-500) 35%, #1e293b); }
-.dark .auth-dark .text-rose-600, .auth-dark .text-rose-700 { color: var(--color-rose-300); }
+.dark .auth-dark .text-rose-600, .dark .auth-dark .text-rose-700 { color: var(--color-rose-300); }
 .dark .auth-dark .bg-emerald-50 { background-color: color-mix(in oklab, var(--color-emerald-500) 14%, #1e293b); }
 .dark .auth-dark .border-emerald-200 { border-color: color-mix(in oklab, var(--color-emerald-500) 35%, #1e293b); }
-.dark .auth-dark .text-emerald-700, .auth-dark .text-emerald-800 { color: var(--color-emerald-300); }
+.dark .auth-dark .text-emerald-700, .dark .auth-dark .text-emerald-800 { color: var(--color-emerald-300); }
 
 /* coloured chips and notices: dark tint instead of a light pastel */
 .dark .bg-blue-50, .dark [class*="bg-blue-50/"] { background-color: color-mix(in oklab, var(--color-blue-500) 14%, #0f172a); }
@@ -528,3 +528,26 @@ html:not(.dark) #top .hover\:bg-white\/10:hover, html:not(.dark) #top .hover\:bg
 html:not(.dark) #top [class*="bg-sky-400/"] { background-color: rgb(249 115 22 / 0.1); }
 html:not(.dark) #top [class*="bg-black/20"] { background-color: #f1f5f9; }
 html:not(.dark) #top .border-white\/15 { border-color: #cbd5e1; }
+
+/* ---------- The "Add your coaching" window in LIGHT mode: white, like the other forms (dark mode is untouched) ---------- */
+html:not(.dark) .ac-modal { background-color: rgb(15 23 42 / 0.45); }
+html:not(.dark) .ac-modal [class*="bg-[#0f172a]"] { background-color: #ffffff; }
+html:not(.dark) .ac-modal [class*="bg-[#0b1220]"] { background-color: #f8fafc; }
+html:not(.dark) .ac-modal [class*="from-[#080f1e]"] { background-image: linear-gradient(to bottom, #fff7ed, #ffffff); }
+html:not(.dark) .ac-modal [class*="bg-[#080f1e]"] { background-color: #ffffff; } /* (the boxes to type in) */
+html:not(.dark) .ac-modal input { border-color: #cbd5e1; }
+html:not(.dark) .ac-modal .text-white { color: #0f172a; }
+html:not(.dark) .ac-modal .text-slate-100, html:not(.dark) .ac-modal .text-slate-200, html:not(.dark) .ac-modal .text-slate-300 { color: #334155; }
+html:not(.dark) .ac-modal .text-slate-400, html:not(.dark) .ac-modal .text-slate-500 { color: #64748b; }
+html:not(.dark) .ac-modal [class*="text-sky-100"] { color: #475569; }
+html:not(.dark) .ac-modal .text-sky-300 { color: #c2410c; }
+html:not(.dark) .ac-modal .text-sky-400 { color: #ea580c; }
+html:not(.dark) .ac-modal .text-emerald-400 { color: #059669; }
+html:not(.dark) .ac-modal .text-rose-400, html:not(.dark) .ac-modal .text-rose-200 { color: #be123c; }
+html:not(.dark) .ac-modal [class*="border-white/"] { border-color: #e2e8f0; }
+html:not(.dark) .ac-modal [class*="bg-white/"] { background-color: rgb(15 23 42 / 0.06); }
+html:not(.dark) .ac-modal [class*="bg-rose-500/10"] { background-color: #fff1f2; }
+html:not(.dark) .ac-modal [class*="border-rose-400/"] { border-color: #fda4af; }
+/* what stays white: the text on an orange button or on a coloured circle */
+html:not(.dark) .ac-modal [class*="bg-[#f97316]"].text-white, html:not(.dark) .ac-modal [class*="bg-[#ea580c]"].text-white,
+html:not(.dark) .ac-modal .bg-emerald-500.text-white { color: #ffffff; }

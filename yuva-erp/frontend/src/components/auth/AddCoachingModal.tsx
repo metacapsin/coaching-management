@@ -164,7 +164,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
 
   // (it is put in <body>: inside the website an animated parent would shrink and fade it)
   return createPortal(
-    <div className="theme-keep fixed inset-0 z-[70] overflow-y-auto bg-[#060b11]/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="add-coaching-title">
+    <div className="theme-keep ac-modal fixed inset-0 z-[70] overflow-y-auto bg-[#060b11]/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="add-coaching-title">
       <div className="min-h-full flex items-center justify-center p-3 sm:p-6">
         <div className="relative w-full max-w-4xl rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 grid md:grid-cols-[300px_1fr] bg-[#0f172a] text-white">
           {/* the left side: what this is, the three steps */}
