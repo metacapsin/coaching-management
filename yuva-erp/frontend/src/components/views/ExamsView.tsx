@@ -258,8 +258,8 @@ export const ExamsView: React.FC = () => {
 
       {/* Main Grid: Left Column Exam List + Right Column Exam Gradebook/Leaderboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Exams Selector */}
-        <div className="space-y-3">
+        {/* Left Column: Exams Selector (one card as tall as the right column: no blank space under the list) */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col gap-3">
           <div className="flex justify-between items-center text-xs font-semibold text-slate-500 uppercase tracking-wider px-1">
             <span>Tests & Mock Exams ({exams.length})</span>
           </div>
@@ -309,6 +309,7 @@ export const ExamsView: React.FC = () => {
               );
             })}
           </div>
+          <p className="mt-auto pt-3 text-[11px] text-slate-400 text-center">Press a test to see its marks, ranks and report cards.</p>
         </div>
 
         {/* Right 2 Columns: Selected Exam Detail & Student Leaderboard */}
