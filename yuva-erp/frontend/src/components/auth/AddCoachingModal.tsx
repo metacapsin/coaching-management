@@ -338,12 +338,12 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
 
                 <div className="px-6 sm:px-10 py-5 border-t border-white/10 bg-[#0b1220] flex items-center justify-between gap-3">
                   {step > 0 ? (
-                    <button type="button" onClick={() => setStep(s => s - 1)} className="px-4 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 rounded-xl flex items-center gap-2 transition-colors">
+                    <button type="button" onClick={() => setStep(s => s - 1)} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors">
                       <ArrowLeft className="w-4 h-4" />
                       {t('Back')}
                     </button>
                   ) : (
-                    <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition-colors">
+                    <button type="button" onClick={onClose} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-xl shadow-lg shadow-blue-900/30 transition-colors">
                       {t('Cancel')}
                     </button>
                   )}
