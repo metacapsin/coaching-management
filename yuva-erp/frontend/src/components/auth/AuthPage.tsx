@@ -514,7 +514,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
           </p>
 
           {/* The two logins */}
-          <div className="mt-6 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-1 bg-slate-100 p-1 rounded-lg">
+          <div className="mt-4 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-1 bg-slate-100 p-1 rounded-lg">
             {PORTALS.map(p => {
               const Icon = p.icon;
               return (
@@ -562,7 +562,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
           ) : memberSignup ? (
             <MemberSignup onClose={() => setMemberSignup(false)} />
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
               {createSuper && (
                 <Field
                   label="Full Name"
@@ -662,7 +662,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
           )}
 
           {portal === 'admin' && (
-            <div className="mt-5 text-sm text-slate-600 text-center">
+            <div className="mt-3 text-sm text-slate-600 text-center">
               {t('New coaching?')}{' '}
               <button type="button" onClick={() => setRegistering(true)} className="font-semibold text-blue-600 hover:underline">
                 {t('Register your coaching')}
@@ -671,7 +671,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
           )}
 
           {!registering && !memberSignup && !createSuper && (
-            <div className="mt-6">
+            <div className="mt-4">
               <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-400">
                 <span className="h-px flex-1 bg-slate-200" />
                 Parent?
@@ -691,7 +691,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
           {portal === 'super' && !createSuper && <SuperForgotPassword initialEmail={email} />}
           {portal !== 'super' && !registering && !memberSignup && <ForgotPassword initialEmail={email} />}
 
-          <p className="mt-6 text-[11px] text-slate-400 text-center leading-relaxed">
+          <p className="mt-4 text-[11px] text-slate-400 text-center leading-relaxed">
             {t("Your account and data are stored on the institute's server.")}
           </p>
         </div>

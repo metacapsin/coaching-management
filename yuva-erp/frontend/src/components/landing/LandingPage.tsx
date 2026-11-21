@@ -416,7 +416,8 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
         <div className="lp-blob absolute -top-24 -right-24 w-96 h-96 rounded-full bg-pink-500/10 blur-3xl" aria-hidden="true" />
         <div className="lp-blob lp-blob-2 absolute top-1/3 -left-32 w-96 h-96 rounded-full bg-blue-600/15 blur-3xl" aria-hidden="true" />
         <div className="lp-blob absolute -bottom-32 left-1/3 w-80 h-80 rounded-full bg-sky-400/10 blur-3xl" aria-hidden="true" />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-2 gap-12 items-center">
+        {/* (from a computer size the first screen is as tall as the window, so the message and the sign in card sit in the middle of it) */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-14 lg:py-10 lg:min-h-[calc(100vh-4rem)] grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-300 bg-sky-400/10 border border-sky-400/20 rounded-full px-3 py-1">
               {tr('Coaching institute management')}
@@ -456,7 +457,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
             </ul>
           </div>
           <div id="signin" className="lp-slide w-full max-w-md mx-auto lg:ml-auto">
-            <div className="auth-dark login-tint rounded-2xl border text-slate-900 shadow-2xl shadow-black/30 p-6 sm:p-8">
+            <div className="auth-dark login-tint rounded-2xl border text-slate-900 shadow-2xl shadow-black/30 p-5 sm:p-6">
               {signedIn && (
                 <div className="mb-5 p-3 rounded-lg border border-sky-300/30 bg-sky-400/10 text-xs text-sky-100">
                   <p>

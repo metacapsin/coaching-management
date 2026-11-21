@@ -182,7 +182,14 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
               {STEPS.map((s, i) => {
                 const state = done || i < step ? 'done' : i === step ? 'now' : 'next';
                 return (
-                  <li key={s.title} className="flex items-start gap-3">
+                  <li key={s.title} className="relative flex items-start gap-3">
+                    {/* the line with an arrow down to the next step: the user sees which step comes after this one */}
+                    {i < STEPS.length - 1 && (
+                      <span aria-hidden="true" className="pointer-events-none absolute left-[10px] top-[34px] h-[22px] w-3 flex flex-col items-center">
+                        <span className={`flex-1 w-0.5 rounded-full ${state === 'done' ? 'bg-emerald-400' : 'bg-white/25'}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 -mt-1 ${state === 'done' ? 'text-emerald-400' : 'text-white/40'}`} strokeWidth={3} />
+                      </span>
+                    )}
                     <span
                       className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold border transition-colors ${
                         state === 'done' ? 'bg-emerald-500 border-emerald-400 text-white' : state === 'now' ? 'bg-sky-400 border-sky-300 text-[#080f1e]' : 'border-white/20 text-slate-400'
