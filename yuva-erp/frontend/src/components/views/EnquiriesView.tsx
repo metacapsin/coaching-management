@@ -35,7 +35,7 @@ export const EnquiriesView: React.FC = () => {
   const { enquiries, courses, profile, updateEnquiry, deleteEnquiry } = useInstitute();
 
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'due' | EnquiryStatus>('open');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'due' | EnquiryStatus>('all');
   const [sourceFilter, setSourceFilter] = useState('all');
 
   const [editing, setEditing] = useState<{ enquiry: Enquiry | null } | null>(null);
@@ -186,9 +186,9 @@ export const EnquiriesView: React.FC = () => {
           onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
           className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
         >
+          <option value="all">All</option>
           <option value="open">New (not admitted yet)</option>
           <option value="enrolled">Enrolled</option>
-          <option value="all">All</option>
           <option value="due">Follow-up due ({dueCount})</option>
         </Select>
         <Select
