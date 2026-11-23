@@ -137,3 +137,5 @@ Every other route is about accounts, coachings, backups and photos:
 | Screenshots of the real app (sample data) | `public/screens/*.png`, shown as a gallery on the website |
 | Slider ("A day in your coaching", gallery, testimonials) | `frontend/src/components/landing/Carousel.tsx` |
 
+| API of every module (list, one, add, replace, remove) | `backend/src/routesModules.ts`: `/api/students`, `/api/batches`, `/api/fees`, `/api/exams`, `/api/library` ... (same rules as the rest, tests in `backend/tests/modules.test.ts`) |
+| No sample data in the app: every list starts empty and comes from the database; the usual messages (templates) of a new coaching are in `frontend/src/data/defaults.ts` | `Context/InstituteContext.tsx` (`startNewCoaching`) |

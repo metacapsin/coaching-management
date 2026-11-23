@@ -10,6 +10,7 @@ import { HttpError } from './errors.ts';
 import { makeLimiters, mountRoutes } from './http.ts';
 import './routes.ts';
 import './routesSuper.ts';
+import './routesModules.ts';
 import { Store } from './store.ts';
 
 export interface Settings {

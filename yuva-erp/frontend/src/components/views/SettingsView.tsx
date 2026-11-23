@@ -36,7 +36,7 @@ const PROFILE_FIELDS: { key: string; label: string; mono?: boolean; wide?: boole
 const formatSize = (bytes: number) => (bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 export const SettingsView: React.FC = () => {
-  const { profile, updateProfile, resetToDemoData, clearAllData } = useInstitute();
+  const { profile, updateProfile, clearAllData } = useInstitute();
 
   const [formData, setFormData] = useState(profile);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -262,22 +262,13 @@ export const SettingsView: React.FC = () => {
             <div className="bg-white rounded-xl border border-rose-100 p-6 shadow-xs space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-rose-600 border-b border-slate-100 pb-2 flex items-center gap-2">
                 <RefreshCw className="w-4 h-4" />
-                Sample data & clean start
+                Clean start
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Fill the institute with demonstration data, or delete every student, fee, exam and message to start with an empty institute.
+                Delete every student, fee, exam and message to start with an empty institute.
                 Login accounts are not removed.
               </p>
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm('Replace all institute records with the default sample data?')) resetToDemoData();
-                  }}
-                  className="px-3.5 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors"
-                >
-                  Reset to Sample Data
-                </button>
                 <button
                   type="button"
                   onClick={() => {

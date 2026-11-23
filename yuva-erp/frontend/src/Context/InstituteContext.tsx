@@ -3,9 +3,7 @@ import { ApiError, pushInstitute, refreshNow, registerFlusher, request, subscrib
 import type { InstituteChanges, InstituteData } from '../components/utils/api';
 import { useAuth } from './AuthContext';
 import { ConnectionScreen } from '../components/layout/ConnectionScreen';
-import { OnboardingScreen } from '../components/layout/OnboardingScreen';
-import type { StartMode } from '../components/layout/OnboardingScreen';
-import { defaultAcademicYear } from '../components/layout/OnboardingScreen';
+import { DEFAULT_TEMPLATES, defaultAcademicYear, emptyProfile } from '../data/defaults';
 import type {
   Student,
   Batch,
@@ -30,24 +28,6 @@ import type {
   Submission,
   LeaveRequest
 } from '../types';
-import {
-  initialInstituteProfile,
-  initialCourses,
-  initialBatches,
-  initialStudents,
-  initialAttendanceRecords,
-  initialFeeTransactions,
-  initialExams,
-  initialTimetableSlots,
-  initialNotificationTemplates,
-  initialNotificationLogs,
-  initialEnquiries,
-  initialExpenses,
-  initialSalaries,
-  initialBooks,
-  initialAnnouncements,
-  initialMaterials
-} from '../data/mockData';
 import { nextRollNumber } from '../components/utils/rollNo';
 import { toLocalISODate, toLocalDateTime, uid, fillTemplate, formatDate, payPageLink, rankOf, withPayLink } from '../components/utils/helpers';
 import { homeworkNotice, sameSubject, studentHomeworkNotice, studentResultNotice, studentTestNotice, studentTestReminder, testNotice, testReminder } from '../components/utils/parentNotices';
@@ -317,7 +297,6 @@ interface InstituteContextType {
   updateTemplate: (id: string, body: string) => void;
 
   // Data management
-  resetToDemoData: () => void;
   clearAllData: () => void;
 }
 
@@ -331,31 +310,26 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   // The first data from the server has arrived
   const [ready, setReady] = useState(false);
-  // The principal's start screen (kept for the "sample data" choice; a new coaching now starts empty by itself)
-  const [onboarding, setOnboarding] = useState(false);
-  const [orgName, setOrgName] = useState('');
-  const onboardingRef = useRef(false);
-  onboardingRef.current = onboarding;
   const [saveState, setSaveState] = useState<SaveState>('saved');
 
-  // Sample data is only used to start an institute that has no data on the server yet
-  const [profile, setProfile] = useState<InstituteProfile>(initialInstituteProfile);
-  const [courses, setCourses] = useState<Course[]>(initialCourses);
-  const [batches, setBatches] = useState<Batch[]>(initialBatches);
-  const [students, setStudents] = useState<Student[]>(initialStudents);
-  const [attendance, setAttendance] = useState<AttendanceRecord[]>(initialAttendanceRecords);
-  const [transactions, setTransactions] = useState<FeeTransaction[]>(initialFeeTransactions);
-  const [exams, setExams] = useState<Exam[]>(initialExams);
-  const [timetable, setTimetable] = useState<TimetableSlot[]>(initialTimetableSlots);
-  const [templates, setTemplates] = useState<NotificationTemplate[]>(initialNotificationTemplates);
-  const [notificationLogs, setNotificationLogs] = useState<NotificationLog[]>(initialNotificationLogs);
-  const [enquiries, setEnquiries] = useState<Enquiry[]>(initialEnquiries);
-  const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
-  const [salaries, setSalaries] = useState<Salary[]>(initialSalaries);
+  // Nothing is stored in the browser: every list starts empty and is filled with what the server sends (the database of the coaching)
+  const [profile, setProfile] = useState<InstituteProfile>(emptyProfile);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [batches, setBatches] = useState<Batch[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
+  const [transactions, setTransactions] = useState<FeeTransaction[]>([]);
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [timetable, setTimetable] = useState<TimetableSlot[]>([]);
+  const [templates, setTemplates] = useState<NotificationTemplate[]>([]);
+  const [notificationLogs, setNotificationLogs] = useState<NotificationLog[]>([]);
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [salaries, setSalaries] = useState<Salary[]>([]);
   const [staffAttendance, setStaffAttendance] = useState<StaffAttendance[]>([]);
-  const [books, setBooks] = useState<Book[]>(initialBooks);
-  const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
-  const [materials, setMaterials] = useState<StudyMaterial[]>(initialMaterials);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [materials, setMaterials] = useState<StudyMaterial[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
 
@@ -460,7 +434,6 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   useEffect(
     () =>
       subscribeSync(payload => {
-        if (onboardingRef.current) return; // the principal is still choosing how to start
         if (dirty.current) {
           skipped.current = true; // do not overwrite what was just typed; fetch it after sending
           return;
@@ -468,12 +441,8 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const data = payload.institute;
         // Nothing stored yet and this is the principal: a new institute
         if (roleRef.current === 'admin' && data.students === undefined && data.profile === undefined) {
-          setOrgName(payload.org?.name || '');
           // Every new coaching starts empty: the principal adds the own teachers, students and fees
-          finishOnboarding('empty', {
-            name: payload.org?.name || initialInstituteProfile.name,
-            academicYear: defaultAcademicYear()
-          });
+          startNewCoaching({ name: payload.org?.name || '', academicYear: defaultAcademicYear() });
           setReady(true);
           return;
         }
@@ -486,14 +455,14 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   // Send changes shortly after they happen
   useEffect(() => {
-    if (!ready || onboarding) return;
+    if (!ready) return;
     if (!computeChanges(values, synced.current, roleRef.current)) return;
     dirty.current = true;
     setSaveState('saving');
     if (pushTimer.current) clearTimeout(pushTimer.current);
     pushTimer.current = setTimeout(flush, 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, onboarding, profile, courses, batches, students, attendance, transactions, exams, timetable, templates, notificationLogs, enquiries, expenses, salaries, staffAttendance, books, announcements, materials]);
+  }, [ready, profile, courses, batches, students, attendance, transactions, exams, timetable, templates, notificationLogs, enquiries, expenses, salaries, staffAttendance, books, announcements, materials]);
 
   // Signing out sends changes that are still waiting
   useEffect(
@@ -1230,7 +1199,7 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   // The day before a test: every parent of the batch gets a reminder "the test is TOMORROW" (once, even if many people open the app)
   const reminded = useRef(new Set<string>());
   useEffect(() => {
-    if (!ready || onboarding || (user?.role !== 'admin' && user?.role !== 'teacher')) return;
+    if (!ready || (user?.role !== 'admin' && user?.role !== 'teacher')) return;
     const tomorrow = tomorrowISO();
     for (const exam of exams) {
       if (exam.status !== 'scheduled' || exam.date !== tomorrow || exam.confirmed === false || !mayTellAbout(exam.subject)) continue;
@@ -1266,7 +1235,7 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, onboarding, user?.role, exams, students.length]);
+  }, [ready, user?.role, exams, students.length]);
 
   const updateNotificationStatus = (id: string, status: NotificationLog['status']) => {
     setNotificationLogs(prev => prev.map(l => (l.id === id ? { ...l, status } : l)));
@@ -1282,26 +1251,6 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   // ----- data management -----
-
-  const resetToDemoData = () => {
-    setProfile(initialInstituteProfile);
-    setCourses(initialCourses);
-    setBatches(initialBatches);
-    setStudents(initialStudents);
-    setAttendance(initialAttendanceRecords);
-    setTransactions(initialFeeTransactions);
-    setExams(initialExams);
-    setTimetable(initialTimetableSlots);
-    setTemplates(initialNotificationTemplates);
-    setNotificationLogs(initialNotificationLogs);
-    setEnquiries(initialEnquiries);
-    setExpenses(initialExpenses);
-    setSalaries(initialSalaries);
-    setStaffAttendance([]);
-    setBooks(initialBooks);
-    setAnnouncements(initialAnnouncements);
-    setMaterials(initialMaterials);
-  };
 
   // Removes everything the institute entered (the profile and the message templates stay)
   const clearAllData = () => {
@@ -1322,26 +1271,17 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setMaterials([]);
   };
 
-  // The principal's choice on a brand-new institute
-  const finishOnboarding = (mode: StartMode, details: { name: string; academicYear: string }) => {
-    const rename = (text: string) => text.split('Apex Pinnacle Academy').join(details.name);
-    setProfile({
-      ...initialInstituteProfile,
-      name: details.name,
-      academicYear: details.academicYear,
-      ...(mode === 'empty'
-        ? { tagline: '', registrationNo: '', address: '', phone: '', email: '', website: '', signatoryTitle: 'Principal' }
-        : {})
-    });
-    setTemplates(initialNotificationTemplates.map(t => ({ ...t, templateBody: rename(t.templateBody) })));
-    if (mode === 'empty') clearAllData();
-    setOnboarding(false);
+  // A brand-new coaching: the profile with its name, the usual messages to the parents (with the name of the coaching), and nothing else
+  const startNewCoaching = (details: { name: string; academicYear: string }) => {
+    setProfile({ ...emptyProfile(), name: details.name, academicYear: details.academicYear });
+    setTemplates(DEFAULT_TEMPLATES.map(t => ({ ...t, templateBody: t.templateBody.split('__INSTITUTE__').join(details.name || 'our institute') })));
+    clearAllData();
   };
 
   // Once a day, when the principal has opened the app: a reminder for every overdue fee goes to the message queue
   // ("Waiting to be sent"), if the principal switched this on in the Institute Profile.
   useEffect(() => {
-    if (!ready || onboarding || user?.role !== 'admin' || !profile.autoFeeReminders) return;
+    if (!ready || user?.role !== 'admin' || !profile.autoFeeReminders) return;
     const today = toLocalISODate();
     if (profile.lastAutoReminderDate === today) return;
     const template = templates.find(t => t.type === 'fee_due');
@@ -1375,10 +1315,9 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
     updateProfile({ lastAutoReminderDate: today });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, onboarding, user?.role, profile.autoFeeReminders, profile.lastAutoReminderDate, students.length, templates.length]);
+  }, [ready, user?.role, profile.autoFeeReminders, profile.lastAutoReminderDate, students.length, templates.length]);
 
   if (!ready) return <ConnectionScreen message="Loading your institute data..." />;
-  if (onboarding) return <OnboardingScreen onDone={finishOnboarding} initialName={orgName} />;
 
   return (
     <InstituteContext.Provider
@@ -1458,7 +1397,6 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         updateNotificationStatus,
         deleteNotification,
         updateTemplate,
-        resetToDemoData,
         clearAllData
       }}
     >

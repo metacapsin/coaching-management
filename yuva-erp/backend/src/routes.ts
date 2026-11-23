@@ -1074,16 +1074,17 @@ async function mailAbsences(c: any, s: any, saved: any[], before: Map<string, an
   }
 }
 
-route('/api/institute', ['PUT'], 'user', async (c) => {
+/** Saves changes of the institute data ({ students: { upsert: [...], remove: [ids] }, profile: {...} }) with the rules of the role of the person.
+ * The mails that belong to a roll call or to a notice go too. Used by the bulk route above and by the route of every module (routesModules.ts). */
+export async function saveInstituteChanges(c: any, changes: any): Promise<{ version: number; adjusted: number }> {
   const s = c.store;
-  const b = c.body(INSTITUTE_BODY);
-  const saved: any[] = Array.isArray(b.changes?.attendance?.upsert) ? b.changes.attendance.upsert : [];
+  const saved: any[] = Array.isArray(changes?.attendance?.upsert) ? changes.attendance.upsert : [];
   const ids = saved.map((a) => a?.id).filter((i) => typeof i === 'string');
   const before = new Map<string, any>(ids.length ? (await s.find('attendance', { _id: { $in: ids } })).map((x: any) => [x.id, x]) : []);
-  const notices: any[] = Array.isArray(b.changes?.announcements?.upsert) ? b.changes.announcements.upsert : [];
+  const notices: any[] = Array.isArray(changes?.announcements?.upsert) ? changes.announcements.upsert : [];
   const noticeIds = notices.map((a) => a?.id).filter((i) => typeof i === 'string');
   const knownNotices: string[] = noticeIds.length ? (await s.find('announcements', { _id: { $in: noticeIds } })).map((x: any) => x.id) : [];
-  const [summary, adjusted] = await applyChanges(c.user, s, b.changes);
+  const [summary, adjusted] = await applyChanges(c.user, s, changes);
   if (summary.length) {
     await s.bump();
     await s.audit(c.user, 'data', summary.join(', '));
@@ -1104,6 +1105,12 @@ route('/api/institute', ['PUT'], 'user', async (c) => {
   }
   // adjusted: how many things the server changed itself (renumbered, photo moved): the browser must fetch them
   return { version: await s.version(), adjusted };
+}
+
+/** All the changes of one save in one call (the app uses it to send what was changed). Each module also has its own routes: routesModules.ts. */
+route('/api/institute', ['PUT'], 'user', async (c) => {
+  const b = c.body(INSTITUTE_BODY);
+  return saveInstituteChanges(c, b.changes);
 });
 
 // ---------- accounts (principal only) ----------
