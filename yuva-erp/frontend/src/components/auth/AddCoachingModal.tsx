@@ -360,7 +360,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                 </div>
 
                 {!ready && (
-                  <p className="px-6 sm:px-10 pb-3 text-[11px] text-amber-300/90" role="status">
+                  <p className="px-6 sm:px-10 pb-3 text-[11px] text-rose-400" role="status">
                     {t('Fill these to go on')}: {missing.map(k => t(FIELD_LABEL[k] || k)).join(', ')}
                   </p>
                 )}
