@@ -69,7 +69,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBatch, setSelectedBatch] = useState('all');
   const [feeFilter, setFeeFilter] = useState<'all' | 'due' | 'paid'>('all');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('current');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const [editing, setEditing] = useState<Student | null>(null);
   const [confirmMode, setConfirmMode] = useState(false);
@@ -330,10 +330,10 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
             onChange={e => setStatusFilter(e.target.value as StatusFilter)}
             className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
           >
+            <option value="all">All students</option>
             <option value="current">Current students</option>
             <option value="pending">Awaiting confirmation ({pendingCount})</option>
             <option value="archived">Archived ({archivedCount})</option>
-            <option value="all">All students</option>
           </Select>
         </div>
 
