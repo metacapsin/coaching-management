@@ -115,6 +115,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
     const e: Record<string, string> = {};
     if (s === 0) {
       if (f.coachingName.trim().length < 2) e.coachingName = 'Write the name of your coaching';
+      if (f.city.trim().length < 2) e.city = 'Write the city or area of your coaching';
     } else if (s === 1) {
       if (f.adminName.trim().length < 2) e.adminName = 'Write your name';
       if (f.phone.length !== 10) e.phone = 'Write a mobile number of 10 digits';
@@ -126,6 +127,19 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
     return e;
   };
 
+  // what is still missing on this step: the button of the step works only when nothing is missing
+  const FIELD_LABEL: Record<string, string> = {
+    coachingName: 'Name of your coaching',
+    city: 'City / area',
+    adminName: 'Your name (principal)',
+    phone: 'Mobile number',
+    email: 'Email',
+    password: 'Password',
+    confirm: 'Confirm password'
+  };
+  const missing = Object.keys(check(step));
+  const ready = missing.length === 0;
+
   const next = () => {
     const e = check(step);
     setErrors(e);
@@ -136,6 +150,15 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     if (step < 2) return next();
+    // a missing detail on ANY step stops the request (the Enter key too)
+    for (const n of [0, 1]) {
+      const early = check(n);
+      if (Object.keys(early).length) {
+        setStep(n);
+        setErrors(early);
+        return;
+      }
+    }
     const e = check(2);
     setErrors(e);
     if (Object.keys(e).length) return;
@@ -274,7 +297,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                   {step === 0 && (
                     <>
                       <Box label={t('Name of your coaching')} icon={Building2} value={f.coachingName} onChange={set('coachingName')} error={errors.coachingName && t(errors.coachingName)} placeholder="e.g. Sunrise Classes" required autoFocus />
-                      <Box label={t('City / area')} icon={MapPin} value={f.city} onChange={set('city')} hint={t('Optional. It helps teachers and parents to find you.')} placeholder="e.g. Kota" />
+                      <Box label={t('City / area')} icon={MapPin} value={f.city} onChange={set('city')} error={errors.city && t(errors.city)} hint={t('It helps teachers and parents to find you.')} placeholder="e.g. Kota" required />
                     </>
                   )}
 
@@ -336,6 +359,11 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                   )}
                 </div>
 
+                {!ready && (
+                  <p className="px-6 sm:px-10 pb-3 text-[11px] text-amber-300/90" role="status">
+                    {t('Fill these to go on')}: {missing.map(k => t(FIELD_LABEL[k] || k)).join(', ')}
+                  </p>
+                )}
                 <div className="px-6 sm:px-10 py-5 border-t border-white/10 bg-[#0b1220] flex items-center justify-between gap-3">
                   {step > 0 ? (
                     <button type="button" onClick={() => setStep(s => s - 1)} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors">
@@ -349,8 +377,9 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                   )}
                   <button
                     type="submit"
-                    disabled={busy}
-                    className="px-6 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-60 rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors"
+                    disabled={busy || !ready}
+                    title={ready ? undefined : t('Fill all the details marked * to go on')}
+                    className="px-6 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#f97316] rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors"
                   >
                     {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                     {step < 2 ? t('Continue') : busy ? t('Sending...') : t('Send request')}

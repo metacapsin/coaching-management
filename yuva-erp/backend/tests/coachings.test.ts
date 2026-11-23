@@ -195,6 +195,8 @@ describe('Coachings', () => {
 
   it('02b3 the email of a new request has Approve and Reject buttons (a link only shows a page; the button decides; once)', async () => {
     api.limiters.register.entries.clear(); // (one address may only send so many sign-ups per hour)
+    // a request without the city is refused (the form of the website does not let it go either)
+    assert.equal((await call('POST', '/api/public/register-coaching', { ...coaching('Nocity', 'nocity@x.com'), city: '' }))[0], 400);
     const mail = captureMail();
     try {
       await call('POST', '/api/public/register-coaching', coaching('Linkco', 'link@x.com'));

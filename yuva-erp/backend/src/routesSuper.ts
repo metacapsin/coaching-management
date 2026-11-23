@@ -117,6 +117,7 @@ route('/api/public/rules/<org_id>', ['GET'], 'public', async (c) => {
 /** A coaching asks to join. The super admin has to approve it before its principal can sign in. */
 route('/api/public/register-coaching', ['POST'], 'public', async (c) => {
   limitRegistrations(c);
+  if (text(c.body().city, 80).length < 2) throw new HttpError(400, 'Write the city or area of your coaching.'); // (the website form asks for it too)
   const [org, user] = await newCoaching(c, c.body(), 'pending');
   await c.root.forOrg(PLATFORM_ORG).audit(null, 'coaching-requested', `${org.name} (${user.email})`);
   // the principal knows the request arrived, and the Super Admin knows there is something to approve

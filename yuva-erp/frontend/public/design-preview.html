@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AcademiaOS - new design preview</title>
+<style>
+:root{--bg:#0f172a;--side:#080f1e;--card:#1e293b;--card2:#162033;--line:#334155;--text:#f8fafc;--sub:#94a3b8;--mut:#64748b;--o:#f97316;--o2:#ea580c;--o3:#7c2d12;--green:#22c55e;--red:#f43f5e;--amber:#f59e0b;--chip:#0b1424;--shadow:0 10px 30px -18px rgba(0,0,0,.8);--sheen:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 55%)}
+[data-theme=light]{--bg:#ffffff;--side:#f8fafc;--card:#ffffff;--card2:#f8fafc;--line:#e2e8f0;--text:#0f172a;--sub:#475569;--mut:#94a3b8;--o3:#ffedd5;--chip:#f1f5f9;--shadow:0 10px 30px -22px rgba(15,23,42,.35);--sheen:none}
+*{box-sizing:border-box}
+body{margin:0;background:#060b14;font-family:Inter,Segoe UI,system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 20px;background:#060b14;color:#e2e8f0;border-bottom:1px solid #1e293b}
+.top b{font-size:15px}.top span{font-size:12px;color:#94a3b8}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tabs button,.tg{font:600 12px inherit;font-family:inherit;border:1px solid #334155;background:#0f172a;color:#cbd5e1;padding:7px 12px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--o);border-color:var(--o);color:#fff}
+.stage{padding:18px;display:flex;justify-content:center}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);width:100%;max-width:1360px;background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:820px;box-shadow:0 30px 80px -30px #000}
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#fb923c,#ea580c);display:grid;place-items:center;font-weight:800;color:#fff;box-shadow:0 8px 20px -8px #f97316}
+.brand b{font-size:14px;display:block}.brand small{font-size:11px;color:var(--sub)}
+.grp{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);padding:14px 10px 6px;font-weight:700}
+.nav{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:11px;font-size:13px;color:var(--sub);position:relative}
+.nav svg{width:17px;height:17px}
+.nav.on{background:var(--o3);color:#fdba74;font-weight:600}
+[data-theme=light] .nav.on{color:#c2410c}
+.nav.on:before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 4px 4px 0;background:var(--o)}
+.nav i{margin-left:auto;background:#e11d48;color:#fff;font-size:10px;font-style:normal;padding:1px 6px;border-radius:99px}
+.user{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#fb923c,#c2410c);display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;flex:none}
+.user b{font-size:12.5px;display:block}.user small{font-size:11px;color:var(--sub)}
+main{min-width:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.search{flex:1;max-width:420px;display:flex;align-items:center;gap:9px;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--mut);font-size:13px}
+.search svg{width:16px}
+.ico{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;display:grid;place-items:center;color:var(--sub);position:relative;background:var(--card2)}
+.ico svg{width:17px}.ico em{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--o);border:2px solid var(--bg)}
+.btn{background:linear-gradient(180deg,#fb923c,#f97316);color:#fff;border:0;padding:10px 16px;border-radius:12px;font:600 13px inherit;font-family:inherit;display:inline-flex;gap:8px;align-items:center;box-shadow:0 10px 22px -10px #f97316;cursor:pointer}
+.btn svg{width:15px}.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.page{padding:22px;display:none;flex-direction:column;gap:18px}
+.page.on{display:flex}
+.hd{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.hd h1{margin:0;font-size:24px;letter-spacing:-.02em}.hd p{margin:4px 0 0;color:var(--sub);font-size:13px}
+.hd .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.chip{font-size:12px;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 12px;color:var(--sub)}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.g2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--card);background-image:var(--sheen);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card h3{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 a{margin-left:auto;font-size:12px;color:var(--o);font-weight:600}
+.stat{display:flex;gap:14px;align-items:center}
+.sq{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.sq svg{width:22px}
+.o{background:rgba(249,115,22,.16);color:#fb923c}.gr{background:rgba(34,197,94,.15);color:#4ade80}.am{background:rgba(245,158,11,.16);color:#fbbf24}.te{background:rgba(20,184,166,.15);color:#2dd4bf}.ro{background:rgba(244,63,94,.15);color:#fb7185}
+.stat small{color:var(--sub);font-size:12px;display:block}
+.stat b{font-size:26px;letter-spacing:-.02em;display:block;line-height:1.15}
+.dl{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px}
+.dl.up{background:rgba(34,197,94,.15);color:#4ade80}.dl.dn{background:rgba(244,63,94,.15);color:#fb7185}
+.glow{position:absolute;right:-30px;top:-34px;width:120px;height:120px;border-radius:50%;filter:blur(30px);opacity:.22}
+svg.ch{width:100%;height:auto;display:block}
+.nav svg,.search svg,.ico svg,.btn svg,.sq svg{aspect-ratio:1/1;height:auto;flex:none}
+.donut{display:grid;place-items:center;position:relative}
+.donut b{position:absolute;font-size:28px}.donut small{position:absolute;margin-top:40px;color:var(--sub);font-size:11px}
+.leg{display:flex;flex-direction:column;gap:9px;font-size:12.5px;color:var(--sub);margin-top:12px}
+.leg span{display:flex;align-items:center;gap:8px}.leg i{width:10px;height:10px;border-radius:3px}.leg b{margin-left:auto;color:var(--text)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
+.row:first-of-type{border-top:0}
+.row small{color:var(--sub);display:block;font-size:11.5px}
+.row .t{margin-left:auto;text-align:right}
+.date{width:44px;text-align:center;border-radius:12px;background:var(--o3);color:#fdba74;padding:6px 0;font-size:10px;font-weight:700;flex:none}
+[data-theme=light] .date{color:#c2410c}
+.date b{display:block;font-size:17px;line-height:1.1}
+.pill{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;display:inline-block}
+.p-g{background:rgba(34,197,94,.15);color:#4ade80}.p-r{background:rgba(244,63,94,.15);color:#fb7185}.p-a{background:rgba(245,158,11,.16);color:#fbbf24}.p-o{background:rgba(249,115,22,.16);color:#fb923c}
+[data-theme=light] .p-g{color:#15803d}[data-theme=light] .p-r{color:#be123c}[data-theme=light] .p-a{color:#b45309}[data-theme=light] .p-o{color:#c2410c}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);text-align:left;padding:8px 10px;font-weight:700}
+td{padding:11px 10px;border-top:1px solid var(--line)}
+tr.sel td{background:rgba(249,115,22,.07)}
+.who{display:flex;gap:10px;align-items:center}.who .av{width:32px;height:32px;font-size:11px}
+.who small{display:block;color:var(--sub);font-size:11px}
+.bar2{height:6px;border-radius:9px;background:var(--chip);overflow:hidden}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#fb923c)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:11.5px;font-weight:700}
+.seg span{padding:6px 11px;color:var(--sub)}.seg .j{background:rgba(34,197,94,.18);color:#4ade80}.seg .n{background:rgba(244,63,94,.18);color:#fb7185}.seg .l{background:rgba(245,158,11,.18);color:#fbbf24}
+.hero{border-radius:20px;padding:26px;color:#fff;background:radial-gradient(500px 220px at 90% -10%,rgba(253,186,116,.45),transparent),linear-gradient(120deg,#f97316,#c2410c 55%,#431407);display:flex;gap:20px;align-items:center;flex-wrap:wrap;box-shadow:0 24px 50px -28px #f97316}
+.hero h2{margin:2px 0 4px;font-size:28px;letter-spacing:-.02em}.hero p{margin:0;font-size:13px;opacity:.9}
+.hero .ph{width:84px;height:84px;border-radius:50%;border:4px solid rgba(255,255,255,.4);background:#fff3;display:grid;place-items:center;font-size:28px;font-weight:800}
+.hero .gl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-left:auto}
+.hero .gl span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;font-size:12.5px;font-weight:600}
+.pr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--sub);padding:12px 16px;border:1px dashed var(--line);border-radius:14px}
+.kb{display:flex;gap:10px;margin-top:6px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18m-12 6 2 2 4-4"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-mega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8a2 2 0 0 0-2-2H5a2 2 0 0 1 0-4h12v4"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="i-user-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5m0-5-5 5"/></symbol>
+</defs>
+</svg>
+
+<div class="top">
+  <div><b>AcademiaOS - new design (preview)</b><br><span>Same app, new look: layout, cards, charts and tables. Choose a screen. This is a picture of the plan, not the final code.</span></div>
+  <div class="tabs" id="tabs">
+    <button class="on" data-p="dash">Principal: dashboard</button>
+    <button data-p="stu">Students</button>
+    <button data-p="att">Attendance</button>
+    <button data-p="fee">Fees</button>
+    <button data-p="par">Student / Parent</button>
+    <button data-p="tea">Teacher</button>
+    <button class="tg" id="theme">Light / Dark</button>
+  </div>
+</div>
+
+<div class="stage"><div class="app">
+  <aside>
+    <div class="brand"><div class="logo">A</div><div><b>AcademiaOS</b><small>Apex Pinnacle Academy</small></div></div>
+    <div class="grp" style="padding-top:2px">Main menu</div>
+    <div class="nav on"><svg><use href="#i-dash"/></svg>Dashboard</div>
+    <div class="nav"><svg><use href="#i-users"/></svg>Students</div>
+    <div class="nav"><svg><use href="#i-layers"/></svg>Courses &amp; batches</div>
+    <div class="nav"><svg><use href="#i-cal"/></svg>Attendance</div>
+    <div class="nav"><svg><use href="#i-card"/></svg>Fees &amp; payments</div>
+    <div class="nav"><svg><use href="#i-award"/></svg>Exams &amp; results</div>
+    <div class="grp">Communication</div>
+    <div class="nav"><svg><use href="#i-mega"/></svg>Notice board<i>7</i></div>
+    <div class="nav"><svg><use href="#i-bell"/></svg>Parent broadcasts</div>
+    <div class="grp">Management</div>
+    <div class="nav"><svg><use href="#i-up"/></svg>Reports</div>
+    <div class="nav"><svg><use href="#i-set"/></svg>Settings</div>
+    <div class="user"><div class="av">MS</div><div><b>Md Sahil</b><small>Principal</small></div></div>
+  </aside>
+  <main>
+    <div class="bar">
+      <div class="search"><svg><use href="#i-search"/></svg>Search students, roll no, parent phone...</div>
+      <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+        <div class="ico"><svg><use href="#i-bell"/></svg><em></em></div>
+        <div class="btn"><svg><use href="#i-plus"/></svg>New admission</div>
+      </div>
+    </div>
+
+    <!-- 1. principal dashboard -->
+    <section class="page on" id="p-dash">
+      <div class="hd"><div><h1>Welcome back, Md Sahil</h1><p>Here is what is happening at Apex Pinnacle Academy today.</p></div><div class="r"><span class="chip">Thursday, 19 November 2026</span><span class="btn ghost">Download report</span></div></div>
+      <div class="g4">
+        <div class="card stat"><span class="glow" style="background:#f97316"></span><div class="sq o"><svg><use href="#i-users"/></svg></div><div><small>Total students</small><b>28<span class="dl up">+1 new</span></b></div></div>
+        <div class="card stat"><span class="glow" style="background:#14b8a6"></span><div class="sq te"><svg><use href="#i-layers"/></svg></div><div><small>Active batches</small><b>4</b></div></div>
+        <div class="card stat"><span class="glow" style="background:#22c55e"></span><div class="sq gr"><svg><use href="#i-wallet"/></svg></div><div><small>Fees collected</small><b>&#8377;16.27L<span class="dl up">+411%</span></b></div></div>
+        <div class="card stat"><span class="glow" style="background:#f59e0b"></span><div class="sq am"><svg><use href="#i-cal"/></svg></div><div><small>Joined today</small><b>75%<span class="dl dn">1 absent</span></b></div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>Fee collection trend <a>Last 6 months</a></h3>
+          <svg class="ch" viewBox="0 0 640 230"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f97316" stop-opacity=".45"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></linearGradient></defs>
+            <g stroke="#334155" stroke-width="1" opacity=".6"><path d="M40 30H620M40 80H620M40 130H620M40 180H620"/></g>
+            <g fill="#64748b" font-size="11"><text x="4" y="34">15L</text><text x="4" y="84">10L</text><text x="4" y="134">5L</text><text x="10" y="184">0</text><text x="60" y="212">Jun</text><text x="180" y="212">Jul</text><text x="296" y="212">Aug</text><text x="410" y="212">Sep</text><text x="520" y="212">Oct</text><text x="590" y="212">Nov</text></g>
+            <path d="M60 170 C120 150 150 120 200 128 S280 90 320 100 S400 60 450 76 S540 40 600 34 L600 180 L60 180Z" fill="url(#ga)"/>
+            <path d="M60 170 C120 150 150 120 200 128 S280 90 320 100 S400 60 450 76 S540 40 600 34" fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="600" cy="34" r="6" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
+            <rect x="500" y="2" width="106" height="26" rx="8" fill="#f97316"/><text x="518" y="19" fill="#fff" font-size="12" font-weight="700">&#8377;14.82L</text>
+          </svg></div>
+        <div class="card"><h3>Attendance overview <a>Today</a></h3>
+          <div class="donut"><svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="64" fill="none" stroke="#0b1424" stroke-width="16"/><circle cx="85" cy="85" r="64" fill="none" stroke="#22c55e" stroke-width="16" stroke-linecap="round" stroke-dasharray="302 402" transform="rotate(-90 85 85)"/><circle cx="85" cy="85" r="64" fill="none" stroke="#f43f5e" stroke-width="16" stroke-linecap="round" stroke-dasharray="70 402" stroke-dashoffset="-318" transform="rotate(-90 85 85)"/></svg><b>75%</b><small>joined</small></div>
+          <div class="leg"><span><i style="background:#22c55e"></i>Joined<b>3</b></span><span><i style="background:#f43f5e"></i>Not joined<b>1</b></span><span><i style="background:#f59e0b"></i>Late join<b>0</b></span></div></div>
+      </div>
+      <div class="g3">
+        <div class="card"><h3>Upcoming classes <a>View all</a></h3>
+          <div class="row"><div class="date">NOV<b>19</b></div><div>Maths - Batch A<small>Maths Sir - 04:00 PM</small></div><span class="pill p-o t">Live</span></div>
+          <div class="row"><div class="date">NOV<b>19</b></div><div>Physics - Batch A<small>Physics Madam - 05:00 PM</small></div><span class="pill p-a t">Soon</span></div>
+          <div class="row"><div class="date">NOV<b>20</b></div><div>Chemistry - Batch B<small>Chem Sir - 04:00 PM</small></div></div></div>
+        <div class="card"><h3>Recent activity <a>View all</a></h3>
+          <div class="row"><div class="av" style="width:32px;height:32px;font-size:11px">SH</div><div>Fee received from Sahil<small>REC-2026-0853 - 2 min ago</small></div><b class="t" style="font-size:12px">&#8377;10.77L</b></div>
+          <div class="row"><div class="av" style="width:32px;height:32px;font-size:11px;background:linear-gradient(135deg,#2dd4bf,#0f766e)">MS</div><div>Maths attendance marked<small>by Maths Sir - 15 min ago</small></div></div>
+          <div class="row"><div class="av" style="width:32px;height:32px;font-size:11px;background:linear-gradient(135deg,#4ade80,#15803d)">HS</div><div>Parent agreed to the rules<small>Hari Shah - today</small></div></div></div>
+        <div class="card"><h3>Needs your attention</h3>
+          <div class="row"><span class="pill p-r">1</span><div>Student did not join today<small>Aman Test 1 - Maths</small></div></div>
+          <div class="row"><span class="pill p-a">0</span><div>Overdue fee accounts<small>All fees are on time</small></div></div>
+          <div class="row"><span class="pill p-o">2</span><div>Coaching requests waiting<small>Super Admin approval</small></div></div></div>
+      </div>
+    </section>
+
+    <!-- 2. students -->
+    <section class="page" id="p-stu">
+      <div class="hd"><div><h1>Students (28)</h1><p>Search, filter and open any student. Press a letter to see the students of that letter.</p></div><div class="r"><span class="btn ghost">Download</span><span class="btn"><svg><use href="#i-plus"/></svg>New student</span></div></div>
+      <div class="pr"><span class="chip">All batches</span><span class="chip">All status</span><span class="chip">Fees: all</span><div class="search" style="max-width:300px">A  Search by name, roll or phone</div></div>
+      <div class="g2" style="grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)">
+        <div class="card" style="padding:8px 8px 0"><table>
+          <tr><th>Student</th><th>Batch</th><th>Parent phone</th><th>Fees</th><th>Attendance</th></tr>
+          <tr class="sel"><td><div class="who"><div class="av">AK</div><div><b>Aryan Kumar Gupta</b><small>Roll 01 - Class 12</small></div></div></td><td>JEE 2 Year</td><td>98765 43210</td><td><span class="pill p-r">Due</span></td><td style="width:120px"><div class="bar2"><i style="width:96%"></i></div></td></tr>
+          <tr><td><div class="who"><div class="av" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)">MS</div><div><b>Meera Shah</b><small>Roll 02 - Class 12</small></div></div></td><td>JEE 2 Year</td><td>98765 00011</td><td><span class="pill p-a">Partly</span></td><td><div class="bar2"><i style="width:88%"></i></div></td></tr>
+          <tr><td><div class="who"><div class="av" style="background:linear-gradient(135deg,#4ade80,#15803d)">KB</div><div><b>Karan Bhatia</b><small>Roll 03 - Class 12</small></div></div></td><td>JEE 2 Year</td><td>99110 45678</td><td><span class="pill p-g">Paid</span></td><td><div class="bar2"><i style="width:94%"></i></div></td></tr>
+          <tr><td><div class="who"><div class="av" style="background:linear-gradient(135deg,#fb7185,#be123c)">RM</div><div><b>Riya Malhotra</b><small>Roll 04 - Class 11</small></div></div></td><td>NEET Super-30</td><td>98100 12345</td><td><span class="pill p-g">Paid</span></td><td><div class="bar2"><i style="width:91%"></i></div></td></tr>
+          <tr><td><div class="who"><div class="av" style="background:linear-gradient(135deg,#fbbf24,#b45309)">ZK</div><div><b>Zara Khan</b><small>Roll 05 - Class 12</small></div></div></td><td>NEET Super-30</td><td>98765 00001</td><td><span class="pill p-r">Due</span></td><td><div class="bar2"><i style="width:72%"></i></div></td></tr>
+        </table><div style="padding:12px 14px;font-size:12px;color:var(--sub)">Showing 5 of 28 students</div></div>
+        <div class="card"><h3>Student profile</h3>
+          <div style="text-align:center;padding:14px 0 6px"><div class="av" style="width:74px;height:74px;font-size:24px;margin:auto">AK</div><b style="display:block;margin-top:10px;font-size:16px">Aryan Kumar Gupta</b><small style="color:var(--sub)">Roll 01 - JEE 2 Year - Batch A</small></div>
+          <div class="row"><div>Parent<small>Hari Shah - +91 98111 22334</small></div></div>
+          <div class="row"><div>Fee balance<small>Net fee 1,00,000 - paid 0</small></div><b class="t" style="color:#fb7185">&#8377;1,00,000</b></div>
+          <div class="row"><div>Documents<small>Aadhaar card, TC</small></div><span class="pill p-g t">2 added</span></div>
+          <div class="kb"><span class="btn" style="flex:1;justify-content:center">Fee received</span><span class="btn ghost" style="flex:1;justify-content:center">Send notice</span></div></div>
+      </div>
+    </section>
+
+    <!-- 3. attendance -->
+    <section class="page" id="p-att">
+      <div class="hd"><div><h1>Attendance</h1><p>Each teacher marks the own subject. The principal sees the history, filtered by batch, subject and teacher.</p></div><div class="r"><span class="chip">Teacher view</span><span class="chip">Maths</span><span class="chip">Batch A</span><span class="chip">19 Nov 2026</span></div></div>
+      <div class="g4">
+        <div class="card stat"><div class="sq gr"><svg><use href="#i-cal"/></svg></div><div><small>Overall attendance</small><b>92%</b></div></div>
+        <div class="card stat"><div class="sq o"><svg><use href="#i-book"/></svg></div><div><small>Classes marked today</small><b>6</b></div></div>
+        <div class="card stat"><div class="sq ro"><svg><use href="#i-user-x"/></svg></div><div><small>Not joined</small><b>3</b></div></div>
+        <div class="card stat"><div class="sq am"><svg><use href="#i-cal"/></svg></div><div><small>Late join</small><b>1</b></div></div>
+      </div>
+      <div class="g2" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+        <div class="card"><h3>Attendance trend <a>Last 7 days</a></h3>
+          <svg class="ch" viewBox="0 0 560 210"><defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".35"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>
+            <g stroke="#334155" opacity=".6"><path d="M36 20H540M36 70H540M36 120H540M36 170H540"/></g><g fill="#64748b" font-size="11"><text x="2" y="24">100%</text><text x="8" y="74">75%</text><text x="8" y="124">50%</text><text x="8" y="174">25%</text><text x="60" y="198">Fri</text><text x="130" y="198">Sat</text><text x="200" y="198">Sun</text><text x="270" y="198">Mon</text><text x="340" y="198">Tue</text><text x="410" y="198">Wed</text><text x="480" y="198">Today</text></g>
+            <path d="M70 60 C120 50 150 80 205 66 S300 40 350 54 S440 36 500 26 L500 172 L70 172Z" fill="url(#gb)"/><path d="M70 60 C120 50 150 80 205 66 S300 40 350 54 S440 36 500 26" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#22c55e" stroke="#1e293b" stroke-width="2.5"><circle cx="70" cy="60" r="5"/><circle cx="205" cy="66" r="5"/><circle cx="350" cy="54" r="5"/><circle cx="500" cy="26" r="6"/></g></svg></div>
+        <div class="card"><h3>Mark attendance <a style="color:var(--sub)">Maths - Batch A</a></h3>
+          <div class="row"><div class="who"><div class="av">A1</div><div><b>Aman Test 1</b><small>Roll 101</small></div></div><span class="seg t"><span>Joined</span><span class="n">Not joined</span><span>Late</span></span></div>
+          <div class="row"><div class="who"><div class="av">A2</div><div><b>Aman Test 2</b><small>Roll 102</small></div></div><span class="seg t"><span>Joined</span><span>Not joined</span><span class="l">Late</span></span></div>
+          <div class="row"><div class="who"><div class="av">A3</div><div><b>Aman Test 3</b><small>Roll 103</small></div></div><span class="seg t"><span class="j">Joined</span><span>Not joined</span><span>Late</span></span></div>
+          <div class="kb"><span class="btn" style="flex:1;justify-content:center">Save attendance</span></div></div>
+      </div>
+    </section>
+
+    <!-- 4. fees -->
+    <section class="page" id="p-fee">
+      <div class="hd"><div><h1>Fees &amp; payments</h1><p>The fees the parents paid: how they paid, the receipt as a PDF, sent to the parent.</p></div><div class="r"><span class="btn"><svg><use href="#i-plus"/></svg>Fee received from parent</span></div></div>
+      <div class="g4">
+        <div class="card stat"><div class="sq o"><svg><use href="#i-card"/></svg></div><div><small>Total course fees</small><b>&#8377;16.27L</b></div></div>
+        <div class="card stat"><div class="sq gr"><svg><use href="#i-wallet"/></svg></div><div><small>Collected</small><b>&#8377;2.75L</b></div></div>
+        <div class="card stat"><div class="sq ro"><svg><use href="#i-up"/></svg></div><div><small>Pending dues</small><b>&#8377;13.52L</b></div></div>
+        <div class="card stat"><div class="sq am"><svg><use href="#i-award"/></svg></div><div><small>Receipts</small><b>9</b></div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>Collection overview <a>This year</a></h3>
+          <svg class="ch" viewBox="0 0 600 200"><g stroke="#334155" opacity=".6"><path d="M30 20H590M30 70H590M30 120H590"/></g>
+            <g fill="url(#gc)"><defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></linearGradient></defs>
+            <rect x="52" y="126" width="30" height="44" rx="6"/><rect x="116" y="96" width="30" height="74" rx="6"/><rect x="180" y="110" width="30" height="60" rx="6"/><rect x="244" y="70" width="30" height="100" rx="6"/><rect x="308" y="84" width="30" height="86" rx="6"/><rect x="372" y="50" width="30" height="120" rx="6"/><rect x="436" y="66" width="30" height="104" rx="6"/><rect x="500" y="24" width="30" height="146" rx="6" style="filter:drop-shadow(0 0 10px #f97316)"/></g>
+            <g fill="#64748b" font-size="11"><text x="52" y="192">Apr</text><text x="116" y="192">May</text><text x="180" y="192">Jun</text><text x="244" y="192">Jul</text><text x="308" y="192">Aug</text><text x="372" y="192">Sep</text><text x="436" y="192">Oct</text><text x="500" y="192">Nov</text></g></svg></div>
+        <div class="card"><h3>Pending dues <a>View all</a></h3>
+          <div class="row"><div class="av">AK</div><div>Aryan Kumar Gupta<small>JEE 2 Year</small></div><b class="t">&#8377;1,00,000</b></div>
+          <div class="row"><div class="av" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)">MS</div><div>Meera Shah<small>JEE 2 Year</small></div><b class="t">&#8377;1,00,000</b></div>
+          <div class="row"><div class="av" style="background:linear-gradient(135deg,#fbbf24,#b45309)">ZK</div><div>Zara Khan<small>NEET Super-30</small></div><b class="t">&#8377;500</b></div>
+          <div class="kb"><span class="btn" style="flex:1;justify-content:center">Send notice</span></div></div>
+      </div>
+      <div class="card" style="padding:8px 8px 0"><h3 style="padding:10px 12px 4px">Recent payments</h3><table>
+        <tr><th>Receipt</th><th>Student</th><th>How paid</th><th>Amount</th><th>Status</th><th></th></tr>
+        <tr><td>REC-2026-0853</td><td>Sahil</td><td>UPI - online</td><td>&#8377;10,77,222</td><td><span class="pill p-g">Paid</span></td><td><span class="pill p-o">PDF</span></td></tr>
+        <tr><td>REC-2026-0852</td><td>Riya Malhotra</td><td>Cash - offline</td><td>&#8377;1,30,000</td><td><span class="pill p-g">Paid</span></td><td><span class="pill p-o">PDF</span></td></tr>
+      </table></div>
+    </section>
+
+    <!-- 5. student / parent -->
+    <section class="page" id="p-par">
+      <div class="hero"><div class="ph">MS</div><div><small style="opacity:.85;font-weight:700;letter-spacing:.14em">PARENT PORTAL - 2026-2027</small><h2>Hello, parent of Meera Shah</h2><p>Roll 02 - Class 12 - JEE 2 Year - Batch A, 04:00 PM - 05:00 PM</p></div><div class="gl"><span>Notice board</span><span>Study material</span><span>Pay fee</span><span>Rules</span></div></div>
+      <div class="g4">
+        <div class="card stat"><div class="sq gr"><svg><use href="#i-cal"/></svg></div><div><small>Attendance</small><b>100%</b></div></div>
+        <div class="card stat"><div class="sq o"><svg><use href="#i-card"/></svg></div><div><small>Fee balance</small><b>&#8377;1,00,000</b></div></div>
+        <div class="card stat"><div class="sq am"><svg><use href="#i-award"/></svg></div><div><small>Average score</small><b>-</b></div></div>
+        <div class="card stat"><div class="sq te"><svg><use href="#i-book"/></svg></div><div><small>Upcoming tests</small><b>0</b></div></div>
+      </div>
+      <div class="g2" style="grid-template-columns:1fr 1fr">
+        <div class="card"><h3>Attendance of every month</h3><div class="row" style="border:0"><div style="flex:1">Nov 26<div class="bar2" style="margin-top:8px"><i style="width:100%"></i></div></div><b>100%</b></div></div>
+        <div class="card" style="background:rgba(244,63,94,.08)"><h3>Fee not fully paid</h3><div class="pr" style="margin-top:12px"><b style="font-size:26px;color:#fb7185">&#8377;1,00,000</b><span class="btn" style="margin-left:auto">Pay now</span></div></div>
+      </div>
+    </section>
+
+    <!-- 6. teacher -->
+    <section class="page" id="p-tea">
+      <div class="hero"><div><small style="opacity:.85;font-weight:700;letter-spacing:.14em">TEACHER DASHBOARD - 2026-2027</small><h2>Good morning, Maths Sir</h2><p>Maths - 1 batch - 27 students</p></div><div class="gl"><span>Mark attendance</span><span>Tests &amp; marks</span></div></div>
+      <div class="g3">
+        <div class="card stat"><div class="sq te"><svg><use href="#i-layers"/></svg></div><div><small>My batches</small><b>1</b></div></div>
+        <div class="card stat"><div class="sq o"><svg><use href="#i-users"/></svg></div><div><small>My students</small><b>27</b></div></div>
+        <div class="card stat"><div class="sq am"><svg><use href="#i-award"/></svg></div><div><small>Tests</small><b>0 <span class="dl up">up to date</span></b></div></div>
+      </div>
+      <div class="g2" style="grid-template-columns:1fr 1fr">
+        <div class="card"><h3>Today's classes</h3><div class="row"><div class="date">04:00<b>PM</b></div><div>Maths - Batch A<small>Room 2 - 27 students</small></div><span class="pill p-g t">Marked</span></div></div>
+        <div class="card"><h3>My students <a>Open</a></h3><div class="row"><div class="av">A1</div><div>Aman Test 1<small>Attendance 0%</small></div></div><div class="row"><div class="av">A2</div><div>Aman Test 2<small>Attendance 100%</small></div></div></div>
+      </div>
+    </section>
+  </main>
+</div></div>
+
+<script>
+document.querySelectorAll('#tabs [data-p]').forEach(function(b){b.addEventListener('click',function(){
+ document.querySelectorAll('#tabs [data-p]').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+ document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on')});document.getElementById('p-'+b.dataset.p).classList.add('on');
+ var map={dash:0,stu:1,att:3,fee:4,par:0,tea:0};var items=document.querySelectorAll('aside .nav');items.forEach(function(n){n.classList.remove('on')});items[map[b.dataset.p]].classList.add('on')})});
+document.getElementById('theme').addEventListener('click',function(){var h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'});
+</script>
+</body>
+</html>
