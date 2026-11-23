@@ -65,6 +65,14 @@ export const BatchesTimetableView: React.FC = () => {
   const seatsTotal = batches.reduce((n, b) => n + (b.maxCapacity || 0), 0);
   const seatsLeft = Math.max(0, seatsTotal - enrolledTotal);
 
+  // How many students and how many teachers a batch has (teachers: the logins of the batch plus the mentors of its weekly slots, each counted once)
+  const batchPeople = (batchId: string) => {
+    const names = new Set<string>();
+    users.filter(u => u.role === 'teacher' && (u.batchIds || []).includes(batchId)).forEach(u => names.add(u.name.trim().toLowerCase()));
+    timetable.filter(t => t.batchId === batchId && t.facultyName).forEach(t => names.add(t.facultyName.trim().toLowerCase()));
+    return { students: students.filter(st => st.batchId === batchId && st.status !== 'inactive').length, teachers: names.size };
+  };
+
   const filteredTimetable = useMemo(() => {
     return timetable.filter(slot => selectedBatchFilter === 'all' || slot.batchId === selectedBatchFilter);
   }, [timetable, selectedBatchFilter]);
@@ -387,6 +395,9 @@ export const BatchesTimetableView: React.FC = () => {
                               {slot.startTime} - {slot.endTime}
                             </div>
                             <div className="truncate">Mentor: {slot.facultyName}</div>
+                            <div className="text-slate-700">
+                              <strong>{batchPeople(slot.batchId).students}</strong> students · <strong>{batchPeople(slot.batchId).teachers}</strong> teachers in this batch
+                            </div>
                             <div className="text-slate-700 font-medium">Room: {slot.classroom}</div>
                           </div>
                         </div>
