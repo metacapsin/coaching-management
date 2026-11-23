@@ -52,7 +52,7 @@ export const AttendanceHistoryView: React.FC = () => {
   const { attendance, batches, students, profile } = useInstitute();
   const { users } = useAuth();
 
-  const [period, setPeriod] = useState<Period>('7');
+  const [period, setPeriod] = useState<Period>('all');
   const [day, setDay] = useState(toLocalISODate());
   const [sel, setSel] = useState<Sel>(NONE);
   const batchId = sel.batch;
@@ -266,10 +266,10 @@ export const AttendanceHistoryView: React.FC = () => {
               onChange={e => setPeriod(e.target.value as Period)}
               className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-medium w-full"
             >
+              <option value="all">All time</option>
               <option value="7">Last 7 days</option>
               <option value="30">Last 30 days</option>
               <option value="day">One day</option>
-              <option value="all">All time</option>
             </Select>
           </div>
           {period === 'day' && (
