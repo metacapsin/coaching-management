@@ -270,7 +270,8 @@ const MyDetails: React.FC<{ onDone: (type: 'success' | 'error', text: string) =>
 
   const cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-50 disabled:text-slate-500';
   return (
-    <form onSubmit={save} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+      <form onSubmit={save}>
       <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">My details</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {canName && (
@@ -298,13 +299,15 @@ const MyDetails: React.FC<{ onDone: (type: 'success' | 'error', text: string) =>
           {busy ? 'Saving...' : 'Save my details'}
         </button>
       </div>
+      </form>
+      {/* (outside the form above: a form cannot hold another form) */}
       <details className="mt-4 border-t border-slate-100 pt-3">
         <summary className="text-xs font-semibold text-slate-600 cursor-pointer">Change the email I sign in with</summary>
         <div className="mt-3 max-w-sm">
           <ChangeEmailForm onDone={msg => onDone('success', msg)} />
         </div>
       </details>
-    </form>
+    </div>
   );
 };
 
