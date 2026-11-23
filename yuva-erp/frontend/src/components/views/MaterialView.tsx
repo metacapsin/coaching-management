@@ -23,7 +23,6 @@ export const MaterialView: React.FC = () => {
   const canWrite = office || role === 'teacher';
 
   const [batchFilter, setBatchFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState('all');
   const [editing, setEditing] = useState<{ material: StudyMaterial | null } | null>(null);
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState('');
@@ -44,13 +43,13 @@ export const MaterialView: React.FC = () => {
   const list = useMemo(
     () =>
       materials
-        .filter(m => (batchFilter === 'all' || m.batchId === batchFilter) && (typeFilter === 'all' || m.type === typeFilter))
+        .filter(m => (batchFilter === 'all' || m.batchId === batchFilter))
         .filter(m => {
           const q = query.trim().toLowerCase();
           return !q || [m.title, m.description, m.subject, m.batchName].some(v => (v || '').toLowerCase().includes(q));
         })
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [materials, batchFilter, typeFilter, query]
+    [materials, batchFilter, query]
   );
 
   // what happened: the parents were told about the homework
@@ -113,18 +112,6 @@ export const MaterialView: React.FC = () => {
             ))}
           </Select>
         )}
-        <Select
-          value={typeFilter}
-          onChange={e => setTypeFilter(e.target.value)}
-          className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="all">All types</option>
-          {Object.entries(TYPE_LABEL).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </Select>
       </div>
 
       {notice && (
