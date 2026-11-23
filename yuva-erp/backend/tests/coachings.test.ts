@@ -172,6 +172,26 @@ describe('Coachings', () => {
     await call('DELETE', `/api/super/orgs/${await orgId('Mailco')}`, { confirmName: 'Mailco', password: PASSWORD }, sup);
   });
 
+  it('02b2 when the Super Admin deletes a coaching, its principal gets an email too (and so does every Super Admin)', async () => {
+    await call('POST', '/api/public/register-coaching', coaching('Goneco', 'gone@x.com'));
+    const id = await orgId('Goneco');
+    await call('POST', `/api/super/orgs/${id}/approve`, null, sup);
+    const mail = captureMail();
+    let status: number, data: any;
+    try {
+      [status, data] = await call('DELETE', `/api/super/orgs/${id}`, { confirmName: 'Goneco', password: PASSWORD }, sup);
+    } finally {
+      mail.stop();
+    }
+    assert.deepEqual([status, data.notified], [200, 'sent']);
+    const to = mail.sent.map((m) => m[0]);
+    assert.ok(to.includes('gone@x.com'), 'the principal of the deleted coaching is told');
+    const principalMail = mail.sent.find((m) => m[0] === 'gone@x.com') as any;
+    assert.ok(principalMail[1].includes('Goneco was deleted'));
+    assert.ok(mail.sent.some((m) => m[0] !== 'gone@x.com' && m[1].startsWith('Coaching deleted: Goneco')), 'the Super Admin is told too');
+    assert.equal((await login('gone@x.com'))[0], 401);
+  });
+
   it('02c without an email service nothing is sent and nothing breaks', () => {
     mailer.setDelivery(null);
     try {

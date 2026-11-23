@@ -488,6 +488,7 @@ route('/api/super/orgs/<org_id>', ['DELETE'], 'super', async (c) => {
     throw new HttpError(403, 'Your password is wrong. Type the password you sign in with.');
   }
   limiter.reset(key);
+  const principal = await principalOf(c, org); // (read now: after the delete the account is gone)
   const tenant = c.root.forOrg(org.id);
   for (const u of await tenant.usersAll()) await auth.destroySessionsOf(c.root, u.id);
   await tenant.dropOrgData();
@@ -514,7 +515,23 @@ route('/api/super/orgs/<org_id>', ['DELETE'], 'super', async (c) => {
       );
     }
   }
-  return ok();
+  // the principal of the deleted coaching is told too (the Super Admin does not have to write to them)
+  const notified = tellPrincipal(
+    principal,
+    `Your coaching ${org.name} was deleted`,
+    'Your coaching was deleted',
+    [`Your coaching ${org.name} and all its data (students, fees, exams and accounts) were deleted from AcademiaOS by the Super Admin. This cannot be undone.`, 'If you did not expect this, press Reply to write to the Super Admin.'],
+    {
+      details: [
+        ['Coaching', org.name],
+        ['City', org.city],
+        ['Deleted by', c.user.name],
+      ],
+      accent: RED,
+      from: fromPerson(c.user),
+    },
+  );
+  return { ...ok(), ...notified };
 });
 
 route('/api/super/orgs/<org_id>/reset-admin-password', ['POST'], 'super', async (c) => {
