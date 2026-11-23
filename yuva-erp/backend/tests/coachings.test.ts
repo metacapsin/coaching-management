@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import * as mailer from '../src/mailer.ts';
+import { signDecision } from '../src/decisionLink.ts';
 import { Store } from '../src/store.ts';
 import { Api, PASSWORD, SEED, STUDENTS, captureMail, dropDb, makeApi, newDb, startMongo, stopMongo } from './helpers.ts';
 
@@ -190,6 +191,74 @@ describe('Coachings', () => {
     assert.ok(principalMail[1].includes('Goneco was deleted'));
     assert.ok(mail.sent.some((m) => m[0] !== 'gone@x.com' && m[1].startsWith('Coaching deleted: Goneco')), 'the Super Admin is told too');
     assert.equal((await login('gone@x.com'))[0], 401);
+  });
+
+  it('02b3 the email of a new request has Approve and Reject buttons (a link only shows a page; the button decides; once)', async () => {
+    api.limiters.register.entries.clear(); // (one address may only send so many sign-ups per hour)
+    const mail = captureMail();
+    try {
+      await call('POST', '/api/public/register-coaching', coaching('Linkco', 'link@x.com'));
+      await call('POST', '/api/public/register-coaching', coaching('Linkno', 'linkno@x.com'));
+    } finally {
+      mail.stop();
+    }
+    const linksOf = (name: string) => {
+      const m = mail.sent.find((x) => x[1] === `New coaching request: ${name}`) as any;
+      assert.ok(m, 'the Super Admin gets the request by email');
+      const path = (label: string) => {
+        const url = new RegExp(label + ': (\\S+)').exec(m[2]);
+        assert.ok(url, label + ' link in the email');
+        const u = new URL((url as RegExpExecArray)[1]);
+        return u.pathname + u.search; // (the page of the link is asked from the test server)
+      };
+      return { approve: path('Approve'), reject: path('Reject'), html: m[3] as string };
+    };
+    const link = linksOf('Linkco');
+    assert.ok(link.approve.startsWith('/api/super/decision?t=') && link.reject.startsWith('/api/super/decision?t='));
+    assert.ok(link.html.includes('Approve') && link.html.includes('Reject'));
+    const token = (l: string) => decodeURIComponent(l.split('t=')[1]);
+    const decide = (t: string, extra: any = {}) => call('POST', '/api/super/decision', { t, ...extra });
+    // opening the link (a mail program may do it) shows a page and decides nothing
+    const page = await api.raw(link.approve);
+    assert.equal(page.status, 200);
+    assert.ok((await page.text()).includes('Approve this coaching?'));
+    assert.equal((await orgs()).find((o) => o.name === 'Linkco').status, 'pending');
+    // a changed or a foreign link does nothing
+    assert.equal((await decide(token(link.approve).slice(0, -3) + 'abc'))[0], 400);
+    assert.equal((await decide('nonsense'))[0], 400);
+    assert.ok((await (await api.raw('/api/super/decision?t=nonsense')).text()).includes('does not work'));
+    // the button approves: the principal can sign in and is told
+    const told = captureMail();
+    let result: [number, any];
+    try {
+      result = await decide(token(link.approve));
+    } finally {
+      told.stop();
+    }
+    assert.deepEqual([result[0], result[1].action, result[1].notified], [200, 'approve', 'sent']);
+    assert.ok(told.sent.some((x) => x[0] === 'link@x.com' && x[1].includes('Linkco is approved')));
+    assert.equal((await login('link@x.com'))[0], 200);
+    // once only: the same link again (or the reject link of the same request) does nothing
+    assert.equal((await decide(token(link.approve)))[0], 409);
+    assert.equal((await decide(token(link.reject)))[0], 409);
+    assert.ok((await (await api.raw(link.approve)).text()).includes('already decided'));
+    // reject with a reason: the request is gone and the principal reads the reason
+    const no = linksOf('Linkno');
+    const told2 = captureMail();
+    let res2: [number, any];
+    try {
+      res2 = await decide(token(no.reject), { reason: 'Wrong city' });
+    } finally {
+      told2.stop();
+    }
+    assert.deepEqual([res2[0], res2[1].action], [200, 'reject']);
+    assert.ok(told2.sent.some((x) => x[0] === 'linkno@x.com' && x[2].includes('Wrong city')));
+    assert.equal((await orgs()).some((o) => o.name === 'Linkno'), false);
+    // an old link (more than 7 days) does not work
+    const old = signDecision('whatever', 'approve', 'x', Date.now() - 8 * 24 * 60 * 60 * 1000);
+    assert.equal((await decide(old))[0], 400);
+    // the coaching of this test is removed again (the next tests count the coachings)
+    await call('DELETE', `/api/super/orgs/${await orgId('Linkco')}`, { confirmName: 'Linkco', password: PASSWORD }, sup);
   });
 
   it('02c without an email service nothing is sent and nothing breaks', () => {

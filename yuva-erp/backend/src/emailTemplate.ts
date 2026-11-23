@@ -14,6 +14,7 @@ const esc = (s: any) => escapeHtml(s, true);
 export interface RenderOptions {
   details?: [string, any][]; // shown in a small table (who asked, which coaching...)
   button?: [string, string]; // (label, url) a big button
+  buttons?: [string, string, string][]; // (label, url, colour) buttons side by side (Approve / Reject)
   code?: string; // a short code shown in a big box (password reset)
   accent?: string; // the colour of the top line, the button and the title mark
   note?: string; // a small grey sentence at the end
@@ -25,6 +26,7 @@ export interface RenderOptions {
 /** Returns [plain text, html]. */
 export function render(heading: string, lines: string[], opts: RenderOptions = {}): [string, string] {
   const { button, code, note, name, preview, from } = opts;
+  const buttons = opts.buttons ?? [];
   const accent = opts.accent ?? BLUE;
   const details = (opts.details ?? []).filter(([, v]) => v);
 
@@ -36,6 +38,7 @@ export function render(heading: string, lines: string[], opts: RenderOptions = {
   parts.push(...lines);
   if (code) parts.push(`Your code: ${code}`);
   if (details.length) parts.push(details.map(([k, v]) => `${k}: ${v}`).join('\n'));
+  for (const b of buttons) parts.push(`${b[0]}: ${b[1]}`);
   if (button) parts.push(`${button[0]}: ${button[1]}`);
   if (note) parts.push(note);
   parts.push('AcademiaOS');
@@ -76,6 +79,20 @@ export function render(heading: string, lines: string[], opts: RenderOptions = {
     body.push(
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" ' +
         `style="margin:6px 0 18px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;border-collapse:separate;">${rows}</table>`,
+    );
+  }
+  if (buttons.length) {
+    body.push(
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 8px;"><tr>' +
+        buttons
+          .map(
+            ([label, url, colour]) =>
+              `<td style="border-radius:8px;background:${esc(colour)};padding:0;">` +
+              `<a href="${esc(url)}" style="display:inline-block;padding:13px 28px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">${esc(label)}</a>` +
+              '</td><td style="width:12px;"></td>',
+          )
+          .join('') +
+        '</tr></table>',
     );
   }
   if (button) {

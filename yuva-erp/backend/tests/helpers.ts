@@ -44,6 +44,7 @@ export class Api {
   base: string;
   server: Server;
   root: Store;
+  limiters: any = null; // (a test that signs up many coachings clears the sign-up counter first)
 
   constructor(server: Server, root: Store) {
     this.server = server;
@@ -87,11 +88,13 @@ export class Api {
 
 /** The real app on a free port, working on `db`. */
 export async function makeApi(db: Db, distDir = 'no-dist'): Promise<Api> {
-  const { app, root } = await createApp(db, distDir);
+  const { app, root, limiters } = await createApp(db, distDir);
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
-  return new Api(server, root);
+  const api = new Api(server, root);
+  api.limiters = limiters;
+  return api;
 }
 
 // ---------- sample institute data ----------

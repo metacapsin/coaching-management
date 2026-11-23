@@ -5,6 +5,7 @@ import { logoOf } from './logo.ts';
 import * as mailer from './mailer.ts';
 import { seal } from './secretBox.ts';
 import { GREEN, RED } from './emailTemplate.ts';
+import { readDecision, signDecision } from './decisionLink.ts';
 import { HttpError } from './errors.ts';
 import {
   INSTITUTE_BODY,
@@ -134,7 +135,7 @@ route('/api/public/register-coaching', ['POST'], 'public', async (c) => {
         admin.email,
         `New coaching request: ${org.name}`,
         'New coaching request',
-        ['A new coaching asked to join AcademiaOS and waits for your decision. Sign in as Super Admin and press Approve or Reject on the Coachings page.'],
+        ['A new coaching asked to join AcademiaOS and waits for your decision. Press Approve or Reject below (you will see the details once more and confirm), or sign in as Super Admin and decide on the Coachings page.'],
         {
           details: [
             ['Coaching', org.name],
@@ -143,8 +144,12 @@ route('/api/public/register-coaching', ['POST'], 'public', async (c) => {
             ['Email', user.email],
             ['Mobile', user.phone],
           ],
+          buttons: [
+            ['Approve', `${c.siteUrl()}/api/super/decision?t=${signDecision(org.id, 'approve', admin.id)}`, GREEN],
+            ['Reject', `${c.siteUrl()}/api/super/decision?t=${signDecision(org.id, 'reject', admin.id)}`, RED],
+          ],
           button: ['Sign in as Super Admin', c.loginLink('super')],
-          note: 'The principal is told by email about your decision.',
+          note: 'The principal is told by email about your decision. The Approve and Reject links work for 7 days and only for this request.',
           name: admin.name,
           from: fromPerson(user, org.name), // the person who asked for the coaching
         },
@@ -413,9 +418,10 @@ function tellPrincipal(principal: any, subject: string, heading: string, lines: 
   return { notified: sent ? 'sent' : 'no-email', message: plain, phone: principal.phone || '' };
 }
 
-route('/api/super/orgs/<org_id>/approve', ['POST'], 'super', async (c) => {
-  const org = await setOrgStatus(c, c.req.params.org_id, 'active', ['pending']);
-  await c.store.audit(c.user, 'coaching-approve', org.name);
+/** Approves a request that waits (the Super Admin did it on the page, or pressed Approve in the email). */
+async function approveOrg(c: Ctx, orgId: any, actor: any): Promise<any> {
+  const org = await setOrgStatus(c, orgId, 'active', ['pending']);
+  await c.store.audit(actor, 'coaching-approve', org.name);
   const notified = tellPrincipal(
     await principalOf(c, org),
     `Your coaching ${org.name} is approved`,
@@ -428,11 +434,13 @@ route('/api/super/orgs/<org_id>/approve', ['POST'], 'super', async (c) => {
       ],
       button: ['Sign in as Coaching Admin', c.loginLink('admin')],
       accent: GREEN,
-      from: fromPerson(c.user),
+      from: fromPerson(actor),
     },
   );
   return { org: await orgSummary(c, org), ...notified };
-});
+}
+
+route('/api/super/orgs/<org_id>/approve', ['POST'], 'super', async (c) => approveOrg(c, c.req.params.org_id, c.user));
 
 route('/api/super/orgs/<org_id>/activate', ['POST'], 'super', async (c) => {
   const org = await setOrgStatus(c, c.req.params.org_id, 'active', ['suspended']);
@@ -447,14 +455,15 @@ route('/api/super/orgs/<org_id>/suspend', ['POST'], 'super', async (c) => {
 });
 
 /** A request that is turned down is removed (nothing was ever stored for it). */
-route('/api/super/orgs/<org_id>/reject', ['POST'], 'super', async (c) => {
-  const org = await getOrg(c, c.req.params.org_id);
+/** Rejects a request that waits: the request and its account are removed, the principal is told. */
+async function rejectOrg(c: Ctx, orgId: any, actor: any, reasonText: any): Promise<any> {
+  const org = await getOrg(c, orgId);
   if (org.status !== 'pending') throw new HttpError(400, 'Only a request that is waiting can be rejected.');
   const principal = await principalOf(c, org); // found before the request is removed
-  const reason = text(c.body().reason, 300);
+  const reason = text(reasonText, 300);
   await c.root.forOrg(org.id).dropOrgData();
   await c.root.orgRemove(org.id);
-  await c.store.audit(c.user, 'coaching-reject', org.name);
+  await c.store.audit(actor, 'coaching-reject', org.name);
   const notified = tellPrincipal(
     principal,
     `Your coaching request for ${org.name} was not approved`,
@@ -467,10 +476,79 @@ route('/api/super/orgs/<org_id>/reject', ['POST'], 'super', async (c) => {
       ],
       button: ['Register again', c.loginLink('admin')],
       accent: RED,
-      from: fromPerson(c.user),
+      from: fromPerson(actor),
     },
   );
   return { ok: true, ...notified };
+}
+
+route('/api/super/orgs/<org_id>/reject', ['POST'], 'super', async (c) => rejectOrg(c, c.req.params.org_id, c.user, c.body().reason));
+
+// ---------- the Approve / Reject buttons of the email of a new request ----------
+
+const esc = (v: any): string => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+
+/** A small page in the look of the app (dark, orange). */
+function decisionPage(title: string, bodyHtml: string): RawResponse {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>${esc(title)} - AcademiaOS</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1220;color:#e2e8f0;font-family:system-ui,Segoe UI,Roboto,sans-serif;padding:16px}
+.card{width:100%;max-width:460px;background:#131d31;border:1px solid #1e293b;border-radius:16px;padding:28px}
+h1{font-size:20px;margin:0 0 6px}p{font-size:14px;line-height:1.6;color:#94a3b8;margin:8px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0}td{padding:8px 4px;border-bottom:1px solid #1e293b;font-size:14px}td:first-child{color:#94a3b8;width:34%}
+textarea{width:100%;box-sizing:border-box;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px;font:inherit;min-height:70px}
+button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.ok{background:#15803d}.no{background:#b91c1c}.msg{margin-top:14px;font-size:14px}
+</style></head><body><div class="card">${bodyHtml}</div></body></html>`;
+  return new RawResponse(html, 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
+}
+
+/** Opening the link only SHOWS the request and a button; nothing is decided by opening it. */
+route('/api/super/decision', ['GET'], 'public', async (c) => {
+  const d = readDecision(c.query('t') || '');
+  if (!d) return decisionPage('Link not valid', '<h1>This link does not work</h1><p>It is wrong or older than 7 days. Sign in as Super Admin on the website and decide on the Coachings page.</p>');
+  const org = await c.root.orgGet(d.org);
+  if (!org || org.status !== 'pending') return decisionPage('Already decided', '<h1>This request is already decided</h1><p>Nothing more to do. You can see all coachings on the Coachings page of the Super Admin.</p>');
+  const admin = await principalOf(c, org);
+  const approve = d.action === 'approve';
+  const rows = [['Coaching', org.name], ['City', org.city], ['Principal', admin?.name], ['Email', admin?.email], ['Mobile', admin?.phone]]
+    .filter(([, v]) => v)
+    .map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`)
+    .join('');
+  const done = approve ? 'Approved. The principal was told by email.' : 'Rejected. The principal was told by email.';
+  const body = `<h1>${approve ? 'Approve' : 'Reject'} this coaching?</h1>
+<p>${approve ? 'The principal can sign in at once and gets an email.' : 'The request and its account are removed and the principal gets an email.'}</p>
+<table>${rows}</table>
+${approve ? '' : '<textarea id="reason" maxlength="300" placeholder="Reason (optional, the principal reads it)"></textarea>'}
+<button id="go" class="${approve ? 'ok' : 'no'}">${approve ? 'Yes, approve' : 'Yes, reject'}</button>
+<div id="msg" class="msg"></div>
+<script>
+document.getElementById('go').onclick = async function () {
+  var b = this; b.disabled = true; b.textContent = 'Please wait...';
+  try {
+    var r = await fetch('/api/super/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ t: ${JSON.stringify(c.query('t') || '').replace(/</g, '\\u003c')}, reason: (document.getElementById('reason') || {}).value || '' }) });
+    var j = await r.json().catch(function () { return {}; });
+    document.getElementById('msg').textContent = r.ok ? ${JSON.stringify(done)} : (j.error || 'Something went wrong.');
+    b.style.display = 'none';
+  } catch (e) { document.getElementById('msg').textContent = 'No connection. Try again.'; b.disabled = false; b.textContent = 'Try again'; }
+};
+</script>`;
+  return decisionPage(approve ? 'Approve coaching' : 'Reject coaching', body);
+});
+
+/** The button of that page: decides with the rights of the Super Admin the email was written for. */
+route('/api/super/decision', ['POST'], 'public', async (c) => {
+  const b = c.body();
+  const d = readDecision(typeof b.t === 'string' ? b.t : '');
+  if (!d) throw new HttpError(400, 'This link does not work: it is wrong or older than 7 days. Sign in as Super Admin and decide on the Coachings page.');
+  const actor = (await c.root.forOrg(PLATFORM_ORG).usersAll()).find((u) => u.id === d.by && u.role === 'super');
+  if (!actor) throw new HttpError(403, 'This link is not valid any more.');
+  const org = await c.root.orgGet(d.org);
+  if (!org || org.status !== 'pending') throw new HttpError(409, 'This request is already decided.');
+  const result = d.action === 'approve' ? await approveOrg(c, org.id, actor) : await rejectOrg(c, org.id, actor, b.reason);
+  return { ok: true, action: d.action, notified: result.notified };
 });
 
 /** Deletes a coaching with ALL its data. The Super Admin has to type the name of the coaching and the own password
