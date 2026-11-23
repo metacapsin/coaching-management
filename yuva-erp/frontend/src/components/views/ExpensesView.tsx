@@ -33,7 +33,7 @@ const ExpensesPanel: React.FC = () => {
   const cur = profile.currencySymbol;
 
   const thisMonth = monthKey(toLocalISODate());
-  const [period, setPeriod] = useState<string>(thisMonth); // 'YYYY-MM' or 'all'
+  const [period, setPeriod] = useState<string>('all'); // 'YYYY-MM' or 'all'
   const [category, setCategory] = useState<'all' | ExpenseCategory>('all');
   const [editing, setEditing] = useState<{ expense: Expense | null } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null);
