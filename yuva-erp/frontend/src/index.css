@@ -443,7 +443,7 @@ html, body { overflow-x: clip; }
   background-image:
     radial-gradient(120% 70% at 0% 0%, color-mix(in oklab, #f97316 26%, transparent), transparent 70%),
     linear-gradient(180deg, color-mix(in oklab, #f97316 6%, #141e32), #0f1729);
-  border-right-color: color-mix(in oklab, #f97316 26%, #1e293b);
+  border-right-color: #1e293b;
 }
 @media (max-width: 767px) {
   .side-tint { border-right: 0; border-bottom: 1px solid #e2e8f0; }
@@ -472,15 +472,15 @@ html, body { overflow-x: clip; }
     background-image:
       radial-gradient(120% 55% at 100% 0%, color-mix(in oklab, #f97316 20%, transparent), transparent 62%),
       linear-gradient(180deg, color-mix(in oklab, #f97316 5%, #141e32), #0e1626);
-    border-color: color-mix(in oklab, #f97316 55%, #1e293b);
-    box-shadow: 0 0 0 1px rgb(249 115 22 / 0.28), 0 0 38px -6px rgb(249 115 22 / 0.42), 0 30px 60px -20px rgb(0 0 0 / 0.85);
+    border-color: #1e293b;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.85);
   }
   /* the heading bar of every pop-up form lets the light of the window show through (it was a flat grey / white bar) */
   .dark [class*="shadow-2xl"][class*="border-slate-200"] > div[class*="bg-slate-50"],
   .dark [class*="shadow-2xl"][class*="border-slate-200"] > div[class*="bg-emerald-50"],
   .dark [class*="shadow-2xl"][class*="border-slate-200"] > div[class*="bg-blue-50"] {
     background-color: transparent;
-    border-bottom-color: color-mix(in oklab, #f97316 30%, #1e293b);
+    border-bottom-color: #1e293b;
   }
   /* the cards (sections) inside the long forms */
   .dark .neon-card {
