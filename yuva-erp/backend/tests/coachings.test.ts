@@ -423,6 +423,29 @@ describe('Coachings', () => {
     await call('PUT', `/api/users/${tinaId}/batches`, { batchIds: [] }, adminA);
   });
 
+  it('02i4 a new homework goes by email at once (the parent too); an edit does not; a homework that waits for its teacher goes when it is confirmed', async () => {
+    const kid = { id: 'h2', rollNo: 'h2', name: 'Kid h2', email: 'h2s@x.com', phone: '9811122234', parentName: 'Parent h2', parentEmail: 'h2p@x.com', parentPhone: '9811100001', grade: 'Class 12', courseId: 'c1', batchId: 'bh', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 };
+    const work = (extra: any = {}) => ({ id: 'hwa', title: 'Auto homework', description: 'Do it.', type: 'homework', batchId: 'bh', batchName: 'Batch H', subject: 'Physics', dueDate: '2026-12-05', confirmed: true, createdAt: '2026-11-12T10:00:00Z', authorId: 'x', authorName: 'x', ...extra });
+    const put = async (changes: any) => {
+      const mail = captureMail();
+      try {
+        const [status] = await call('PUT', '/api/institute', { changes }, adminA);
+        return { status, to: mail.sent.map((x) => x[0]).filter((t) => t.startsWith('h2')).sort(), subjects: mail.sent.map((x) => x[1]) };
+      } finally {
+        mail.stop();
+      }
+    };
+    await call('PUT', '/api/institute', { changes: { students: { upsert: [kid] } } }, adminA);
+    let r = await put({ materials: { upsert: [work()] } });
+    assert.deepEqual([r.status, r.to], [200, ['h2p@x.com', 'h2s@x.com']]);
+    assert.ok(r.subjects.some((x) => x.startsWith('Homework notice: Auto homework')));
+    assert.deepEqual((await put({ materials: { upsert: [work({ description: 'Changed' })] } })).to, []); // an edit does not send again
+    await call('PUT', '/api/institute', { changes: { materials: { remove: ['hwa'] } } }, adminA);
+    assert.deepEqual((await put({ materials: { upsert: [work({ confirmed: false })] } })).to, []); // waits for the teacher
+    assert.deepEqual((await put({ materials: { upsert: [work({ confirmed: true })] } })).to, ['h2p@x.com', 'h2s@x.com']); // confirmed: goes now
+    await call('PUT', '/api/institute', { changes: { students: { remove: ['h2'] }, materials: { remove: ['hwa'] } } }, adminA);
+  });
+
   it('02i4 the result of a test and the attendance of a month go to the parent by email', async () => {
     const kid = (id: string, parentEmail: string) => ({ id, rollNo: id, name: 'Kid ' + id, email: '', phone: '9811122233', parentName: 'Parent ' + id, parentEmail, parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'br', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 });
     const exam = (id: string, extra: any = {}) => ({ id, code: id, title: 'Test ' + id, batchId: 'br', batchName: 'Batch R', subject: 'Physics', date: '2026-10-05', maxMarks: 100, passMarks: 35, status: 'published', syllabusTopics: [], results: { r1: { marksObtained: 80 }, r2: { marksObtained: 0, absent: true }, r3: { marksObtained: 10 } }, ...extra });

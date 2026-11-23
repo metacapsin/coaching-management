@@ -969,6 +969,13 @@ route('/api/homework/notice-email', ['POST'], 'user', async (c) => {
   } else if (c.user.role !== 'admin') {
     throw new HttpError(403, 'Only the principal or the teacher can send a homework notice.');
   }
+  const { sent, noEmail } = await mailHomework(c, s, work);
+  await s.audit(c.user, 'homework-notice-email', `${work.title}: ${sent} email(s)`);
+  return { sent, noEmail };
+});
+
+/** The email about a homework to the students, parents and teachers of its batch (the person who gives it does not get it). */
+async function mailHomework(c: any, s: any, work: any): Promise<{ sent: number; noEmail: number }> {
   const coaching = await coachingName(c, s);
   const { list, noEmail } = await receiversOf(s, { batchId: work.batchId }, c.user.email || '');
   let sent = 0;
@@ -994,9 +1001,8 @@ route('/api/homework/notice-email', ['POST'], 'user', async (c) => {
     );
     if (ok) sent++;
   }
-  await s.audit(c.user, 'homework-notice-email', `${work.title}: ${sent} email(s)`);
   return { sent, noEmail };
-});
+}
 
 /** A NEW notice of the Notice Board (a holiday, "the coaching is closed"...) also goes by email: to everybody of its audience (all = teachers,
  * students and parents; teachers; a batch = its students, parents and teachers). The author does not get his own notice. A mail that
@@ -1084,6 +1090,9 @@ export async function saveInstituteChanges(c: any, changes: any): Promise<{ vers
   const notices: any[] = Array.isArray(changes?.announcements?.upsert) ? changes.announcements.upsert : [];
   const noticeIds = notices.map((a) => a?.id).filter((i) => typeof i === 'string');
   const knownNotices: string[] = noticeIds.length ? (await s.find('announcements', { _id: { $in: noticeIds } })).map((x: any) => x.id) : [];
+  const works: any[] = Array.isArray(changes?.materials?.upsert) ? changes.materials.upsert.filter((m: any) => m?.type === 'homework') : [];
+  const workIds = works.map((m) => m?.id).filter((i) => typeof i === 'string');
+  const workBefore = new Map<string, any>(workIds.length ? (await s.find('materials', { _id: { $in: workIds } })).map((x: any) => [x.id, x]) : []);
   const [summary, adjusted] = await applyChanges(c.user, s, changes);
   if (summary.length) {
     await s.bump();
@@ -1094,6 +1103,20 @@ export async function saveInstituteChanges(c: any, changes: any): Promise<{ vers
       await mailAbsences(c, s, saved, before); // a mail that fails never breaks the saving of the roll call
     } catch {
       /* the roll call is saved all the same */
+    }
+  }
+  if (works.length) {
+    // a homework that is new and confirmed (or that was just confirmed by its teacher) goes by email to the batch, once
+    const saved2 = new Map<string, any>((await s.find('materials', { _id: { $in: workIds } })).map((x: any) => [x.id, x]));
+    for (const id of workIds) {
+      const now = saved2.get(id);
+      const was = workBefore.get(id);
+      if (!now || now.confirmed === false || (was && was.confirmed !== false)) continue;
+      try {
+        await mailHomework(c, s, now);
+      } catch {
+        /* the homework is saved all the same */
+      }
     }
   }
   if (notices.length) {
