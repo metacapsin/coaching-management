@@ -271,6 +271,12 @@ export const BatchesTimetableView: React.FC = () => {
                         <strong>Timing:</strong> {batch.startTime} - {batch.endTime} ({batch.scheduleDays.join(', ')})
                       </span>
                     </div>
+                    <div className="flex items-center gap-2">
+                      <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>
+                        <strong>{batchPeople(batch.id).students}</strong> {batchPeople(batch.id).students === 1 ? 'student' : 'students'} · <strong>{batchPeople(batch.id).teachers}</strong> {batchPeople(batch.id).teachers === 1 ? 'teacher' : 'teachers'}
+                      </span>
+                    </div>
                     {teachers.length > 0 && (
                       <div className="flex items-center gap-2">
                         <UserCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -396,7 +402,7 @@ export const BatchesTimetableView: React.FC = () => {
                             </div>
                             <div className="truncate">Mentor: {slot.facultyName}</div>
                             <div className="text-slate-700">
-                              <strong>{batchPeople(slot.batchId).students}</strong> students · <strong>{batchPeople(slot.batchId).teachers}</strong> teachers in this batch
+                              <strong>{batchPeople(slot.batchId).students}</strong> {batchPeople(slot.batchId).students === 1 ? 'student' : 'students'} · <strong>{batchPeople(slot.batchId).teachers}</strong> {batchPeople(slot.batchId).teachers === 1 ? 'teacher' : 'teachers'} in this batch
                             </div>
                           </div>
                         </div>

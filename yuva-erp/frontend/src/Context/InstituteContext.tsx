@@ -364,7 +364,7 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const mark = (key: string, value: unknown) => {
       synced.current[key] = value;
     };
-    if (data.profile !== undefined) { setProfile(data.profile); mark('profile', data.profile); }
+    if (data.profile !== undefined) { setProfile({ ...emptyProfile(), ...data.profile }); mark('profile', data.profile); } // (a field the server does not have, like the currency, keeps its usual value)
     { const list = data.courses ?? []; setCourses(list); mark('courses', list); }
     { const list = data.batches ?? []; setBatches(list); mark('batches', list); }
     { const list = data.students ?? []; setStudents(list); mark('students', list); }
