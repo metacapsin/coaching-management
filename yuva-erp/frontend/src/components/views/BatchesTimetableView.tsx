@@ -398,7 +398,6 @@ export const BatchesTimetableView: React.FC = () => {
                             <div className="text-slate-700">
                               <strong>{batchPeople(slot.batchId).students}</strong> students · <strong>{batchPeople(slot.batchId).teachers}</strong> teachers in this batch
                             </div>
-                            <div className="text-slate-700 font-medium">Room: {slot.classroom}</div>
                           </div>
                         </div>
                       ))}
