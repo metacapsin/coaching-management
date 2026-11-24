@@ -306,6 +306,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async (input: { email: string; password: string; remember: boolean; portal: Portal; orgId?: string }): Promise<AuthResult> => {
       try {
         const session = await request<Session>('POST', '/auth/login', input, { auth: false });
+        // an old server (not restarted yet) still asks for the email code of the Super Admin and sends no session: say what to do
+        if (!session || !session.user) return { ok: false, error: 'The server is an older copy and must be restarted (stop it and start it again), then sign in again.' };
         // the Super Admin enters a coaching: keep the Super Admin sign-in to come back to it
         if (input.orgId && userRef.current?.role === 'super') rememberSuperSession();
         startSession(session, input.remember);
