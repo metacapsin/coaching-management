@@ -174,25 +174,22 @@ export const ReportsView: React.FC = () => {
     [exams, students]
   );
 
-  // The admissions as a plain list: every student and every teacher who joined, with the month, the date, the batch (or the subject of the
-  // teacher) and the type (newest first)
-  const { users } = useAuth();
-  const adm = useMemo(() => {
-    const kids = students.map(s => ({
-      date: s.dateOfAdmission,
-      type: 'Student',
-      name: s.name,
-      roll: s.rollNo,
-      where: batches.find(b => b.id === s.batchId)?.name || '-',
-      status: s.status === 'inactive' ? 'Inactive' : 'Active'
-    }));
-    const teachers = users
-      .filter(u => u.role === 'teacher' && u.status !== 'pending')
-      .map(u => ({ date: (u.createdAt || '').slice(0, 10), type: 'Teacher', name: u.name, roll: '-', where: u.subject || '-', status: 'Active' }));
-    return [...kids, ...teachers]
-      .sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name))
-      .map(a => ({ ...a, month: a.date ? monthLabel(monthKey(a.date)) : '-' }));
-  }, [students, batches, users]);
+  // The admissions as a plain list: every student who joined, with the month, the date and the batch (newest first). Teachers are not
+  // admissions: they are on the Team & Access page.
+  const adm = useMemo(
+    () =>
+      students
+        .map(s => ({
+          date: s.dateOfAdmission,
+          name: s.name,
+          roll: s.rollNo,
+          where: batches.find(b => b.id === s.batchId)?.name || '-',
+          status: s.status === 'inactive' ? 'Inactive' : 'Active'
+        }))
+        .sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name))
+        .map(a => ({ ...a, month: a.date ? monthLabel(monthKey(a.date)) : '-' })),
+    [students, batches]
+  );
 
   // the batches side by side: which one needs attention
   const cmp = useMemo(
@@ -305,8 +302,8 @@ export const ReportsView: React.FC = () => {
       right: [3, 4, 5, 6, 7]
     },
     admissions: {
-      head: ['Month', 'Type', 'Name', 'Roll no', 'Batch / subject', 'Date joined', 'Status'],
-      rows: adm.map(a => [a.month, a.type, a.name, a.roll, a.where, a.date || '-', a.status]) as (string | number)[][],
+      head: ['Month', 'Name', 'Roll no', 'Batch', 'Date joined', 'Status'],
+      rows: adm.map(a => [a.month, a.name, a.roll, a.where, a.date || '-', a.status]) as (string | number)[][],
       right: []
     }
   };
