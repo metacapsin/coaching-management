@@ -19,7 +19,7 @@ export type Accent = keyof typeof ACCENTS;
 
 // the colour of the glow in the corner of a card and of its sparkline
 const GLOW: Record<Accent, { glow: string; line: string }> = {
-  blue: { glow: 'bg-orange-400', line: '#f97316' },
+  blue: { glow: 'bg-orange-400', line: '#2563eb' },
   emerald: { glow: 'bg-emerald-400', line: '#10b981' },
   indigo: { glow: 'bg-info-400', line: '#3b82f6' },
   amber: { glow: 'bg-amber-400', line: '#f59e0b' },
@@ -153,7 +153,7 @@ export const HomeBanner: React.FC<{
   photo?: string;
   children?: React.ReactNode;
 }> = ({ label, date, greeting, title, lines = [], photo, children }) => (
-  <div className="relative overflow-hidden rounded-2xl p-6 sm:p-7 text-white shadow-lg bg-gradient-to-br from-[#f97316] via-[#c2410c] to-[#080f1e]">
+  <div className="relative overflow-hidden rounded-2xl p-6 sm:p-7 text-white shadow-lg bg-gradient-to-br from-[#2563eb] via-[#1e40af] to-[#080f1e]">
     <span className="absolute -top-20 -right-12 w-64 h-64 rounded-full bg-sky-300/20 blur-3xl pointer-events-none" />
     <span className="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-indigo-400/15 blur-3xl pointer-events-none" />
     <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -197,7 +197,7 @@ export const AreaChart: React.FC<{
   color?: string;
   height?: number;
   id: string;
-}> = ({ data, format, color = '#f97316', height = 230, id }) => {
+}> = ({ data, format, color = '#2563eb', height = 230, id }) => {
   const [hover, setHover] = useState<number | null>(null);
   const box = useRef<SVGSVGElement>(null);
   const W = 640;

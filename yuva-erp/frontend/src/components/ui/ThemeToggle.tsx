@@ -15,7 +15,7 @@ const stored = (): Theme | null => {
 };
 
 const preferred = (fallback?: Theme): Theme =>
-  stored() ?? fallback ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  stored() ?? fallback ?? 'light';
 
 const apply = (theme: Theme) => document.documentElement.classList.toggle('dark', theme === 'dark');
 

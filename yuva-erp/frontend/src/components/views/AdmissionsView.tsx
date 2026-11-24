@@ -397,7 +397,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                         key={student.id}
                         onClick={() => setPickedId(student.id)}
                         className={`cursor-pointer transition-colors ${archived ? 'opacity-60' : ''} ${
-                          active ? 'bg-orange-500/10 shadow-[inset_3px_0_0_#f97316]' : 'hover:bg-slate-50/70'
+                          active ? 'bg-orange-500/10 shadow-[inset_3px_0_0_#2563eb]' : 'hover:bg-slate-50/70'
                         }`}
                       >
                         <td className="px-4 py-3">

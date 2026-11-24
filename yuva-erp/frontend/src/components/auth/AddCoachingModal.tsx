@@ -195,7 +195,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
             <span className="absolute -top-24 -left-20 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
             <span className="absolute -bottom-24 -right-16 w-56 h-56 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
             <div className="relative flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#f97316] flex items-center justify-center font-extrabold">A</span>
+              <span className="w-9 h-9 rounded-xl bg-[#2563eb] flex items-center justify-center font-extrabold">A</span>
               <span className="font-bold text-lg tracking-tight">AcademiaOS</span>
             </div>
             <h2 className="relative mt-8 text-2xl font-bold leading-tight tracking-tight">{t('Add your coaching')}</h2>
@@ -269,7 +269,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                     </li>
                   ))}
                 </ol>
-                <button type="button" onClick={onClose} className="mt-9 px-6 py-3 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-xl shadow-lg shadow-blue-900/30 transition-colors">
+                <button type="button" onClick={onClose} className="mt-9 px-6 py-3 text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded-xl shadow-lg shadow-blue-900/30 transition-colors">
                   {t('Back to the website')}
                 </button>
               </div>
@@ -366,12 +366,12 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                 )}
                 <div className="px-6 sm:px-10 py-5 border-t border-white/10 bg-[#0b1220] flex items-center justify-between gap-3">
                   {step > 0 ? (
-                    <button type="button" onClick={() => setStep(s => s - 1)} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors">
+                    <button type="button" onClick={() => setStep(s => s - 1)} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors">
                       <ArrowLeft className="w-4 h-4" />
                       {t('Back')}
                     </button>
                   ) : (
-                    <button type="button" onClick={onClose} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-xl shadow-lg shadow-blue-900/30 transition-colors">
+                    <button type="button" onClick={onClose} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded-xl shadow-lg shadow-blue-900/30 transition-colors">
                       {t('Cancel')}
                     </button>
                   )}
@@ -379,7 +379,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                     type="submit"
                     disabled={busy || !ready}
                     title={ready ? undefined : t('Fill all the details marked * to go on')}
-                    className="px-6 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#f97316] rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors"
+                    className="px-6 py-2.5 text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2563eb] rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors"
                   >
                     {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                     {step < 2 ? t('Continue') : busy ? t('Sending...') : t('Send request')}

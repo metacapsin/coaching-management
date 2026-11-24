@@ -368,7 +368,7 @@ function MainApp() {
                   }}
                   className={`relative w-full px-3 h-[clamp(19px,3.5vh,38px)] text-xs font-medium rounded-lg flex items-center justify-between transition-colors ${
                     isActive
-                      ? 'bg-orange-100 text-orange-700 dark:bg-[#7c2d12] dark:text-orange-300 font-semibold'
+                      ? 'bg-orange-100 text-orange-700 dark:bg-[#172554] dark:text-orange-300 font-semibold'
                       : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >

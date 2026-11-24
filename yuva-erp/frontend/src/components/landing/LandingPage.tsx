@@ -406,7 +406,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle defaultTheme="dark" className="lp-theme" />
-            <button type="button" onClick={openRegister} className="px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-lg transition-colors">
+            <button type="button" onClick={openRegister} className="px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded-lg transition-colors">
               {tr('Add coaching')}
             </button>
           </div>
@@ -446,7 +446,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
                 </button>
               ))}
             </div>
-            <button type="button" onClick={openRegister} className="mt-6 px-6 py-3 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-lg shadow-lg shadow-blue-900/30 transition-colors">
+            <button type="button" onClick={openRegister} className="mt-6 px-6 py-3 text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded-lg shadow-lg shadow-blue-900/30 transition-colors">
               {tr('Add coaching')}
             </button>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
@@ -466,7 +466,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
                     {tr('You are already signed in as')} <strong className="text-white">{signedIn.text}</strong>. {tr('Use the form below to sign in as somebody else.')}
                   </p>
                   <div className="mt-2 flex gap-2">
-                    <button type="button" onClick={signedIn.onContinue} className="px-3 py-1.5 font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] rounded-md">
+                    <button type="button" onClick={signedIn.onContinue} className="px-3 py-1.5 font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded-md">
                       {tr('Open my dashboard')}
                     </button>
                     <button type="button" onClick={signedIn.onSignOut} className="px-3 py-1.5 font-semibold text-sky-100 border border-sky-300/40 hover:bg-white/10 rounded-md">

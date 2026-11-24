@@ -77,7 +77,7 @@ export const ExamsView: React.FC = () => {
     .sort((a, b) => (a.isGraded === b.isGraded ? b.score - a.score : a.isGraded ? -1 : 1));
 
   // all the tests together (a mark of an absent student is not counted)
-  const SUBJECT_COLORS = ['#f97316', '#10b981', '#3b82f6', '#ea580c', '#f59e0b', '#ef4444'];
+  const SUBJECT_COLORS = ['#2563eb', '#10b981', '#3b82f6', '#1d4ed8', '#f59e0b', '#ef4444'];
   const { overall, subjectStats, topStudents } = (() => {
     let n = 0;
     let sum = 0;
