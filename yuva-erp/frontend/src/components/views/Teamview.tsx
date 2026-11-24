@@ -744,15 +744,15 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
       {/* a student changes only the password here: the mobile number and the email of a student are the principal's */}
       {!(user?.role === 'student' && !user?.isParent) && <MyDetails onDone={(type, text) => setNotice({ type, text })} />}
 
-      {/* Password requests (admin only) */}
-      {isAdmin && members.some(u => u.resetRequestedAt) && (
+      {/* Password requests (admin only): the requests of the teachers and the students who forgot a password. The principal's own request is not listed: the principal is signed in and changes the password in the box below. */}
+      {isAdmin && members.some(u => u.resetRequestedAt && u.id !== user?.id) && (
         <div className="bg-white rounded-xl border border-blue-200 overflow-hidden shadow-xs">
           <div className="p-4 border-b border-blue-200 bg-blue-50 text-sm font-semibold text-blue-900">
-            Forgot-password requests ({members.filter(u => u.resetRequestedAt).length})
+            Forgot-password requests ({members.filter(u => u.resetRequestedAt && u.id !== user?.id).length})
           </div>
           <ul className="divide-y divide-slate-100">
             {members
-              .filter(u => u.resetRequestedAt)
+              .filter(u => u.resetRequestedAt && u.id !== user?.id)
               .map(u => (
                 <li key={u.id} className="p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
