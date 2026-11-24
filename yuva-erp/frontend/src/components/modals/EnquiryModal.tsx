@@ -1,6 +1,6 @@
 import { cleanName } from '../utils/names';
 import { DateInput, Select } from '../ui/Pickers';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Enquiry, EnquiryStatus } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
@@ -35,7 +35,8 @@ const inputClass = (hasError: boolean) =>
 
 // Add or edit an enquiry (somebody who asked about admission)
 export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, onSaved }) => {
-  const { courses, addEnquiry, updateEnquiry } = useInstitute();
+  const { courses, students, enquiries, addEnquiry, updateEnquiry } = useInstitute();
+  const [suggestOpen, setSuggestOpen] = useState(false);
 
   const [form, setForm] = useState({
     name: enquiry?.name ?? '',
@@ -49,6 +50,25 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
     notes: enquiry?.notes ?? ''
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // While a NEW enquiry is written, the names that are already in the institute are suggested under the box (a student who is already admitted,
+  // or somebody who already asked): so the same person is not written twice, and a brother or sister can be filled in with one click
+  const suggestions = useMemo(() => {
+    const q = form.name.trim().toLowerCase();
+    if (enquiry || q.length < 2) return [];
+    const kids = students
+      .filter(st => st.name.toLowerCase().includes(q))
+      .map(st => ({ key: 's' + st.id, kind: 'Student' as const, name: st.name, detail: `${st.rollNo} · ${st.grade || ''}`, phone: st.phone, email: st.email, parentName: st.parentName, grade: st.grade, courseId: st.courseId || '' }));
+    const asked = enquiries
+      .filter(e => e.name.toLowerCase().includes(q))
+      .map(e => ({ key: 'e' + e.id, kind: 'Enquiry' as const, name: e.name, detail: e.phone, phone: e.phone, email: e.email || '', parentName: e.parentName || '', grade: e.grade || '', courseId: e.interestedCourseId || '' }));
+    return [...kids, ...asked].slice(0, 6);
+  }, [form.name, students, enquiries, enquiry]);
+
+  const pick = (x: (typeof suggestions)[number]) => {
+    setForm(prev => ({ ...prev, name: x.name, phone: x.phone || prev.phone, email: x.email || prev.email, parentName: x.parentName || prev.parentName, grade: x.grade || prev.grade, interestedCourseId: courses.some(c => c.id === x.courseId) ? x.courseId : prev.interestedCourseId }));
+    setSuggestOpen(false);
+  };
 
   const validate = () => {
     const errs: Record<string, string> = {};
@@ -95,13 +115,38 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
             <label className="block text-xs font-medium text-slate-700 mb-1">
               Student name <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
-              value={form.name}
-              onChange={e => setForm({ ...form, name: cleanName(e.target.value) })}
-              placeholder="e.g. Riya Malhotra"
-              className={inputClass(!!errors.name)}
-            />
+            <div className="relative">
+              <input
+                type="text"
+                value={form.name}
+                onChange={e => {
+                  setForm({ ...form, name: cleanName(e.target.value) });
+                  setSuggestOpen(true);
+                }}
+                onFocus={() => setSuggestOpen(true)}
+                onBlur={() => setTimeout(() => setSuggestOpen(false), 150)}
+                autoComplete="off"
+                placeholder="e.g. Riya Malhotra"
+                className={inputClass(!!errors.name)}
+              />
+              {suggestOpen && suggestions.length > 0 && (
+                <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden" role="listbox">
+                  {suggestions.map(x => (
+                    <li key={x.key}>
+                      <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => pick(x)} className="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center justify-between gap-3">
+                        <span>
+                          <span className="block text-sm font-medium text-slate-900">{x.name}</span>
+                          <span className="block text-[11px] text-slate-500">{x.detail}</span>
+                        </span>
+                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${x.kind === 'Student' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                          {x.kind === 'Student' ? 'Already a student' : 'Already asked'}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
           </div>
           <div>
