@@ -186,7 +186,6 @@ export const EnquiriesView: React.FC = () => {
         >
           <option value="all">All</option>
           <option value="open">New (not admitted yet)</option>
-          <option value="enrolled">Enrolled</option>
           <option value="due">Follow-up due ({dueCount})</option>
         </Select>
       </div>
