@@ -2,7 +2,7 @@ import { cleanName } from '../utils/names';
 import { DateInput, Select } from '../ui/Pickers';
 import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
-import type { Enquiry, EnquirySource, EnquiryStatus } from '../../types';
+import type { Enquiry, EnquiryStatus } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
 import { normalizePhone } from '../utils/helpers';
 import { PhoneCall, Check } from 'lucide-react';
@@ -26,15 +26,6 @@ export const STATUS_LABEL: Record<EnquiryStatus, string> = {
 export const STATUS_CHOICES: EnquiryStatus[] = ['new', 'enrolled'];
 export const statusOf = (status: EnquiryStatus): EnquiryStatus => (status === 'enrolled' ? 'enrolled' : 'new');
 
-export const SOURCE_LABEL: Record<EnquirySource, string> = {
-  'walk-in': 'Walk-in',
-  phone: 'Phone call',
-  website: 'Website',
-  referral: 'Referral',
-  social: 'Social media',
-  other: 'Other'
-};
-
 const GRADES = ['Class 9', 'Class 10', 'Class 11', 'Class 12', 'Dropper / Repeater'];
 
 const inputClass = (hasError: boolean) =>
@@ -53,7 +44,6 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
     parentName: enquiry?.parentName ?? '',
     grade: enquiry?.grade ?? 'Class 12',
     interestedCourseId: enquiry?.interestedCourseId ?? '',
-    source: enquiry?.source ?? ('walk-in' as EnquirySource),
     status: statusOf(enquiry?.status ?? 'new'),
     followUpDate: enquiry?.followUpDate ?? '',
     notes: enquiry?.notes ?? ''
@@ -79,7 +69,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
       parentName: form.parentName.trim() || undefined,
       grade: form.grade,
       interestedCourseId: form.interestedCourseId || undefined,
-      source: form.source,
+      ...(enquiry?.source ? { source: enquiry.source } : {}), // (an old enquiry keeps what was written before)
       status: form.status,
       followUpDate: form.followUpDate || undefined,
       notes: form.notes.trim()
@@ -148,7 +138,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Class</label>
             <Select
@@ -174,20 +164,6 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
               {courses.map(c => (
                 <option key={c.id} value={c.id}>
                   {c.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">How did they find us?</label>
-            <Select
-              value={form.source}
-              onChange={e => setForm({ ...form, source: e.target.value as EnquirySource })}
-              className={`${inputClass(false)} bg-white`}
-            >
-              {(Object.keys(SOURCE_LABEL) as EnquirySource[]).map(s => (
-                <option key={s} value={s}>
-                  {SOURCE_LABEL[s]}
                 </option>
               ))}
             </Select>

@@ -2,7 +2,7 @@ import { Select } from '../ui/Pickers';
 import React, { useMemo, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Enquiry, EnquiryStatus } from '../../types';
-import { EnquiryModal, STATUS_LABEL, SOURCE_LABEL, statusOf } from '../modals/EnquiryModal';
+import { EnquiryModal, STATUS_LABEL, statusOf } from '../modals/EnquiryModal';
 import { Pager } from '../ui/Pager';
 import { usePaged } from '../utils/usePaged';
 import { ExportMenu } from '../ui/ExportMenu';
@@ -36,7 +36,6 @@ export const EnquiriesView: React.FC = () => {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'due' | EnquiryStatus>('all');
-  const [sourceFilter, setSourceFilter] = useState('all');
 
   const [editing, setEditing] = useState<{ enquiry: Enquiry | null } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Enquiry | null>(null);
@@ -62,13 +61,12 @@ export const EnquiriesView: React.FC = () => {
       const matchesStatus =
         statusFilter === 'all' ||
         (statusFilter === 'open' ? isOpen(e) : statusFilter === 'due' ? isDue(e) : e.status === statusFilter);
-      const matchesSource = sourceFilter === 'all' || e.source === sourceFilter;
-      return matchesSearch && matchesStatus && matchesSource;
+      return matchesSearch && matchesStatus;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enquiries, search, statusFilter, sourceFilter, today]);
+  }, [enquiries, search, statusFilter, today]);
 
-  const paged = usePaged(filtered, 15, `${search}|${statusFilter}|${sourceFilter}`);
+  const paged = usePaged(filtered, 15, `${search}|${statusFilter}`);
 
   const total = enquiries.length;
   const openCount = enquiries.filter(isOpen).length;
@@ -90,8 +88,8 @@ export const EnquiriesView: React.FC = () => {
 
   // the list on the screen as a table: for the PDF and for the Excel file
   const exportData = (): ExportData => ({
-    headers: ['Name', 'Mobile', 'Parent', 'Class', 'Program', 'Source', 'Status', 'Follow-up', 'Notes', 'Created'],
-    rows: filtered.map(e => [e.name, e.phone, e.parentName || '', e.grade || '', courseName(e.interestedCourseId), SOURCE_LABEL[e.source], STATUS_LABEL[statusOf(e.status)], e.followUpDate || '', e.notes, e.createdAt.slice(0, 10)]),
+    headers: ['Name', 'Mobile', 'Parent', 'Class', 'Program', 'Status', 'Follow-up', 'Notes', 'Created'],
+    rows: filtered.map(e => [e.name, e.phone, e.parentName || '', e.grade || '', courseName(e.interestedCourseId), STATUS_LABEL[statusOf(e.status)], e.followUpDate || '', e.notes, e.createdAt.slice(0, 10)]),
     summary: [
       { label: 'Enquiries', value: filtered.length },
       { label: 'Enrolled', value: filtered.filter(e => e.status === 'enrolled').length },
@@ -191,18 +189,6 @@ export const EnquiriesView: React.FC = () => {
           <option value="enrolled">Enrolled</option>
           <option value="due">Follow-up due ({dueCount})</option>
         </Select>
-        <Select
-          value={sourceFilter}
-          onChange={e => setSourceFilter(e.target.value)}
-          className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-        >
-          <option value="all">All sources</option>
-          {Object.entries(SOURCE_LABEL).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </Select>
       </div>
 
       {/* List */}
@@ -222,7 +208,7 @@ export const EnquiriesView: React.FC = () => {
                 <tr>
                   <th className="p-3.5">Student / Contact</th>
                   <th className="p-3.5">Interested In</th>
-                  <th className="p-3.5">Source</th>
+                  <th className="p-3.5">Date</th>
                   <th className="p-3.5">Status</th>
                   <th className="p-3.5">Follow-up</th>
                   <th className="p-3.5 text-right">Actions</th>
@@ -245,8 +231,7 @@ export const EnquiriesView: React.FC = () => {
                         {e.grade && <div className="text-[11px] text-slate-400">{e.grade}</div>}
                       </td>
                       <td className="p-3.5">
-                        <div className="text-slate-700">{SOURCE_LABEL[e.source]}</div>
-                        <div className="text-[11px] text-slate-400">{formatDateTime(e.createdAt)}</div>
+                        <div className="text-slate-700">{formatDateTime(e.createdAt)}</div>
                       </td>
                       <td className="p-3.5">
                         <span

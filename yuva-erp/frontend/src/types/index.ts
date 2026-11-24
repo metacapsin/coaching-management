@@ -184,7 +184,7 @@ export interface Enquiry {
   parentName?: string;
   grade?: string;
   interestedCourseId?: string;
-  source: EnquirySource;
+  source?: EnquirySource; // (not asked any more: how the enquiry came; old enquiries may still carry it)
   status: EnquiryStatus;
   followUpDate?: string; // YYYY-MM-DD
   notes: string;
