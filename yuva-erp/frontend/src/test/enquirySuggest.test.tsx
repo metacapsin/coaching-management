@@ -35,11 +35,18 @@ describe('New enquiry: the name box suggests the names that are already in the i
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('shows nothing for a name that nobody has, and not for one letter', () => {
+  it('the box is a dropdown: clicking it lists the students and the enquiries; typing narrows the list; a name nobody has shows nothing', () => {
     render(<EnquiryModal onClose={() => {}} />);
     const name = screen.getByPlaceholderText('e.g. Riya Malhotra');
-    fireEvent.change(name, { target: { value: 'r' } });
     expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.focus(name);
+    const all = screen.getByRole('listbox').textContent as string;
+    expect(all).toContain('Riya Malhotra');
+    expect(all).toContain('Karan Bhatia');
+    expect(all).toContain('Rina Shah');
+    fireEvent.change(name, { target: { value: 'kar' } });
+    expect(screen.getByRole('listbox').textContent).toContain('Karan Bhatia');
+    expect(screen.getByRole('listbox').textContent).not.toContain('Riya');
     fireEvent.change(name, { target: { value: 'Zzz' } });
     expect(screen.queryByRole('listbox')).toBeNull();
   });

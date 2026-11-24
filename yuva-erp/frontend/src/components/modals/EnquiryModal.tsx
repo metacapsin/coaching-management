@@ -5,7 +5,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import type { Enquiry, EnquiryStatus } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
 import { normalizePhone } from '../utils/helpers';
-import { PhoneCall, Check } from 'lucide-react';
+import { PhoneCall, Check, ChevronDown } from 'lucide-react';
 
 interface EnquiryModalProps {
   enquiry?: Enquiry | null; // empty = a new enquiry
@@ -55,14 +55,14 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
   // or somebody who already asked): so the same person is not written twice, and a brother or sister can be filled in with one click
   const suggestions = useMemo(() => {
     const q = form.name.trim().toLowerCase();
-    if (enquiry || q.length < 2) return [];
+    if (enquiry) return [];
     const kids = students
-      .filter(st => st.name.toLowerCase().includes(q))
+      .filter(st => !q || st.name.toLowerCase().includes(q))
       .map(st => ({ key: 's' + st.id, kind: 'Student' as const, name: st.name, detail: `${st.rollNo} · ${st.grade || ''}`, phone: st.phone, email: st.email, parentName: st.parentName, grade: st.grade, courseId: st.courseId || '' }));
     const asked = enquiries
-      .filter(e => e.name.toLowerCase().includes(q))
+      .filter(e => !q || e.name.toLowerCase().includes(q))
       .map(e => ({ key: 'e' + e.id, kind: 'Enquiry' as const, name: e.name, detail: e.phone, phone: e.phone, email: e.email || '', parentName: e.parentName || '', grade: e.grade || '', courseId: e.interestedCourseId || '' }));
-    return [...kids, ...asked].slice(0, 6);
+    return [...kids, ...asked].slice(0, 40);
   }, [form.name, students, enquiries, enquiry]);
 
   const pick = (x: (typeof suggestions)[number]) => {
@@ -127,10 +127,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
                 onBlur={() => setTimeout(() => setSuggestOpen(false), 150)}
                 autoComplete="off"
                 placeholder="e.g. Riya Malhotra"
-                className={inputClass(!!errors.name)}
+                className={`${inputClass(!!errors.name)} ${!enquiry && (students.length || enquiries.length) ? 'pr-9' : ''}`}
               />
+              {!enquiry && (students.length > 0 || enquiries.length > 0) && <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />}
               {suggestOpen && suggestions.length > 0 && (
-                <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden" role="listbox">
+                <ul className="absolute z-20 left-0 right-0 top-full mt-1 max-h-60 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-lg" role="listbox">
                   {suggestions.map(x => (
                     <li key={x.key}>
                       <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => pick(x)} className="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center justify-between gap-3">
