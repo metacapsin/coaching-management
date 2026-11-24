@@ -12,6 +12,8 @@ AcademiaOS ek website hai jisme **bahut saare coaching apna poora kaam** (admiss
 | **Student** | Coaching ka student | Apna data dekhna (attendance, fees, marks, homework), homework "done" karna, leave maangna | Kuch badalna, dusre students ka data |
 | **Parent** | Student ke mata-pita | Bachche ka data **sirf dekhna**: attendance, fees, tests, homework (done hai ya nahi), notices | Kuch bhi badalna ya leave maangna |
 
+**Login ke address:** Principal, teacher aur student website ke login box se; Parent `/parent` page se; **Super Admin apne alag page `/super` se** (sirf email aur password, koi doosra verification nahi).
+
 Ye rules server par lagte hain. Koi website ko chhed kar bhi inhe tod nahi sakta.
 
 ## 2. Poora safar (demo ka order)

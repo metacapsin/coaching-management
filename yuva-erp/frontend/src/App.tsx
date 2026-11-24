@@ -39,6 +39,7 @@ import { SuperAdminApp } from './components/super/SuperAdminApp';
 import { LandingPage } from './components/landing/LandingPage';
 import { PayPage } from './components/pay/PayPage';
 import { ParentLoginPage } from './components/auth/ParentLoginPage';
+import { SuperLoginPage } from './components/auth/SuperLoginPage';
 import { PublicRulesPage } from './components/landing/PublicRulesPage';
 import { ForcePasswordChange } from './components/auth/ForcePasswordChange';
 import { RulesGate } from './components/auth/RulesGate';
@@ -508,7 +509,10 @@ function MainApp() {
 function AuthGate() {
   const { user, ready, serverError, retryConnection, signOut } = useAuth();
 
-  // A link from an email (/?portal=super, /?portal=admin...) is meant for signing in. Somebody who is already signed in
+  // An old link from an email (/?portal=super) goes to the own page of the Super Admin
+  if (window.location.pathname === '/' && new URLSearchParams(window.location.search).get('portal') === 'super') window.location.replace('/super');
+
+  // A link from an email (/?portal=admin...) is meant for signing in. Somebody who is already signed in
   // (for example the Super Admin on the same computer) still sees the sign in page first, with a note, and not the app.
   const [fromLink, setFromLink] = useState(() => new URLSearchParams(window.location.search).has('portal'));
   const [seenId, setSeenId] = useState<string | null | undefined>(undefined);
@@ -529,7 +533,7 @@ function AuthGate() {
 
   // signed out: the address of a page of the app is no more (the website is at "/")
   useEffect(() => {
-    if (ready && !user && window.location.pathname !== '/' && window.location.pathname !== '/parent' && !window.location.pathname.startsWith('/rules/')) window.history.replaceState(null, '', '/');
+    if (ready && !user && window.location.pathname !== '/' && window.location.pathname !== '/parent' && window.location.pathname !== '/super' && !window.location.pathname.startsWith('/rules/')) window.history.replaceState(null, '', '/');
   }, [ready, user]);
 
   if (serverError) return <ConnectionScreen error={serverError} onRetry={retryConnection} />;
@@ -537,6 +541,7 @@ function AuthGate() {
   // The website is the first page; the sign in form is in its top part
   if (!user) {
     if (window.location.pathname === '/parent') return <ParentLoginPage />;
+    if (window.location.pathname === '/super') return <SuperLoginPage />;
     if (window.location.pathname.startsWith('/rules/')) return <PublicRulesPage orgId={decodeURIComponent(window.location.pathname.slice('/rules/'.length))} />;
     return <LandingPage />;
   }

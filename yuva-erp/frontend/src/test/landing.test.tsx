@@ -19,9 +19,10 @@ describe('the public website', () => {
   it('shows the product and the sign in form on the same first page, without extra buttons to another page', () => {
     render(<LandingPage />);
     expect(screen.getByRole('heading', { level: 1, name: /Run your whole coaching/ })).not.toBeNull();
-    // the sign in form (three tabs) is part of the page
+    // the sign in form (two tabs: the Super Admin has an own page) is part of the page
     expect(screen.getByRole('heading', { name: 'Welcome back' })).not.toBeNull();
-    for (const tab of ['Super Admin', 'Coaching Admin', 'Teacher / Student']) expect(screen.getByRole('button', { name: tab })).not.toBeNull();
+    for (const tab of ['Coaching Admin', 'Teacher / Student']) expect(screen.getByRole('button', { name: tab })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Super Admin' })).toBeNull();
     expect(screen.getByRole('button', { name: /Sign In as Coaching Admin/ })).not.toBeNull();
     // nothing leads to another page
     expect(document.querySelector('a[href="#/login"]')).toBeNull();
@@ -114,11 +115,11 @@ describe('the public website', () => {
     expect(screen.queryByText('What coachings say')).toBeNull();
   });
 
-  it('a link from an email opens the sign in form of that person (?portal=super)', () => {
-    window.history.replaceState(null, '', '/?portal=super#signin');
+  it('a link from an email opens the sign in form of that person (?portal=member)', () => {
+    window.history.replaceState(null, '', '/?portal=member#signin');
     try {
       render(<LandingPage />);
-      expect(screen.getByRole('button', { name: /Sign In as Super Admin/ })).not.toBeNull();
+      expect(screen.getByRole('button', { name: /Sign In as Teacher \/ Student/ })).not.toBeNull();
     } finally {
       window.history.replaceState(null, '', '/');
     }

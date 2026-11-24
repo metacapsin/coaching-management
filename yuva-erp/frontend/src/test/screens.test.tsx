@@ -19,27 +19,36 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('login page', () => {
-  it('has three tabs and starts on the Coaching Admin sign in', () => {
+  it('has two tabs (no Super Admin tab: that login has its own page) and starts on the Coaching Admin sign in', () => {
     render(<AuthPage />);
-    expect(screen.getByRole('button', { name: 'Super Admin' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Super Admin' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Coaching Admin' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Teacher / Student' })).not.toBeNull();
     expect(screen.getByText('Sign in as Coaching Admin to continue.')).not.toBeNull();
     expect(screen.getByText(/Register your coaching/)).not.toBeNull();
+    expect(screen.queryByText(/There is no Super Admin yet/)).toBeNull();
   });
 
-  it('asks to create the Super Admin first when there is none', () => {
+  it('the main page points to the Super Admin page when there is no Super Admin yet', () => {
     auth.hasSuper = false;
     render(<AuthPage />);
-    expect(screen.getByRole('heading', { name: 'Create the Super Admin' })).not.toBeNull();
-    expect(screen.getByText('Confirm Password')).not.toBeNull();
+    expect(screen.getByText(/There is no Super Admin yet/)).not.toBeNull();
+    expect(screen.getByRole('link', { name: /Create it on the Super Admin page/ }).getAttribute('href')).toBe('/super');
   });
 
-  it('shows the Super Admin sign in with "Forgot your password?" once the Super Admin exists', () => {
-    render(<AuthPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Super Admin' }));
+  it('the Super Admin page asks to create the Super Admin first when there is none', () => {
+    auth.hasSuper = false;
+    render(<AuthPage only="super" />);
+    expect(screen.getByRole('heading', { name: 'Create the Super Admin' })).not.toBeNull();
+    expect(screen.getByText('Confirm Password')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Coaching Admin' })).toBeNull(); // no tabs on this page
+  });
+
+  it('the Super Admin page shows the sign in with "Forgot your password?" once the Super Admin exists, and a way back', () => {
+    render(<AuthPage only="super" />);
     expect(screen.getByText('Sign in as Super Admin to continue.')).not.toBeNull();
     expect(screen.getByText('Forgot your password?')).not.toBeNull();
+    expect(screen.getByRole('link', { name: /Back to the website/ }).getAttribute('href')).toBe('/');
   });
 
   it('has no "Create an account" for teachers and students (the principal makes the accounts)', () => {

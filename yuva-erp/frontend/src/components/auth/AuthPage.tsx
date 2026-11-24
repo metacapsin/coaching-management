@@ -118,77 +118,6 @@ export const ForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmai
   );
 };
 
-// The second step of the Super Admin sign in: the 6 digit code that was sent to the email of the Super Admin.
-const LoginCodeStep: React.FC<{ step: { masked: string; minutes: number; email: string; remember: boolean }; onBack: () => void }> = ({ step, onBack }) => {
-  const { t } = useLang();
-  const { verifyLoginCode, resendLoginCode } = useAuth();
-  const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
-  const [wait, setWait] = useState(30); // a new code can be asked after 30 seconds
-  useEffect(() => {
-    if (wait <= 0) return;
-    const id = setTimeout(() => setWait(w => w - 1), 1000);
-    return () => clearTimeout(id);
-  }, [wait]);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy || code.length !== 6) return;
-    setBusy(true);
-    setError('');
-    const r = await verifyLoginCode(step.email, code, step.remember);
-    if (!r.ok) setError(r.error);
-    setBusy(false);
-  };
-  const again = async () => {
-    setError('');
-    setInfo('');
-    const r = await resendLoginCode(step.email);
-    if (r.ok) {
-      setInfo('A new code was sent.');
-      setWait(30);
-      setCode('');
-    } else setError(r.error);
-  };
-  const inputCls = 'w-full px-3 py-3 text-center text-2xl tracking-[0.5em] font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
-  return (
-    <form onSubmit={submit} className="mt-5 space-y-4">
-      <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900 flex items-start gap-2">
-        <ShieldCheck className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
-        <span>
-          {t('A 6-digit code was sent to')} <strong>{step.masked}</strong>. {t('It works for {n} minutes.').replace('{n}', String(step.minutes))}
-        </span>
-      </div>
-      <input
-        autoFocus
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
-        value={code}
-        onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
-        placeholder="------"
-        aria-label={t('6-digit code')}
-        className={inputCls}
-      />
-      {error && <p className="text-xs text-rose-600">{t(error)}</p>}
-      {info && <p className="text-xs text-emerald-700">{t(info)}</p>}
-      <button type="submit" disabled={busy || code.length !== 6} className="w-full py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg">
-        {busy ? t('Checking...') : t('Verify and sign in')}
-      </button>
-      <div className="flex items-center justify-between text-xs">
-        <button type="button" onClick={onBack} className="text-slate-600 hover:underline">
-          {t('Back')}
-        </button>
-        <button type="button" onClick={() => void again()} disabled={wait > 0} className="font-medium text-blue-600 hover:underline disabled:text-slate-400 disabled:no-underline">
-          {wait > 0 ? t('Send a new code in {n}s').replace('{n}', String(wait)) : t('Send a new code')}
-        </button>
-      </div>
-    </form>
-  );
-};
-
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // "Forgot your password?" of the Super Admin. Nobody is above the Super Admin, so the new password is set right here,
@@ -261,8 +190,8 @@ const SuperForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmail 
   );
 };
 
-// Three logins on one page: the Super Admin (manages the coachings), the coaching admin (principal) and the teachers and
-// students. The parents have an own page (/parent, see ParentLoginPage), linked below the form.
+// The main sign in has two logins: the coaching admin (principal) and the teachers and students. The Super Admin has an own page (/super, see
+// SuperLoginPage) and the parents have theirs (/parent, see ParentLoginPage).
 const PORTALS: { id: Portal; label: string; icon: LucideIcon; blurb: string }[] = [
   { id: 'super', label: 'Super Admin', icon: Crown, blurb: 'Approves coachings and manages all of them.' },
   { id: 'admin', label: 'Coaching Admin', icon: ShieldCheck, blurb: 'Principal of one coaching, with its own data.' },
@@ -329,7 +258,7 @@ const Field: React.FC<{
 const portalOfLink = (): Portal | null => {
   try {
     const wanted = new URLSearchParams(window.location.search).get('portal');
-    return wanted === 'super' || wanted === 'admin' || wanted === 'member' ? wanted : null;
+    return wanted === 'admin' || wanted === 'member' ? wanted : null; // (a link with portal=super goes to the page of the Super Admin: see App.tsx)
   } catch {
     return null;
   }
@@ -337,19 +266,18 @@ const portalOfLink = (): Portal | null => {
 
 // `embedded`: the form is part of the website (no side panel, no full page of its own)
 // `registerSignal`: each time it grows, the form opens on "Register your coaching" (the "Add coaching" button of the website)
-export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }> = ({ embedded = false, registerSignal = 0 }) => {
+// `only`: the page of the Super Admin (/super): no tabs, the form is the one of the Super Admin (create it the first time, then sign in)
+export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; only?: 'super' }> = ({ embedded = false, registerSignal = 0, only }) => {
   const { signIn, signUp, hasSuper } = useAuth();
-  // the Super Admin: after the right password the code from the email is asked (second step)
-  const [codeStep, setCodeStep] = useState<{ masked: string; minutes: number; email: string; remember: boolean } | null>(null);
   const { t } = useLang();
 
-  // Without a Super Admin the page starts on the Super Admin tab, to create it first
-  // a link in an email can say which form to open: /?portal=super (or admin, member)
-  const [portal, setPortal] = useState<Portal>(() => (hasSuper ? portalOfLink() ?? 'admin' : 'super'));
+  // a link in an email can say which form to open: /?portal=admin (or member)
+  const [portal, setPortal] = useState<Portal>(() => (only ? 'super' : portalOfLink() ?? 'admin'));
+  const shownPortals = only ? PORTALS.filter(p => p.id === 'super') : PORTALS.filter(p => p.id !== 'super');
   // the principal of a new coaching registers here (and waits for the Super Admin's approval)
   const [registering, setRegistering] = useState(false);
   useEffect(() => {
-    if (registerSignal > 0 && hasSuper) {
+    if (registerSignal > 0 && hasSuper && !only) {
       setPortal('admin');
       setMemberSignup(false);
       setRegistering(true);
@@ -387,7 +315,6 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
     setPortal(next);
     setRegistering(false);
     setMemberSignup(false);
-    setCodeStep(null);
     resetForm();
   };
 
@@ -423,9 +350,9 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
     try {
       const result = createSuper
         ? await signUp({ name: name.trim(), email: email.trim(), password })
-        : await signIn({ email: email.trim(), password, remember: portal === 'super' ? false : remember, portal }); // (the Super Admin is never remembered: every sign in asks the code)
+        : await signIn({ email: email.trim(), password, remember: portal === 'super' ? false : remember, portal }); // (the Super Admin is never remembered: the session ends when the tab is closed)
       if (!result.ok) setFormError(result.error);
-      else if (result.otp) setCodeStep({ masked: result.otp.email, minutes: result.otp.minutes, email: email.trim(), remember: false });
+      else if (only) window.history.replaceState(null, '', '/'); // signed in: the dashboard of the Super Admin opens at once
     } finally {
       setSubmitting(false);
     }
@@ -446,8 +373,42 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
     <div className={embedded ? 'text-slate-900 font-sans' : 'min-h-screen grid lg:grid-cols-2 bg-slate-50 text-slate-900 font-sans antialiased'}>
       {/* "Add coaching": the registration of a new coaching opens as a pop-up of three steps */}
       {registering && <AddCoachingModal onClose={() => setRegistering(false)} />}
+      {/* Left: the panel of the Super Admin page (the same look as the page of the parents) */}
+      {!embedded && only && (
+        <div className="theme-keep relative overflow-hidden hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#080f1e] via-[#0f172a] to-[#1e293b] text-white p-12">
+          <span className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-orange-500/15 blur-3xl pointer-events-none" />
+          <span className="absolute -bottom-28 -right-16 w-80 h-80 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
+          <div className="relative flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-900/40">
+              <Crown className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="text-lg font-bold tracking-tight leading-tight">AcademiaOS</div>
+              <div className="text-xs text-slate-400">Super Admin</div>
+            </div>
+          </div>
+          <div className="relative">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-orange-500/15 text-orange-200 border border-orange-400/30">
+              <Crown className="w-3.5 h-3.5" />
+              For the platform owner
+            </span>
+            <h2 className="mt-5 text-4xl font-bold leading-tight tracking-tight max-w-md">Look after every coaching of the platform.</h2>
+            <ul className="mt-9 space-y-3 max-w-md">
+              {['Approve or reject the new coachings', 'See who runs each coaching and how big it is', 'Record the subscription of every coaching', 'You never see the data inside a coaching'].map(point => (
+                <li key={point} className="flex items-center gap-3.5 text-sm text-slate-200 rounded-xl border border-white/10 bg-[#080f1e]/50 px-4 py-3">
+                  <span className="w-9 h-9 shrink-0 rounded-lg bg-sky-400/10 text-sky-300 flex items-center justify-center">
+                    <ShieldCheck className="w-[18px] h-[18px]" />
+                  </span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="relative text-[11px] text-slate-500">© {new Date().getFullYear()} AcademiaOS</div>
+        </div>
+      )}
       {/* Left: brand panel */}
-      {!embedded && (
+      {!embedded && !only && (
       <div className="theme-keep hidden lg:flex flex-col justify-between bg-slate-900 text-white p-12">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm">
@@ -483,16 +444,16 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
       {!embedded && <ThemeToggle className="fixed top-3 right-3 z-30 bg-white/80 border border-slate-200" />}
 
       {/* Right: form */}
-      <div className={embedded ? '' : 'flex items-center justify-center p-6 sm:p-10'}>
-        <div className="w-full max-w-md min-w-0">
+      <div className={embedded ? '' : 'flex items-center justify-center p-5 sm:p-10'}>
+        <div className={only ? 'w-full max-w-md min-w-0 bg-white rounded-3xl border border-slate-200 shadow-xl p-7 sm:p-9' : 'w-full max-w-md min-w-0'}>
           {!embedded && (
-          <div className="lg:hidden flex items-center gap-2.5 mb-8">
-            <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-              <GraduationCap className="w-5 h-5" />
+          <div className={`${only ? '' : 'lg:hidden '}flex items-center gap-2.5 mb-8`}>
+            <div className={`w-9 h-9 rounded-lg ${only ? 'bg-orange-500' : 'bg-blue-600'} text-white flex items-center justify-center`}>
+              {only ? <Crown className="w-5 h-5" /> : <GraduationCap className="w-5 h-5" />}
             </div>
             <div>
               <div className="text-base font-bold tracking-tight leading-tight">AcademiaOS</div>
-              <div className="text-[11px] text-slate-500">Coaching Institute Management</div>
+              <div className="text-[11px] text-slate-500">{only ? 'Super Admin' : 'Coaching Institute Management'}</div>
             </div>
           </div>
           )}
@@ -514,8 +475,9 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
           </p>
 
           {/* The two logins */}
-          <div className="mt-4 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-1 bg-slate-100 p-1 rounded-lg">
-            {PORTALS.map(p => {
+          {!only && (
+          <div className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-1 bg-slate-100 p-1 rounded-lg">
+            {shownPortals.map(p => {
               const Icon = p.icon;
               return (
                 <button
@@ -532,7 +494,13 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
               );
             })}
           </div>
+          )}
           <p className="mt-2 text-[11px] text-slate-400 text-center">{t(activePortal.blurb)}</p>
+          {!only && !hasSuper && (
+            <p className="mt-2 text-[11px] text-amber-400 text-center">
+              There is no Super Admin yet. <a href="/super" className="underline font-semibold">Create it on the Super Admin page.</a>
+            </p>
+          )}
 
           {createSuper && (
             <div className="mt-5 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900 flex items-start gap-2">
@@ -551,15 +519,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
             </div>
           )}
 
-          {codeStep ? (
-            <LoginCodeStep
-              step={codeStep}
-              onBack={() => {
-                setCodeStep(null);
-                setPassword('');
-              }}
-            />
-          ) : memberSignup ? (
+          {memberSignup ? (
             <MemberSignup onClose={() => setMemberSignup(false)} />
           ) : (
             <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
@@ -670,7 +630,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
             </div>
           )}
 
-          {!registering && !memberSignup && !createSuper && (
+          {!registering && !memberSignup && !createSuper && !only && (
             <div className="mt-4">
               <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-400">
                 <span className="h-px flex-1 bg-slate-200" />
@@ -689,6 +649,13 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number }>
           )}
 
           {portal === 'super' && !createSuper && <SuperForgotPassword initialEmail={email} />}
+          {only && (
+            <div className="mt-6 text-center">
+              <a href="/" className="text-xs font-semibold text-orange-400 hover:underline">
+                ← Back to the website
+              </a>
+            </div>
+          )}
           {portal !== 'super' && !registering && !memberSignup && <ForgotPassword initialEmail={email} />}
 
           <p className="mt-4 text-[11px] text-slate-400 text-center leading-relaxed">
