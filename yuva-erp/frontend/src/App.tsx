@@ -175,7 +175,7 @@ function MainApp() {
     { id: 'enquiries', label: 'Enquiries', icon: PhoneCall },
     { id: 'attendance', label: role === 'admin' ? 'Attendance History' : 'Daily Attendance', icon: CalendarCheck },
     { id: 'fees', label: 'Fees & Invoicing', icon: CreditCard },
-    { id: 'exams', label: role === 'teacher' ? 'Tests & Marks' : 'Exams & Results', icon: Award },
+    { id: 'exams', label: 'Exams & Results', icon: Award },
     { id: 'batches', label: 'Batches & Timetable', icon: Layers },
     { id: 'notifications', label: 'Parent Broadcasts', icon: Bell },
     { id: 'notices', label: 'Notice Board', icon: Megaphone, badge: newNotices, fresh: true },

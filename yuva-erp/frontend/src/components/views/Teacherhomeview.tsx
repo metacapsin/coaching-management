@@ -94,7 +94,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
             Mark Attendance
           </BannerButton>
           <BannerButton icon={Award} onClick={() => onNavigate('exams')}>
-            Tests & Marks
+            Exams & Results
           </BannerButton>
         </div>
       </HomeBanner>
