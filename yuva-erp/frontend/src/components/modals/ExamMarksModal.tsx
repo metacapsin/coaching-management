@@ -119,7 +119,13 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
         <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
           <div className="p-3 bg-blue-50/60 rounded-lg border border-blue-200 text-xs text-blue-900 flex justify-between items-center">
             <span>
-              Entering scores for <strong>{batchStudents.length}</strong> students in {exam.batchName}.
+              Entering scores for <strong>{batchStudents.length}</strong> students · Batch: <strong>{exam.batchName}</strong>
+              {exam.subject ? (
+                <>
+                  {' '}
+                  · Subject: <strong>{exam.subject}</strong>
+                </>
+              ) : null}
             </span>
             <span className="font-semibold text-blue-700">Exam Date: {exam.date}</span>
           </div>
