@@ -34,7 +34,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
   const now = new Date();
   const todayStr = toLocalISODate(now);
   const dayName = now.toLocaleDateString('en-US', { weekday: 'short' });
-  const firstName = (user?.name || 'Teacher').split(' ')[0];
+  const fullName = (user?.name || 'Teacher').trim();
 
   // Data is already limited to this teacher's batches by RoleScope
   if (batches.length === 0) {
@@ -81,7 +81,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
         label={`Teacher Dashboard · ${profile.academicYear}`}
         date={now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
         greeting={now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening'}
-        title={firstName}
+        title={fullName}
         lines={[
           <>
             {user?.subject ? `${user.subject} · ` : ''}

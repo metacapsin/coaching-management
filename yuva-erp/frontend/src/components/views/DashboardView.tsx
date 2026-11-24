@@ -435,7 +435,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             {greeting}
-            {user?.name ? `, ${user.name.split(' ')[0]}` : ''}
+            {user?.name ? `, ${user.name.trim()}` : ''}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Here is what is happening at <span className="font-semibold text-slate-700">{profile.name}</span> today.
