@@ -62,8 +62,7 @@ export const BatchesTimetableView: React.FC = () => {
   };
 
   const enrolledTotal = students.filter(st => st.status !== 'inactive' && batches.some(b => b.id === st.batchId)).length;
-  const seatsTotal = batches.reduce((n, b) => n + (b.maxCapacity || 0), 0);
-  const seatsLeft = Math.max(0, seatsTotal - enrolledTotal);
+  const teachersTotal = users.filter(u => u.role === 'teacher').length;
 
   // How many students and how many teachers a batch has (teachers: the logins of the batch plus the mentors of its weekly slots, each counted once)
   const batchPeople = (batchId: string) => {
@@ -162,8 +161,8 @@ export const BatchesTimetableView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard label="Batches" icon={Layers} accent="indigo" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{batches.length}</span>} footer={<>{batches.filter(b => b.status === 'ongoing').length} ongoing · {batches.filter(b => b.status === 'upcoming').length} upcoming</>} />
         <KpiCard label="Enrolled students" icon={Users} accent="blue" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{enrolledTotal}</span>} footer={<>Across all batches</>} />
-        <KpiCard label="Seats left" icon={GraduationCap} accent="violet" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{seatsLeft}</span>} footer={<>Of {seatsTotal} seats</>} />
-        <KpiCard label="Seats filled" icon={Calendar} accent="emerald" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{seatsTotal > 0 ? Math.round((enrolledTotal / seatsTotal) * 100) : 0}%</span>} footer={<>{timetable.length} weekly slots</>} />
+        <KpiCard label="Teachers" icon={GraduationCap} accent="violet" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{teachersTotal}</span>} footer={<>Teacher logins of the coaching</>} />
+        <KpiCard label="Weekly slots" icon={Calendar} accent="emerald" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{timetable.length}</span>} footer={<>Classes in the weekly timetable</>} />
       </div>
 
       {/* Tabs */}
@@ -204,8 +203,6 @@ export const BatchesTimetableView: React.FC = () => {
 
           {/* newest first: a batch that was just created is at the top, the older ones go down (they are stored oldest first) */}
           {[...batches].reverse().map(batch => {
-            const batchEnrolled = students.filter(s => s.batchId === batch.id).length;
-            const fillRate = batch.maxCapacity > 0 ? Math.round((batchEnrolled / batch.maxCapacity) * 100) : 0;
             const teachers = users.filter(u => u.role === 'teacher' && (u.batchIds || []).includes(batch.id));
 
             return (
@@ -285,23 +282,6 @@ export const BatchesTimetableView: React.FC = () => {
                         </span>
                       </div>
                     )}
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100">
-                    <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-slate-500 font-medium">Batch Enrollment Fill</span>
-                      <span className="font-semibold text-slate-900 font-mono">
-                        {batchEnrolled} / {batch.maxCapacity} Seats ({fillRate}%)
-                      </span>
-                    </div>
-                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full transition-all duration-300 ${
-                          fillRate >= 100 ? 'bg-rose-500' : fillRate >= 90 ? 'bg-amber-500' : 'bg-indigo-600'
-                        }`}
-                        style={{ width: `${Math.min(100, fillRate)}%` }}
-                      />
-                    </div>
                   </div>
                 </div>
 
