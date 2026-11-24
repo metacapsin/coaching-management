@@ -207,7 +207,7 @@ describe('Flow: a day at the institute', () => {
     assert.equal(options.nextRollNo, '04');
 
     const form = { name: 'New Kid', phone: '9811111111', parentName: 'Parent', parentPhone: '9822222222', grade: 'Class 12', courseId: 'c1', batchId: 'b2', email: 'kid@x.com', password: PASSWORD };
-    assert.equal((await call('POST', '/api/auth/register-new-student', { ...form, batchId: 'b1' }))[0], 409); // b1 is full
+    assert.equal(b1.maxCapacity, undefined); // there are no seats: an online coaching does not close a batch when it has many students
     const [status, res] = await call('POST', '/api/auth/register-new-student', form);
     assert.equal(status, 200);
     assert.equal(res.user.role, 'student');

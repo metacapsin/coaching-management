@@ -380,12 +380,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const collectedThisMonth = txThisMonth.reduce((acc, t) => acc + t.amount, 0);
   const collectedPrevMonth = txPrevMonth.reduce((acc, t) => acc + t.amount, 0);
 
-  // ----- Batch capacity (actual enrolled students) -----
-  const batchCapacity = batches.map(b => {
-    const enrolled = students.filter(s => s.batchId === b.id).length;
-    const percent = b.maxCapacity > 0 ? Math.round((enrolled / b.maxCapacity) * 100) : 0;
-    return { batch: b, enrolled, percent, seatsLeft: Math.max(0, b.maxCapacity - enrolled) };
-  });
+  // ----- Students of every batch -----
+  const batchCapacity = batches.map(b => ({ batch: b, enrolled: students.filter(s => s.batchId === b.id).length }));
 
   // ----- Fee defaulters (highest balance first) -----
   const feeDefaulters = students
@@ -831,7 +827,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-indigo-600" />
-              <h3 className="text-sm font-semibold text-slate-900">Batch Capacity</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Students per Batch</h3>
             </div>
             <button
               onClick={() => onNavigate('batches')}
@@ -845,29 +841,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="py-10 text-center text-xs text-slate-400">No batches created yet.</div>
           ) : (
             <div className="divide-y divide-slate-100">
-              {batchCapacity.map(({ batch, enrolled, percent, seatsLeft }) => (
+              {batchCapacity.map(({ batch, enrolled }) => (
                 <div key={batch.id} className="p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-slate-900 truncate">{batch.name}</span>
                     <span className="font-mono text-slate-600 shrink-0">
-                      {enrolled}/{batch.maxCapacity}
+                      {enrolled} {enrolled === 1 ? 'student' : 'students'}
                     </span>
                   </div>
-                  <div className="mt-1.5 w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${
-                        percent >= 100 ? 'bg-rose-500' : percent >= 90 ? 'bg-amber-400' : 'bg-indigo-500'
-                      }`}
-                      style={{ width: `${Math.min(100, percent)}%` }}
-                    />
-                  </div>
-                  <span
-                    className={`text-[11px] mt-1 block ${
-                      seatsLeft === 0 ? 'text-rose-600 font-medium' : 'text-slate-400'
-                    }`}
-                  >
-                    {seatsLeft === 0 ? 'Batch full' : `${seatsLeft} seats left`}
-                  </span>
                 </div>
               ))}
             </div>

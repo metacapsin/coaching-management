@@ -56,7 +56,7 @@ export interface NewStudentInput {
 // The public sign-up page only gets what it needs to show
 export type RegistrationBatch = Pick<
   Batch,
-  'id' | 'code' | 'name' | 'courseId' | 'courseName' | 'startTime' | 'endTime' | 'maxCapacity' | 'status'
+  'id' | 'code' | 'name' | 'courseId' | 'courseName' | 'startTime' | 'endTime' | 'status'
 > & { filled: number };
 
 export type RegistrationCourse = Pick<Course, 'id' | 'code' | 'name'>;

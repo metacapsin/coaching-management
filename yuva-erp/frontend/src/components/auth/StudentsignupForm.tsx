@@ -286,10 +286,9 @@ export const StudentSignupForm: React.FC = () => {
           >
             {courseBatches.length === 0 && <option value="">No batch for this program</option>}
             {courseBatches.map(b => {
-              const full = b.filled >= b.maxCapacity;
               return (
-                <option key={b.id} value={b.id} disabled={full}>
-                  {b.name} ({b.startTime} - {b.endTime}){full ? ' · Full' : ''}
+                <option key={b.id} value={b.id}>
+                  {b.name} ({b.startTime} - {b.endTime})
                 </option>
               );
             })}

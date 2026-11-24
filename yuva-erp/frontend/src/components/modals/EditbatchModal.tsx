@@ -39,7 +39,6 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
     scheduleDays: batch.scheduleDays,
     startTime: batch.startTime,
     endTime: batch.endTime,
-    maxCapacity: batch.maxCapacity,
     status: batch.status
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -61,10 +60,6 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
     if (!TIME_REGEX.test(form.endTime.trim())) errs.endTime = 'Use the format 07:45 PM';
     if (!errs.startTime && !errs.endTime && timeToMinutes(form.endTime) <= timeToMinutes(form.startTime)) {
       errs.endTime = 'End time must be after the start time';
-    }
-    if (!(Number(form.maxCapacity) > 0)) errs.maxCapacity = 'Capacity must be at least 1';
-    else if (Number(form.maxCapacity) < enrolled) {
-      errs.maxCapacity = `${enrolled} students are already in this batch, so capacity cannot be lower`;
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -90,7 +85,6 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
       scheduleDays: DAYS.filter(d => form.scheduleDays.includes(d)),
       startTime: normalizeTime(form.startTime),
       endTime: normalizeTime(form.endTime),
-      maxCapacity: Number(form.maxCapacity),
       status: form.status
     });
 
@@ -230,17 +224,7 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
                 className={inputClass(false)}
               />
             </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Student Capacity</label>
-              <input
-                type="number"
-                value={form.maxCapacity}
-                onChange={e => setForm({ ...form, maxCapacity: Number(e.target.value) })}
-                className={inputClass(!!errors.maxCapacity)}
-              />
-            </div>
           </div>
-          {errors.maxCapacity && <p className="text-xs text-rose-600 -mt-2">{errors.maxCapacity}</p>}
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1.5">Schedule Days</label>

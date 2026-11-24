@@ -577,7 +577,6 @@ route('/api/public/registration-options', ['GET'], 'public', async (c) => {
       courseName: b.courseName,
       startTime: b.startTime,
       endTime: b.endTime,
-      maxCapacity: b.maxCapacity,
       status: b.status,
       filled: students.filter((x) => x.batchId === b.id).length,
     }));
@@ -612,9 +611,6 @@ route('/api/auth/register-new-student', ['POST'], 'public', async (c) => {
   }
 
   const records = await s.find('students');
-  if (records.filter((x) => x.batchId === batch.id).length >= (batch.maxCapacity || 0)) {
-    throw new HttpError(409, 'This batch is full. Please choose another batch.');
-  }
   const already = records.some(
     (x) => String(x.name ?? '').trim().toLowerCase() === name.toLowerCase() && (last10(x.phone) === phone10 || last10(x.parentPhone) === phone10),
   );

@@ -60,7 +60,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
   const [rulesResult, setRulesResult] = useState<'sending' | { sent: string[] } | 'failed' | null>(null);
   // A program or a batch can be written in right here when the institute has none yet
   const [newProgram, setNewProgram] = useState<{ name: string; fee: string } | null>(null);
-  const [newBatch, setNewBatch] = useState<{ name: string; seats: string } | null>(null);
+  const [newBatch, setNewBatch] = useState<{ name: string } | null>(null);
   const [quickError, setQuickError] = useState('');
 
   const [formData, setFormData] = useState({
@@ -173,16 +173,14 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
     // the batch of the new program is written right here (the name is suggested), so exactly the batch the person saves is made
     setFormData(prev => ({ ...prev, courseId: course.id, batchId: '', totalFees: course.standardFee, targetExam: course.name }));
     setNewProgram(null);
-    setNewBatch({ name: `${name} - Batch 1`, seats: '30' });
+    setNewBatch({ name: `${name} - Batch 1` });
     setQuickError('');
   };
 
   const saveNewBatch = () => {
     const name = (newBatch?.name || '').trim();
-    const seats = Math.floor(Number(newBatch?.seats || 30));
     if (!formData.courseId) return setQuickError('Choose or add a program first.');
     if (!name) return setQuickError('Write the name of the batch.');
-    if (!Number.isFinite(seats) || seats < 1) return setQuickError('Write how many seats the batch has.');
     const batch = addBatch({
       code: `BAT-${Date.now().toString().slice(-4)}`,
       name,
@@ -194,7 +192,6 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
       scheduleDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       startTime: '04:30 PM',
       endTime: '07:45 PM',
-      maxCapacity: seats,
       status: 'ongoing'
     });
     setFormData(prev => ({ ...prev, batchId: batch.id }));
@@ -258,9 +255,6 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
       else if (formData.initialAmount > net) errs.initialAmount = 'Deposit cannot be more than the net fee';
     }
     const chosenBatch = batches.find(b => b.id === formData.batchId);
-    if (chosenBatch && students.filter(st => st.batchId === chosenBatch.id).length >= chosenBatch.maxCapacity) {
-      errs.batchId = 'This batch is full. Choose another batch.';
-    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -724,7 +718,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                   onChange={e => {
                     setQuickError('');
                     if (e.target.value === '__new') {
-                      setNewBatch({ name: '', seats: '30' });
+                      setNewBatch({ name: '' });
                     } else {
                       setNewBatch(null);
                       setFormData({ ...formData, batchId: e.target.value });
@@ -734,11 +728,9 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                 >
                   {!formData.batchId && !newBatch && <option value="">{courseBatches.length === 0 ? 'No batch yet: add one below' : 'Choose a batch'}</option>}
                   {courseBatches.map(b => {
-                    const filled = students.filter(st => st.batchId === b.id).length;
                     return (
-                      <option key={b.id} value={b.id} disabled={filled >= b.maxCapacity}>
-                        {b.name} ({filled}/{b.maxCapacity}
-                        {filled >= b.maxCapacity ? ' · Full' : ''})
+                      <option key={b.id} value={b.id}>
+                        {b.name}
                       </option>
                     );
                   })}
@@ -788,16 +780,6 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                       value={newBatch.name}
                       onChange={e => setNewBatch({ ...newBatch, name: cleanName(e.target.value) })}
                       placeholder="e.g. Morning Batch A"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Seats</label>
-                    <input
-                      type="number"
-                      min="1"
-                      value={newBatch.seats}
-                      onChange={e => setNewBatch({ ...newBatch, seats: e.target.value })}
                       className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                     />
                   </div>

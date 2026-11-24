@@ -112,7 +112,7 @@ const FEATURES: { icon: React.ElementType; title: string; text: string }[] = [
   { icon: Library, title: 'Online library', text: 'Share books with a link (PDF, Drive, website). Students and teachers open them with one tap.' },
   { icon: BarChart3, title: 'Reports and downloads', text: 'Fees, attendance, results, admissions and batch comparison. Download as CSV or print.' },
   { icon: UserCog, title: 'Staff and salaries', text: 'Salary list, pay for the month (it becomes an expense), and the daily attendance of teachers and staff.' },
-  { icon: Layers, title: 'Batches and timetable', text: 'Groups of students, class timings, seats and a weekly timetable without clashes.' },
+  { icon: Layers, title: 'Batches and timetable', text: 'Groups of students, class timings and a weekly timetable without clashes.' },
   { icon: Smartphone, title: 'Student and parent portal', text: 'Attendance, fee balance, results, notices and study material, read only, with a print of the results.' },
   { icon: DatabaseBackup, title: 'Backups', text: 'A daily automatic backup, and a download or restore of the whole coaching when you want.' },
   { icon: Building2, title: 'Many coachings', text: 'The Super Admin approves coachings, records their subscription and sees the activity of the platform.' }

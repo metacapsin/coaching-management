@@ -49,7 +49,7 @@ export interface Batch {
   scheduleDays: string[];
   startTime: string;
   endTime: string;
-  maxCapacity: number;
+  maxCapacity?: number; // (not used any more: an online coaching has no seats; old batches may still carry it)
   enrolledCount: number;
   status: 'ongoing' | 'upcoming' | 'completed';
 }

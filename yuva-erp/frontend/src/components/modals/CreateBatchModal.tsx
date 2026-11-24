@@ -35,7 +35,6 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
     scheduleDays: ['Mon', 'Wed', 'Fri'] as string[],
     startTime: '04:00 PM',
     endTime: '07:30 PM',
-    maxCapacity: 30,
     status: 'ongoing' as const
   });
 
@@ -72,10 +71,6 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
       setError('End time must be after the start time');
       return;
     }
-    if (!(Number(formData.maxCapacity) > 0)) {
-      setError('Capacity must be at least 1');
-      return;
-    }
     const code = formData.code.trim().toUpperCase();
     if (code && batches.some(b => b.code.toUpperCase() === code)) {
       setError(`Batch code ${code} is already used`);
@@ -96,7 +91,6 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
       scheduleDays: formData.scheduleDays,
       startTime: normalizeTime(formData.startTime),
       endTime: normalizeTime(formData.endTime),
-      maxCapacity: Number(formData.maxCapacity) || 30,
       status: formData.status
     });
 
@@ -114,7 +108,7 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
             </span>
             <div>
               <h2 className="text-lg font-semibold text-slate-900">Create New Academic Batch</h2>
-              <p className="text-xs text-slate-500">Configure room, schedule timing, capacity & mentors</p>
+              <p className="text-xs text-slate-500">Configure room, schedule timing & mentors</p>
             </div>
           </div>
           <button aria-label="Close"
@@ -205,15 +199,6 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
                 placeholder="e.g. Hall A-102 (Raman Wing)"
                 value={formData.classroom}
                 onChange={e => setFormData({ ...formData, classroom: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Student Capacity</label>
-              <input
-                type="number"
-                value={formData.maxCapacity}
-                onChange={e => setFormData({ ...formData, maxCapacity: Number(e.target.value) })}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
