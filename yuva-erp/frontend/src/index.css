@@ -179,8 +179,8 @@
   background-color: #263449;
 }
 
-/* dim overlay behind pop-ups */
-.dark [class*="bg-slate-900/"] {
+/* dim overlay behind pop-ups (the :not() gives it the same weight as the bg-white rule above: a pop-up frame with "print:bg-white" in its class made the overlay one solid colour in dark mode, so the page behind was gone) */
+.dark [class*="bg-slate-900/"]:not([class*="hover:bg-white"]) {
   background-color: rgb(2 6 23 / 0.7);
 }
 
