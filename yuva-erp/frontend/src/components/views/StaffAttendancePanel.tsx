@@ -19,7 +19,7 @@ const monthLabel = (key: string) => {
   return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 };
 
-// The daily attendance of the teachers and staff on the salary list, and a count for the month
+// The daily attendance of the teachers on the salary list, and a count for the month
 export const StaffAttendancePanel: React.FC = () => {
   const { salaries, staffAttendance, saveStaffAttendance } = useInstitute();
   const people = salaries.filter(s => s.active);
@@ -60,7 +60,7 @@ export const StaffAttendancePanel: React.FC = () => {
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <CalendarCheck className="w-5 h-5 text-emerald-600" />
-            Staff attendance
+            Teacher attendance
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Mark who came, who took a leave and who was absent. The people come from the <strong>Salaries</strong> tab.
@@ -86,7 +86,7 @@ export const StaffAttendancePanel: React.FC = () => {
         <div className="bg-white rounded-xl border border-slate-200 py-14 text-center shadow-xs">
           <CalendarCheck className="w-8 h-8 text-slate-300 mx-auto mb-2" />
           <p className="text-sm font-medium text-slate-700">Nobody on the salary list yet</p>
-          <p className="text-xs text-slate-400 mt-1">Add the teachers and staff in the Salaries tab first, then mark their attendance here.</p>
+          <p className="text-xs text-slate-400 mt-1">Add the teachers in the Salaries tab first, then mark their attendance here.</p>
         </div>
       ) : (
         <>
@@ -118,7 +118,7 @@ export const StaffAttendancePanel: React.FC = () => {
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
             <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <h3 className="text-sm font-semibold text-slate-900">{monthLabel(month)}: days of each person</h3>
-              <ExportMenu filename={`staff_attendance_${month}`} addDate={false} title="Staff attendance" subtitle={monthLabel(month)} build={monthData} disabled={people.length === 0} compact />
+              <ExportMenu filename={`staff_attendance_${month}`} addDate={false} title="Teacher attendance" subtitle={monthLabel(month)} build={monthData} disabled={people.length === 0} compact />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">

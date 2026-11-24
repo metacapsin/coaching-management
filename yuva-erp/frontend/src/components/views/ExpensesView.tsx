@@ -277,7 +277,7 @@ export const ExpensesView: React.FC = () => {
         {([
           { id: 'expenses', label: 'Expenses and profit' },
           { id: 'salaries', label: 'Salaries' },
-          { id: 'attendance', label: 'Staff attendance' }
+          { id: 'attendance', label: 'Teacher attendance' }
         ] as const).map(t => (
           <button
             key={t.id}

@@ -46,16 +46,6 @@ const SalaryModal: React.FC<{ salary: Salary | null; onClose: () => void }> = ({
             <input autoFocus value={form.name} onChange={e => setForm({ ...form, name: cleanName(e.target.value) })} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Who</label>
-            <Select value={form.role} onChange={e => setForm({ ...form, role: e.target.value as Salary['role'] })} className={`${inputCls} bg-white`}>
-              {(Object.keys(ROLE_LABEL) as Salary['role'][]).map(r => (
-                <option key={r} value={r}>
-                  {ROLE_LABEL[r]}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Monthly salary ({profile.currencySymbol})</label>
             <input type="number" min="0" value={form.monthlySalary} onChange={e => setForm({ ...form, monthlySalary: e.target.value })} className={inputCls} />
           </div>
@@ -104,7 +94,7 @@ export const SalariesPanel: React.FC = () => {
             Salaries
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Teachers and staff with their monthly salary. Press <strong>Pay</strong> for the month: it is written as an expense, so the profit
+            Teachers with their monthly salary. Press <strong>Pay</strong> for the month: it is written as an expense, so the profit
             changes with it.
           </p>
         </div>
@@ -144,7 +134,7 @@ export const SalariesPanel: React.FC = () => {
           <div className="py-14 text-center">
             <Wallet className="w-8 h-8 text-slate-300 mx-auto mb-2" />
             <p className="text-sm font-medium text-slate-700">Nobody on the salary list yet</p>
-            <p className="text-xs text-slate-400 mt-1">Press Add person to write down a teacher or a staff member with the monthly salary.</p>
+            <p className="text-xs text-slate-400 mt-1">Press Add person to write down a teacher with the monthly salary.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
