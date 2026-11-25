@@ -572,3 +572,23 @@ html:not(.dark) .ac-modal .bg-emerald-500.text-white { color: #ffffff; }
 .dark [data-kpi="flat"] { background-color: #1e293b !important; border-color: #334155 !important; }
 .dark .rounded-2xl[class*="bg-white"]:not([class*="hover:bg-white"]):not([data-kpi]) { background-image: none; box-shadow: none; }
 button.bg-blue-600, a.bg-blue-600, button.bg-blue-600:hover, a.bg-blue-600:hover { box-shadow: none; }
+
+/* ---------- Easy to read (the app in light mode) ----------
+   Darker second text, lines that can be seen, and no tiny letters. One place, so every page of every role follows.
+   (The website and the sign in page keep their own look; dark mode is not changed.) */
+html:not(.dark) .app-shell {
+  --color-slate-100: #e8edf4;
+  --color-slate-200: #cfd8e5;
+  --color-slate-300: #a9b7ca;
+  --color-slate-400: #5d6d85;
+  --color-slate-500: #475569;
+  --color-slate-600: #334155;
+  --color-slate-700: #1e293b;
+}
+/* a dark box inside a light page (the phone preview of a message) keeps its light letters */
+html:not(.dark) .app-shell .dark-box { --color-slate-400: #94a3b8; }
+.app-shell .text-\[10px\] { font-size: 11px; }
+.app-shell .text-\[11px\] { font-size: 12px; }
+/* on paper the page is white (written here: a class with "bg-white" in it would also match the dark mode rule for cards) */
+@media print { .app-shell { background: #ffffff !important; } }
+

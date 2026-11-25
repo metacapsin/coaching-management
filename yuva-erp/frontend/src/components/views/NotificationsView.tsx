@@ -421,7 +421,7 @@ export const NotificationsView: React.FC = () => {
               2. Live Recipient Device Preview
             </h3>
 
-            <div className="bg-slate-900 rounded-xl p-4 shadow-xl max-w-sm mx-auto text-slate-100 border-4 border-slate-800">
+            <div className="dark-box bg-slate-900 rounded-xl p-4 shadow-xl max-w-sm mx-auto text-slate-100 border-4 border-slate-800">
               {/* Fake Phone Header */}
               <div className="flex justify-between items-center text-[11px] text-slate-400 pb-2 border-b border-slate-800 mb-3">
                 <span className="font-semibold text-slate-200">{profile.name}</span>

@@ -198,7 +198,7 @@ export const AreaChart: React.FC<{
   const W = 640;
   const H = height;
   const left = 46;
-  const right = 14;
+  const right = 28;
   const top = 18;
   const bottom = 28;
   const max = Math.max(...data.map(d => d.value), 1);
@@ -208,6 +208,7 @@ export const AreaChart: React.FC<{
   const x = (i: number) => left + (data.length === 1 ? (W - left - right) / 2 : (i / (data.length - 1)) * (W - left - right));
   const y = (v: number) => top + (1 - v / niceTop) * (H - top - bottom);
   const pts = data.map((d, i) => [x(i), y(d.value)] as const);
+  const inside = (v: number) => Math.min(Math.max(v, top), H - bottom); // the curve never dips under zero
   // a smooth curve through the points (Catmull-Rom turned into Bezier curves)
   const curve = pts.length < 2 ? '' : pts.reduce((path, p, i, a) => {
     if (i === 0) return `M${p[0].toFixed(1)},${p[1].toFixed(1)}`;
@@ -215,9 +216,9 @@ export const AreaChart: React.FC<{
     const p1 = a[i - 1];
     const p3 = a[i + 1] ?? p;
     const c1x = p1[0] + (p[0] - p0[0]) / 6;
-    const c1y = p1[1] + (p[1] - p0[1]) / 6;
+    const c1y = inside(p1[1] + (p[1] - p0[1]) / 6);
     const c2x = p[0] - (p3[0] - p1[0]) / 6;
-    const c2y = p[1] - (p3[1] - p1[1]) / 6;
+    const c2y = inside(p[1] - (p3[1] - p1[1]) / 6);
     return `${path} C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`;
   }, '');
   const area = pts.length < 2 ? '' : `${curve} L${pts[pts.length - 1][0].toFixed(1)},${H - bottom} L${pts[0][0].toFixed(1)},${H - bottom} Z`;
@@ -244,14 +245,14 @@ export const AreaChart: React.FC<{
       {[0, 0.25, 0.5, 0.75, 1].map(f => (
         <g key={f}>
           <line x1={left} x2={W - right} y1={y(niceTop * f)} y2={y(niceTop * f)} stroke="currentColor" className="text-slate-200" strokeWidth="1" strokeDasharray={f === 0 ? undefined : '3 4'} />
-          <text x={left - 8} y={y(niceTop * f) + 4} textAnchor="end" fontSize="11" className="fill-slate-400">
+          <text x={left - 8} y={y(niceTop * f) + 4} textAnchor="end" fontSize="11.5" className="fill-slate-500">
             {format(niceTop * f)}
           </text>
         </g>
       ))}
       {data.map((d, i) =>
-        i % step === 0 || i === data.length - 1 ? (
-          <text key={d.label + i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" className="fill-slate-400">
+        (data.length - 1 - i) % step === 0 ? (
+          <text key={d.label + i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11.5" className="fill-slate-500">
             {d.label}
           </text>
         ) : null

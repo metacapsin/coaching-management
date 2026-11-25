@@ -287,7 +287,7 @@ function MainApp() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0f172a] print:bg-white flex flex-col md:flex-row text-slate-900 font-sans antialiased">
+    <div className="app-shell min-h-screen bg-[#eef2f7] dark:bg-[#0f172a] flex flex-col md:flex-row text-slate-900 font-sans antialiased">
       {/* Mobile Top Header (hidden on print) */}
       <div className="md:hidden bg-white dark:bg-[#080f1e] text-slate-900 px-4 py-3 flex items-center justify-between border-b border-slate-200 print:hidden">
         <div className="flex items-center gap-2">

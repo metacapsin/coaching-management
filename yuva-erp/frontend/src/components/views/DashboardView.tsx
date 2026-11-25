@@ -576,16 +576,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   'No attendance marked in the last 7 days.'
                 )}
               </div>
-              <div className="flex items-end gap-1.5 h-12">
-                {last7Days.map(day => (
-                  <div key={day.iso} className="flex-1 flex flex-col justify-end h-full" title={day.rate === null ? `${day.iso}: not marked` : `${day.iso}: ${day.rate}% joined`}>
-                    <div
-                      className={`w-full rounded-t ${day.rate === null ? 'bg-slate-200' : day.rate >= 85 ? 'bg-emerald-500' : day.rate >= LOW_ATTENDANCE_THRESHOLD ? 'bg-amber-400' : 'bg-rose-500'}`}
-                      style={{ height: day.rate !== null ? `${Math.max(8, day.rate)}%` : '6%' }}
-                    />
-                  </div>
-                ))}
-              </div>
+              {weekAverage !== null && (
+                <div className="flex items-end gap-1.5 h-12">
+                  {last7Days.map(day => (
+                    <div key={day.iso} className="flex-1 flex flex-col justify-end h-full" title={day.rate === null ? `${day.iso}: not marked` : `${day.iso}: ${day.rate}% joined`}>
+                      <div
+                        className={`w-full rounded-t ${day.rate === null ? 'bg-slate-200' : day.rate >= 85 ? 'bg-emerald-500' : day.rate >= LOW_ATTENDANCE_THRESHOLD ? 'bg-amber-400' : 'bg-rose-500'}`}
+                        style={{ height: day.rate !== null ? `${Math.max(8, day.rate)}%` : '6%' }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

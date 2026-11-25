@@ -50,7 +50,7 @@ const isLive = (o: OrgSummary) => o.status === 'active' && o.principalOnline !==
 const isIdle = (o: OrgSummary) => o.status === 'active' && o.principalOnline === false;
 
 const Shell: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = ({ children, right }) => (
-  <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased">
+  <div className="app-shell min-h-screen bg-[#eef2f7] dark:bg-[#0f172a] text-slate-900 font-sans antialiased">
     <header className="bg-white border-b border-slate-200">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
