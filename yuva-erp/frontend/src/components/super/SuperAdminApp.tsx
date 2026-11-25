@@ -19,7 +19,8 @@ import {
   History,
   X,
   AlertTriangle,
-  Download
+  Download,
+  UserRound
 } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { ChangeEmailForm } from '../auth/ChangeEmailForm';
@@ -27,22 +28,25 @@ import { ModalShell } from '../ui/ModalShell';
 import { DownloadMenu } from '../ui/ExportMenu';
 import { downloadTablePdf } from '../utils/simplePdf';
 import { downloadXlsx } from '../utils/xlsx';
-import { formatDate, formatDateTime, toLocalISODate, toWhatsAppNumber } from '../utils/helpers';
+import { formatDate, formatDateTime, plural, toLocalISODate, toWhatsAppNumber } from '../utils/helpers';
 import { ApiError } from '../utils/api';
 import type { AuthUser } from '../utils/api';
 import { useAuth } from '../../Context/AuthContext';
 import { superApi, useOrgs } from './superApi';
 import type { ActivityEntry, OrgStatus, OrgSummary } from './superApi';
 import { PageHeader } from '../ui/PageHeader';
+import { Field } from '../ui/Field';
+import { EmptyState } from '../ui/EmptyState';
 
-const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
+const inputCls = 'ui-input';
 
 const errText = (err: unknown) => (err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
 
+// the colour of a state says what it means: green = open, amber = waits for an answer, grey = switched off (red = Inactive, below)
 const STATUS_STYLE: Record<OrgStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  active: 'bg-emerald-100 text-emerald-700',
-  suspended: 'bg-slate-200 text-slate-600'
+  pending: 'ui-badge ui-badge-warning',
+  active: 'ui-badge ui-badge-success',
+  suspended: 'ui-badge'
 };
 const STATUS_LABEL: Record<OrgStatus, string> = { pending: 'Waiting for approval', active: 'Active', suspended: 'Switched off' };
 // A coaching is active only while its principal is signed in; with the principal signed out (or never come in) it shows a red Inactive
@@ -50,25 +54,27 @@ const isLive = (o: OrgSummary) => o.status === 'active' && o.principalOnline !==
 const isIdle = (o: OrgSummary) => o.status === 'active' && o.principalOnline === false;
 
 const Shell: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = ({ children, right }) => (
-  <div className="app-shell min-h-screen bg-[#eef2f7] dark:bg-[#0f172a] text-slate-900 font-sans antialiased">
-    <header className="bg-white border-b border-slate-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+  <div className="app-shell min-h-screen bg-ui-bg text-ui-text font-sans antialiased">
+    <header className="sticky top-0 z-30 bg-ui-sidebar border-b border-ui-border">
+      <div className="max-w-[90rem] mx-auto px-4 md:px-5 lg:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-9 h-9 shrink-0 rounded-lg bg-ui-brand-solid text-white flex items-center justify-center">
             <Crown className="w-5 h-5" />
           </span>
-          <div>
-            <div className="text-sm font-bold leading-tight">AcademiaOS Super Admin</div>
-            <div className="text-[11px] text-slate-500">All coachings of your area</div>
+          <div className="min-w-0">
+            <div className="text-sm font-bold leading-tight truncate">
+              <span className="hidden sm:inline">AcademiaOS </span>Super Admin
+            </div>
+            <div className="text-[11px] text-ui-muted truncate">All coachings of your area</div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <ThemeToggle />
           {right}
         </div>
       </div>
     </header>
-    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">{children}</main>
+    <main className="max-w-[90rem] mx-auto px-4 md:px-5 lg:px-6 py-4 md:py-5 lg:py-6 space-y-5">{children}</main>
   </div>
 );
 
@@ -89,29 +95,30 @@ const DeleteModal: React.FC<{ org: OrgSummary; onClose: () => void; onDone: (msg
   };
   return (
     <ModalShell title="Delete this coaching?" icon={Trash2} iconClass="bg-rose-600" width="sm" onClose={onClose}>
-      <div className="p-6 space-y-4">
-        <p className="text-sm text-slate-600">
-          <strong>{org.name}</strong> will be deleted with its {org.students} students, fees, exams and all {org.accounts} accounts. This cannot be undone.
+      <div className="p-4 sm:p-6 space-y-4">
+        <p className="text-sm text-ui-text-2">
+          <strong className="text-ui-text">{org.name}</strong> will be deleted with its {org.students} students, fees, exams and all {org.accounts} accounts. This cannot be undone.
         </p>
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Type the name of the coaching to confirm</label>
+        <Field label="Type the name of the coaching to confirm">
           <input value={typed} onChange={e => setTyped(e.target.value)} className={inputCls} />
-        </div>
+        </Field>
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Your own password (the one you sign in with)</label>
-          <PasswordInput autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className={inputCls} />
+          <label htmlFor="delete-password" className="ui-label">
+            Your own password (the one you sign in with)
+          </label>
+          <PasswordInput id="delete-password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className={inputCls} />
         </div>
-        <p className="text-[11px] text-slate-500">Every Super Admin gets an email when a coaching is deleted.</p>
-        {error && <p className="text-xs text-rose-600">{error}</p>}
-        <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+        <p className="ui-hint">Every Super Admin gets an email when a coaching is deleted.</p>
+        {error && (
+          <p role="alert" className="ui-error">
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" onClick={onClose} className="ui-btn ui-btn-secondary">
             Cancel
           </button>
-          <button
-            disabled={typed !== org.name || !password}
-            onClick={submit}
-            className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-40 rounded-lg"
-          >
+          <button type="button" disabled={typed !== org.name || !password} onClick={submit} className="ui-btn ui-btn-danger">
             Delete everything
           </button>
         </div>
@@ -135,21 +142,35 @@ const MyPasswordModal: React.FC<{ onClose: () => void; onDone: (msg: string) => 
     }
   };
   return (
-    <ModalShell title="My account" icon={KeyRound} iconClass="bg-slate-700" width="sm" onClose={onClose}>
-      <div className="px-6 pt-6">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Login email</h3>
+    <ModalShell title="My account" icon={KeyRound} width="sm" onClose={onClose}>
+      <div className="px-4 sm:px-6 pt-5">
+        <h3 className="ui-section mb-2">Login email</h3>
         <ChangeEmailForm onDone={msg => { onDone(msg); onClose(); }} />
       </div>
-      <form onSubmit={submit} className="p-6 space-y-4 border-t border-slate-100 mt-5">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Password</h3>
-        <PasswordInput placeholder="Current password" value={current} onChange={e => setCurrent(e.target.value)} className={inputCls} autoComplete="current-password" />
-        <PasswordInput placeholder="New password" value={next} onChange={e => setNext(e.target.value)} className={inputCls} autoComplete="new-password" />
-        {error && <p className="text-xs text-rose-600">{error}</p>}
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+      <form onSubmit={submit} className="px-4 sm:px-6 py-5 space-y-3 border-t border-ui-border mt-5">
+        <h3 className="ui-section">Password</h3>
+        <div>
+          <label htmlFor="own-password" className="ui-label">
+            Password now
+          </label>
+          <PasswordInput id="own-password" placeholder="Current password" value={current} onChange={e => setCurrent(e.target.value)} className={inputCls} autoComplete="current-password" />
+        </div>
+        <div>
+          <label htmlFor="new-password" className="ui-label">
+            Password you want
+          </label>
+          <PasswordInput id="new-password" placeholder="New password" value={next} onChange={e => setNext(e.target.value)} className={inputCls} autoComplete="new-password" />
+        </div>
+        {error && (
+          <p role="alert" className="ui-error">
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" onClick={onClose} className="ui-btn ui-btn-secondary">
             Cancel
           </button>
-          <button type="submit" className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+          <button type="submit" className="ui-btn ui-btn-primary">
             Change
           </button>
         </div>
@@ -162,10 +183,10 @@ const MyPasswordModal: React.FC<{ onClose: () => void; onDone: (msg: string) => 
 const CoachingLogo: React.FC<{ org: OrgSummary }> = ({ org }) => {
   const [failed, setFailed] = useState(false);
   if (org.logoUrl && !failed) {
-    return <img src={org.logoUrl} alt={`Logo of ${org.name}`} onError={() => setFailed(true)} className="w-11 h-11 rounded-xl object-contain bg-white border border-slate-200 shrink-0" />;
+    return <img src={org.logoUrl} alt={`Logo of ${org.name}`} onError={() => setFailed(true)} className="w-11 h-11 rounded-lg object-contain bg-white border border-ui-border shrink-0" />;
   }
   return (
-    <span className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg font-bold shrink-0">
+    <span className="w-11 h-11 rounded-lg bg-ui-brand-solid text-white flex items-center justify-center text-lg font-bold shrink-0">
       {org.name.trim().charAt(0).toUpperCase() || <Building2 className="w-5 h-5" />}
     </span>
   );
@@ -208,36 +229,38 @@ const ActivityPanel: React.FC = () => {
   };
 
   return (
-    <section className="mt-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <section className="ui-card overflow-hidden">
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => {
           const next = !open;
           setOpen(next);
           if (next) void load();
         }}
-        className="w-full px-5 py-3 flex items-center justify-between text-sm font-semibold hover:bg-slate-50"
+        className="w-full px-4 py-3 flex items-center justify-between gap-3 ui-section hover:bg-ui-surface-2"
       >
         <span className="flex items-center gap-2">
-          <History className="w-4 h-4 text-indigo-600" />
+          <History className="w-4 h-4 text-ui-brand" />
           Recent activity
         </span>
-        <span className="text-xs text-slate-400">{open ? 'Hide' : 'Show'}</span>
+        <span className="text-xs font-medium text-ui-muted">{open ? 'Hide' : 'Show'}</span>
       </button>
       {open && (
-        <div className="border-t border-slate-100">
-          {error && <p className="p-4 text-xs text-rose-600">{error}</p>}
-          {!entries && !error && <p className="p-4 text-xs text-slate-400">Loading...</p>}
-          {entries && entries.length === 0 && <p className="p-4 text-xs text-slate-400">Nothing yet.</p>}
+        <div className="border-t border-ui-border">
+          {error && <p className="p-4 text-xs text-ui-danger">{error}</p>}
+          {!entries && !error && <p className="p-4 text-xs text-ui-muted">Loading...</p>}
+          {entries && entries.length === 0 && <p className="p-4 text-xs text-ui-muted">Nothing yet.</p>}
           {entries && entries.length > 0 && (
-            <ul className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+            <ul tabIndex={0} aria-label="Recent activity" className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
               {entries.map((e, i) => (
-                <li key={i} className="px-5 py-2.5 flex items-start justify-between gap-3 text-xs">
-                  <div className="min-w-0">
-                    <span className="font-semibold text-slate-800">{ACTION_TEXT[e.action] || e.action}</span>
-                    {e.detail && <span className="text-slate-500"> · {e.detail}</span>}
-                    {e.name && <div className="text-[11px] text-slate-400">by {e.name}</div>}
+                <li key={i} className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-3 text-xs">
+                  <div className="min-w-0 break-words">
+                    <span className="font-semibold text-ui-text">{ACTION_TEXT[e.action] || e.action}</span>
+                    {e.detail && <span className="text-ui-text-2"> · {e.detail}</span>}
+                    {e.name && <div className="text-[11px] text-ui-muted">by {e.name}</div>}
                   </div>
-                  <span className="text-[11px] text-slate-400 shrink-0">{formatDateTime(e.at)}</span>
+                  <span className="text-[11px] text-ui-muted shrink-0">{formatDateTime(e.at)}</span>
                 </li>
               ))}
             </ul>
@@ -261,10 +284,14 @@ const Dashboard: React.FC<{ user: AuthUser; onSignOut: () => void }> = ({ user, 
   const [filter, setFilter] = useState<'all' | 'inactive' | OrgStatus>('all');
   const [query, setQuery] = useState('');
 
+  // one message at a time, each for its own full time (the timer of an older message must not take the newer one away)
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const flash = (type: 'ok' | 'error', text: string, wa?: string) => {
     setNotice({ type, text, wa });
-    setTimeout(() => setNotice(null), wa ? 30000 : 6000);
+    clearTimeout(noticeTimer.current);
+    noticeTimer.current = setTimeout(() => setNotice(null), wa ? 30000 : 6000);
   };
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
   // Approve or reject a request: the principal is told by email (when the server can send it); if not, the same words
   // are offered here to send on WhatsApp
@@ -365,16 +392,16 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
     <Shell
       right={
         <>
-          <button onClick={() => setModal({ kind: 'mine' })} className="hidden sm:block px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
-            {user.name}
+          <button type="button" onClick={() => setModal({ kind: 'mine' })} title="My account" className="ui-btn ui-btn-ghost px-2.5 max-w-56">
+            <UserRound className="w-4 h-4 shrink-0" />
+            <span className="sr-only sm:not-sr-only sm:truncate">{user.name}</span>
           </button>
-          <button onClick={onSignOut} title="Sign out" className="p-2 text-slate-500 hover:text-rose-600 hover:bg-slate-100 rounded-lg">
+          <button type="button" onClick={onSignOut} title="Sign out" className="p-2.5 text-ui-text-2 hover:text-ui-danger hover:bg-ui-danger-soft rounded-lg">
             <LogOut className="w-5 h-5" />
           </button>
         </>
       }
     >
-      <div className="mb-5">
       <PageHeader title="Coachings" subtitle="Each coaching has its own principal and its own data. You see who runs it and how big it is, never the data inside.">
           <DownloadMenu
             label="Download list"
@@ -402,26 +429,28 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
             }
           />
       </PageHeader>
-      </div>
 
       {notice && (
         <div
-          className={`mb-4 p-3 rounded-lg text-xs flex items-center gap-2 border ${
-            notice.type === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'
-          }`}
+          role="status"
+          className={`p-3 rounded-lg text-xs flex flex-wrap items-center gap-2 border border-ui-border ${notice.type === 'ok' ? 'bg-ui-success-soft text-ui-success' : 'bg-ui-danger-soft text-ui-danger'}`}
         >
           {notice.type === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
-          {notice.text}
+          <span className="flex-1 min-w-0">{notice.text}</span>
           {notice.wa && (
-            <a href={notice.wa} target="_blank" rel="noopener noreferrer" className="ml-2 px-2.5 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md whitespace-nowrap">
+            <a href={notice.wa} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-primary ui-btn-sm">
               Send on WhatsApp
             </a>
           )}
         </div>
       )}
-      {error && !loaded && <p className="mb-4 text-xs text-rose-600">{error}</p>}
+      {error && !loaded && (
+        <p role="alert" className="ui-error">
+          {error}
+        </p>
+      )}
 
-      <div className={`mb-6 ${pending.length > 0 ? 'rounded-xl ring-2 ring-amber-300' : ''}`}>
+      <div className={pending.length > 0 ? 'rounded-xl ring-2 ring-amber-300' : ''}>
         <StatStrip
           items={[
             {
@@ -430,7 +459,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
               note: `${orgs.filter(isLive).length} active now · see all`,
               onClick: () => {
                 setFilter('all');
-                listRef.current?.scrollIntoView({ behavior: 'smooth' });
+                listRef.current?.scrollIntoView?.({ behavior: 'smooth' });
               }
             },
             {
@@ -440,7 +469,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
               tone: pending.length ? 'warn' : 'plain',
               onClick: () => {
                 setFilter('pending');
-                pendingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                pendingRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
               }
             },
             {
@@ -449,211 +478,218 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
               note: 'Principal signed in · see them',
               onClick: () => {
                 setFilter('active');
-                listRef.current?.scrollIntoView({ behavior: 'smooth' });
+                listRef.current?.scrollIntoView?.({ behavior: 'smooth' });
               }
             },
-            { label: 'Students in all', value: orgs.reduce((n, o) => n + (o.students || 0), 0), note: `${orgs.reduce((n, o) => n + (o.teachers || 0), 0)} teachers` }
+            { label: 'Students in all', value: orgs.reduce((n, o) => n + (o.students || 0), 0), note: plural(orgs.reduce((n, o) => n + (o.teachers || 0), 0), 'teacher') }
           ]}
         />
       </div>
 
       <div ref={pendingRef}>
-      {pending.length === 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl mb-6 p-5 text-xs text-slate-500">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-1">
-            <Clock className="w-4 h-4 text-slate-400" />
-            No coaching is waiting for approval
-          </div>
-          A coaching owner sends a request from the login page (Coaching Admin tab, "Register your coaching"). It appears here with Approve and
-          Reject. This page is your record of all the coachings: you can look at them here, you cannot enter one.
-        </section>
-      )}
-      {pending.length > 0 && (
-        <section className="bg-white border border-amber-300 rounded-xl overflow-hidden mb-6">
-          <div className="px-5 py-3 bg-amber-50 border-b border-amber-200 text-sm font-semibold text-amber-900 flex items-center gap-2">
-            <Clock className="w-4 h-4" />
-            Requests waiting for your approval ({pending.length})
-          </div>
-          <ul className="divide-y divide-slate-100">
-            {pending.map(o => (
-              <li key={o.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold">
-                    {o.name} <span className="font-normal text-slate-500">· {o.city || 'city not given'}</span>
+        {pending.length === 0 ? (
+          <section className="ui-card px-4 py-3 flex items-start gap-3 text-xs text-ui-text-2">
+            <Clock aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-ui-muted" />
+            <p>
+              <b className="block text-[13px] text-ui-text">No coaching is waiting for approval</b>
+              A coaching owner sends a request from the login page (Coaching Admin tab, "Register your coaching"). It appears here with Approve and Reject.
+              This page is your record of all the coachings: you can look at them here, you cannot enter one.
+            </p>
+          </section>
+        ) : (
+          <section className="ui-card overflow-hidden">
+            <h2 className="ui-card-head ui-section bg-ui-warning-soft flex items-center gap-2">
+              <Clock className="w-4 h-4 text-ui-warning" />
+              Requests waiting for your approval ({pending.length})
+            </h2>
+            <ul className="divide-y divide-slate-100">
+              {pending.map(o => (
+                <li key={o.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div className="min-w-0 break-words">
+                    <div className="text-sm font-semibold text-ui-text">
+                      {o.name} <span className="font-normal text-ui-text-2">· {o.city || 'city not given'}</span>
+                    </div>
+                    <div className="text-xs text-ui-text-2">
+                      Principal: {o.admin?.name} · {o.admin?.email} · {o.admin?.phone} · asked on {formatDate(o.createdAt)}
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500">
-                    Principal: {o.admin?.name} · {o.admin?.email} · {o.admin?.phone} · asked on {formatDate(o.createdAt)}
+                  <div className="flex gap-2 shrink-0">
+                    <button type="button" onClick={() => decide('approve', o)} className="ui-btn ui-btn-primary">
+                      <Check className="w-4 h-4" />
+                      Approve
+                    </button>
+                    <button type="button" onClick={() => decide('reject', o)} className="ui-btn ui-btn-secondary text-ui-danger">
+                      <X className="w-4 h-4" />
+                      Reject
+                    </button>
                   </div>
-                </div>
-                <div className="flex gap-2 shrink-0">
-                  <button
-                    onClick={() => decide('approve', o)}
-                    className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5"
-                  >
-                    <Check className="w-4 h-4" />
-                    Approve
-                  </button>
-                  <button
-                    onClick={() => decide('reject', o)}
-                    className="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg flex items-center gap-1.5"
-                  >
-                    <X className="w-4 h-4" />
-                    Reject
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
-      <div ref={listRef} className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h2 className="text-sm font-semibold">All coachings ({shown.length})</h2>
-        <div className="relative flex-1 min-w-48 max-w-sm">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
-          <input
-            type="text"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Search by coaching, city or principal..."
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+      <section className="space-y-3">
+        <div ref={listRef} className="flex flex-wrap items-center justify-between gap-3 scroll-mt-20">
+          <h2 className="ui-section">All coachings ({shown.length})</h2>
+          <div className="flex flex-wrap items-center justify-end gap-2 flex-1 min-w-0">
+            <div className="relative flex-1 min-w-48 max-w-sm">
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-ui-muted pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                aria-label="Search the coachings"
+                placeholder="Search by coaching, city or principal..."
+                className="ui-input pl-9"
+              />
+            </div>
+            <Select
+              value={filter}
+              onChange={e => setFilter(e.target.value as 'all' | 'inactive' | OrgStatus)}
+              aria-label="Show coachings by state"
+              className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+            >
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive (principal signed out)</option>
+              <option value="pending">Waiting for approval</option>
+              <option value="suspended">Switched off</option>
+            </Select>
+          </div>
         </div>
-        <Select
-          value={filter}
-          onChange={e => setFilter(e.target.value as 'all' | 'inactive' | OrgStatus)}
-          className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
-        >
-          <option value="all">All</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive (principal signed out)</option>
-          <option value="pending">Waiting for approval</option>
-          <option value="suspended">Switched off</option>
-        </Select>
-      </div>
 
-      {!loaded ? (
-        <p className="p-8 text-center text-xs text-slate-400">Loading...</p>
-      ) : shown.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl py-14 text-center">
-          <Building2 className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm font-medium text-slate-700">No coaching yet</p>
-          <p className="text-xs text-slate-400 mt-1">A coaching appears here when its owner registers on the login page.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {shown.map(o => {
-            const principal = o.admin?.name || '-';
-            const initials = principal.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || '?';
-            const needsAction = o.status === 'pending' || o.status === 'suspended';
-            return (
-              <div key={o.id} className={`relative bg-white border border-slate-200 rounded-xl transition-all overflow-hidden self-start ${o.status === 'active' ? '' : 'opacity-80'}`}>
-                <div className="p-5">
-                  {/* the coaching: a letter, the name, where and since when; on the right the state and the delete */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+        {!loaded ? (
+          <p className="p-8 text-center text-xs text-ui-muted">Loading...</p>
+        ) : shown.length === 0 ? (
+          <div className="ui-card">
+            {orgs.length === 0 ? (
+              <EmptyState icon={Building2} title="No coaching yet" hint="A coaching appears here when its owner registers on the login page." />
+            ) : (
+              <EmptyState icon={Search} title="No coaching matches" hint="Change the search or choose another state." />
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {shown.map(o => {
+              const principal = o.admin?.name || '-';
+              const needsAction = o.status === 'pending' || o.status === 'suspended';
+              return (
+                <article key={o.id} data-coaching className="ui-card flex flex-col overflow-hidden self-start">
+                  <div className="p-4">
+                    {/* the coaching: its logo, the name, where and since when; on the right the state and the delete */}
+                    <div className="flex items-start gap-3">
                       {/* the logo of the coaching (what the principal put in the Institute Profile); the first letter when there is none */}
                       <CoachingLogo org={o} />
-                      <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-slate-900 truncate">{o.name}</h3>
-                        <div className="mt-0.5 text-[11px] text-slate-500 flex items-center gap-1 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-bold text-ui-text truncate">{o.name}</h3>
+                        <div className="mt-0.5 text-xs text-ui-muted flex items-center gap-1 min-w-0">
                           <MapPin className="w-3 h-3 shrink-0" />
-                          <span className="truncate">{o.city || 'City not given'}</span>
-                          <span className="text-slate-300">·</span>
-                          <span className="whitespace-nowrap">since {formatDate(o.createdAt)}</span>
+                          <span className="truncate">
+                            {o.city || 'City not given'} · since {formatDate(o.createdAt)}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          {isIdle(o) ? (
+                            <span title="The principal is signed out" className="ui-badge ui-badge-danger">
+                              Inactive
+                            </span>
+                          ) : (
+                            <span className={STATUS_STYLE[o.status]}>{STATUS_LABEL[o.status]}</span>
+                          )}
+                          {o.id === 'default' && <span className="ui-badge">Demo</span>}
+                          {o.admin?.resetRequestedAt && (
+                            <span className="ui-badge ui-badge-warning">
+                              <KeyRound className="w-3 h-3" />
+                              Asked for a new password
+                            </span>
+                          )}
                         </div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      {o.id === 'default' && <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-600">Demo</span>}
-                      {isIdle(o) ? (
-                        <span title="The principal is signed out" className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Inactive</span>
-                      ) : (
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${STATUS_STYLE[o.status]}`}>{STATUS_LABEL[o.status]}</span>
-                      )}
                       {o.id !== 'default' && (
-                        <button title="Delete this coaching" onClick={() => setModal({ kind: 'delete', org: o })} className="ml-0.5 p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                        <button
+                          type="button"
+                          title="Delete this coaching"
+                          onClick={() => setModal({ kind: 'delete', org: o })}
+                          className="-mt-1 -mr-1 p-2 shrink-0 text-ui-muted hover:text-ui-danger hover:bg-ui-danger-soft rounded-lg transition-colors"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
                     </div>
-                  </div>
 
-                  {/* the principal */}
-                  <div className="mt-4 rounded-xl bg-slate-50 border border-slate-100 p-3 flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">{initials}</span>
-                    <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-wide text-slate-400">Principal</div>
-                      <div className="text-sm font-semibold text-slate-900 truncate">{principal}</div>
+                    {/* the principal */}
+                    <dl className="mt-3 pt-3 border-t border-ui-border space-y-1 text-xs text-ui-text-2">
+                      <div className="flex gap-1.5">
+                        <dt className="text-ui-muted shrink-0">Principal</dt>
+                        <dd className="font-semibold text-ui-text truncate">{principal}</dd>
+                      </div>
                       {o.admin?.email && (
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
-                          <Mail className="w-3 h-3 shrink-0" />
-                          <span className="truncate">{o.admin.email}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <dt className="sr-only">Email</dt>
+                          <Mail aria-hidden="true" className="w-3 h-3 shrink-0 text-ui-muted" />
+                          <dd className="truncate" title={o.admin.email}>
+                            {o.admin.email}
+                          </dd>
                         </div>
                       )}
                       {o.admin?.phone && (
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1">
-                          <Phone className="w-3 h-3 shrink-0" />
-                          {o.admin.phone}
+                        <div className="flex items-center gap-1.5">
+                          <dt className="sr-only">Phone</dt>
+                          <Phone aria-hidden="true" className="w-3 h-3 shrink-0 text-ui-muted" />
+                          <dd>{o.admin.phone}</dd>
                         </div>
                       )}
-                    </div>
+                    </dl>
                   </div>
-                  {o.admin?.resetRequestedAt && (
-                    <div className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                      <KeyRound className="w-3 h-3" />
-                      Asked for a new password
-                    </div>
-                  )}
 
                   {/* how big it is */}
-                  <div className="mt-3 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 text-center">
+                  <div className="grid grid-cols-3 divide-x divide-slate-200 border-t border-ui-border text-center">
                     {[
                       { label: 'Students', value: o.students },
                       { label: 'Teachers', value: o.teachers },
                       { label: 'Accounts', value: o.principals }
                     ].map(c => (
                       <div key={c.label} className="py-2.5">
-                        <div className="text-base font-bold leading-none text-slate-900">{c.value}</div>
-                        <div className="text-[11px] text-slate-500 mt-1">{c.label}</div>
+                        <div className="text-base font-bold leading-none text-ui-text">{c.value}</div>
+                        <div className="text-[11px] text-ui-muted mt-1">{c.label}</div>
                       </div>
                     ))}
                   </div>
-                </div>
 
-                {/* only when there is something to do: a request to answer, a coaching that is switched off */}
-                {needsAction && (
-                  <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
-                    {o.status === 'pending' ? (
-                      <>
-                        <span className="text-[11px] text-slate-500">Waiting for your answer</span>
-                        <div className="flex gap-1.5">
-                          <button onClick={() => decide('approve', o)} className="px-3 py-1.5 text-[11px] font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">
-                            Approve
+                  {/* only when there is something to do: a request to answer, a coaching that is switched off */}
+                  {needsAction && (
+                    <div className="px-4 py-3 border-t border-ui-border bg-ui-surface-2 flex flex-wrap items-center justify-between gap-2">
+                      {o.status === 'pending' ? (
+                        <>
+                          <span className="text-xs text-ui-muted">Waiting for your answer</span>
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => decide('approve', o)} className="ui-btn ui-btn-primary ui-btn-sm">
+                              Approve
+                            </button>
+                            <button type="button" onClick={() => decide('reject', o)} className="ui-btn ui-btn-secondary ui-btn-sm text-ui-danger">
+                              Reject
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-xs text-ui-muted">Switched off</span>
+                          <button type="button" title="Switch on again" onClick={() => act(() => superApi.activate(o.id), `${o.name} is active again.`)} className="ui-btn ui-btn-secondary ui-btn-sm">
+                            <PlayCircle className="w-3.5 h-3.5" />
+                            Switch on
                           </button>
-                          <button onClick={() => decide('reject', o)} className="px-3 py-1.5 text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg">
-                            Reject
-                          </button>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-[11px] text-slate-500">Switched off</span>
-                        <button title="Switch on again" onClick={() => act(() => superApi.activate(o.id), `${o.name} is active again.`)} className="px-3 py-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg flex items-center gap-1">
-                          <PlayCircle className="w-3.5 h-3.5" />
-                          Switch on
-                        </button>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <ActivityPanel />
 

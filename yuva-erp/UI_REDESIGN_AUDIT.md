@@ -351,3 +351,22 @@ the theme stays after refresh, page change, sign out and sign in; all five exper
 
 Open for Phase 9 (needs the user's choice): a first-time visitor sees the **website** in dark mode (kept from an earlier decision, with a test), while the app starts light.
 The prompt asks for light as the first-time default.
+
+### Phase 4: Super Admin (25 November 2026)
+
+Changed: `super/SuperAdminApp.tsx`, `auth/ChangeEmailForm.tsx` (also used by Team / My Account). Added: `test/superAdmin.test.tsx` (9 tests; the first 7 behaviours were run
+against the old screen before it was changed). The same server calls are made; no page of a coaching can be reached; no subscription screen was added (decision D1).
+
+- Frame on the new tokens; cards without a box inside a box and without faded text; one blue for Approve, red only for Reject and Delete; labelled fields in both pop-ups.
+- Fixed, found during the work:
+  1. On a phone the "My account" button was not there, so email and password could not be changed.
+  2. A search with no result said "No coaching yet" although coachings existed.
+  3. The timer of an older message could hide a newer one early.
+  4. "1 teachers".
+
+Checked: type check, 122 frontend tests, build, 166 backend tests. Browser, on the temporary database: reject cancelled, approve, reject with a reason, switch on, delete with a wrong
+and then the right password, password change and back, activity, the PDF / Excel menu (files not downloaded), search, empty result; `/fees` shows the Super Admin screen;
+no sideways scroll at the 8 widths and no weak contrast on the screen, the two pop-ups and the activity list in light and dark.
+
+Not changed here: the Super Admin sign-in page (`/super`, Phase 9). Server actions without a screen (add or edit a coaching, record a payment, suspend, reset the principal
+password, demo requests) are still without one.

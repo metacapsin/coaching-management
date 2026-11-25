@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { PasswordInput } from '../ui/PasswordInput';
 import { useAuth } from '../../Context/AuthContext';
 
-const cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
+const cls = 'ui-input';
 
 // "Change the email I sign in with": the current password has to be typed
 export const ChangeEmailForm: React.FC<{ onDone?: (message: string) => void }> = ({ onDone }) => {
@@ -28,13 +28,17 @@ export const ChangeEmailForm: React.FC<{ onDone?: (message: string) => void }> =
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 break-words">
         Now you sign in with <strong className="text-slate-700">{user?.email}</strong>.
       </p>
-      <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="New email" autoComplete="off" className={cls} />
-      <PasswordInput value={password} onChange={e => setPassword(e.target.value)} placeholder="Current password" autoComplete="current-password" className={cls} />
-      {error && <p className="text-xs text-rose-600">{error}</p>}
-      <button type="submit" disabled={busy} className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg">
+      <input type="email" value={email} onChange={e => setEmail(e.target.value)} aria-label="New email" placeholder="New email" autoComplete="off" className={cls} />
+      <PasswordInput value={password} onChange={e => setPassword(e.target.value)} aria-label="Current password (to change the email)" placeholder="Current password" autoComplete="current-password" className={cls} />
+      {error && (
+        <p role="alert" className="ui-error">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={busy} className="ui-btn ui-btn-primary">
         {busy ? 'Saving...' : 'Change email'}
       </button>
     </form>
