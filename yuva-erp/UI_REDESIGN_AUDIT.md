@@ -370,3 +370,31 @@ no sideways scroll at the 8 widths and no weak contrast on the screen, the two p
 
 Not changed here: the Super Admin sign-in page (`/super`, Phase 9). Server actions without a screen (add or edit a coaching, record a payment, suspend, reset the principal
 password, demo requests) are still without one.
+
+### Phase 5: Principal pages and pop-ups (25 November 2026)
+
+Changed: the page files under `views/` and the pop-ups under `modals/`, `ui/ModalShell.tsx`, `ui/TeacherSelect.tsx`. Added: `ui/Dialog.tsx`. (Teacher, student and parent pages use some of the same files, so they received the same changes; their own phases still come.)
+
+| Finding | Status |
+| --- | --- |
+| F1-F3 cut buttons on a phone (student window, fee window, marks window) | fixed |
+| F5 message preview time and name | fixed |
+| F8 pop-ups announced as dialog (30), take and return the keyboard focus | fixed |
+| F9 fields joined to their names | fixed on the Principal screens and their pop-ups |
+| F10 icon buttons without a name | fixed (print buttons, show-password button) |
+| F11 Esc on teacher details and delete boxes | fixed. "Add teacher" still does not close on Esc, on purpose (a long form would be lost) |
+| F12 violet, purple, teal, pink, orange | replaced in `views/` and `modals/` (the website keeps its own colours until Phase 9) |
+
+Also: one kind of page switch (receipts / overdue / programs, batches / timetable, expenses, messages, reports, rules, fee state), one empty-list message, 135 buttons on the shared button style, one student picture, and three more places that did not fit narrow screens (Exams chart, "Send to Parent", material card).
+
+Checked: type check, 123 frontend tests, build, 166 backend tests. Browser, temporary database: **the same 30 actions were filled in and sent before and after the change, with the same result**
+(admission, edit student, dossier tabs, add and delete enquiry, payment, cancel receipt, view receipt, add program, schedule test, publish marks, new batch, add and delete class period,
+add and delete notice, material, book, expense, teacher, teacher details, salary and pay, teacher attendance, settings, message tabs, reports, export menus). Principal, teacher, student and parent:
+no sideways overflow at the 8 widths and no weak contrast in light or dark; 19 pop-ups measured (dialog, Esc, names, phone fit). PDF / Excel files were not downloaded, printing was not tried,
+backup restore and "delete all data" were not run.
+
+### Found during Phase 5, older than this redesign, not changed (needs the user's decision)
+
+**F17. A coaching without message templates cannot send parent messages.** A newly registered coaching has no templates and no screen to add one. Then, on Parent Broadcasts,
+"Send to Parent" and "Launch WhatsApp to Parent" do nothing and say nothing; on Fees, "Queue reminders for all" answers "No account to remind." although accounts are overdue;
+automatic fee reminders need a fee template too. Seen on the temporary database (both before and after Phase 5). The user's own coaching was not looked at.

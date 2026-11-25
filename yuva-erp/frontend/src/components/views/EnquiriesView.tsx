@@ -21,11 +21,13 @@ import {
   CalendarClock
 } from 'lucide-react';
 import { StatStrip } from '../ui/StatStrip';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
 
 const STATUS_STYLE: Record<EnquiryStatus, string> = {
   new: 'bg-blue-100 text-blue-700',
   contacted: 'bg-indigo-100 text-indigo-700',
-  demo: 'bg-violet-100 text-violet-700',
+  demo: 'bg-blue-100 text-blue-700',
   'follow-up': 'bg-amber-100 text-amber-700',
   enrolled: 'bg-emerald-100 text-emerald-700',
   lost: 'bg-slate-200 text-slate-600'
@@ -106,7 +108,7 @@ export const EnquiriesView: React.FC = () => {
           <ExportMenu filename="enquiries" title="Enquiries" subtitle="Admission leads" coaching={profile.name} build={exportData} disabled={filtered.length === 0} />
           <button
             onClick={() => setEditing({ enquiry: null })}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <Plus className="w-4 h-4" />
             New Enquiry
@@ -140,7 +142,7 @@ export const EnquiriesView: React.FC = () => {
       <div className="flex flex-col md:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-          <input
+          <input aria-label="Search by name, parent or mobile number..."
             type="text"
             placeholder="Search by name, parent or mobile number..."
             value={search}
@@ -162,13 +164,11 @@ export const EnquiriesView: React.FC = () => {
       {/* List */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="py-14 text-center text-slate-500">
-            <PhoneCall className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            <p className="text-sm font-medium text-slate-700">{total === 0 ? 'No enquiries yet' : 'No enquiry matches'}</p>
-            <p className="text-xs text-slate-400 mt-1">
-              {total === 0 ? 'Add the first enquiry when somebody asks about admission.' : 'Try clearing the search or the filters.'}
-            </p>
-          </div>
+          <EmptyState
+            icon={PhoneCall}
+            title={total === 0 ? 'No enquiries yet' : 'No enquiry matches'}
+            hint={total === 0 ? 'Add the first enquiry when somebody asks about admission.' : 'Try clearing the search or the filters.'}
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
@@ -261,7 +261,7 @@ export const EnquiriesView: React.FC = () => {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label="Delete this enquiry?" onEscape={() => setDeleteTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
             <h2 className="text-lg font-semibold">Delete this enquiry?</h2>
             <p className="text-sm text-slate-600 mt-2">
@@ -270,7 +270,7 @@ export const EnquiriesView: React.FC = () => {
             <div className="pt-5 flex justify-end gap-2">
               <button
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                className="ui-btn ui-btn-secondary"
               >
                 Cancel
               </button>
@@ -280,14 +280,14 @@ export const EnquiriesView: React.FC = () => {
                   showNotice('success', 'Enquiry was deleted.');
                   setDeleteTarget(null);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors flex items-center gap-1.5"
+                className="ui-btn ui-btn-danger"
               >
                 <Trash2 className="w-4 h-4" />
                 Delete
               </button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

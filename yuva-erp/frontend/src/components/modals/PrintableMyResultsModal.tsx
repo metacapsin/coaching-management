@@ -27,7 +27,7 @@ export const PrintableMyResultsModal: React.FC<{ student: Student; batchName: st
   return (
     <ModalShell title="My Results" subtitle={student.name} icon={Award} iconClass="bg-amber-500" width="lg" onClose={onClose}>
       <div className="px-6 py-3 border-b border-slate-100 flex justify-end print:hidden">
-        <button onClick={() => window.print()} className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5">
+        <button onClick={() => window.print()} className="ui-btn ui-btn-primary">
           <Printer className="w-4 h-4" />
           Print
         </button>

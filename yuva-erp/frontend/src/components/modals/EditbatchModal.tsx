@@ -7,6 +7,7 @@ import { useAuth } from '../../Context/AuthContext';
 import type { Batch } from '../../types';
 import { TIME_REGEX, normalizeTime, timeToMinutes } from '../utils/helpers';
 import { X, Layers, Check, AlertCircle } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
 
 interface EditBatchModalProps {
   batch: Batch;
@@ -93,7 +94,7 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label="Edit Batch" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-2">
@@ -118,8 +119,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Batch Code</label>
-              <input
+              <label htmlFor="editbatch-batch-code" className="block text-xs font-medium text-slate-700 mb-1">Batch Code</label>
+              <input id="editbatch-batch-code"
                 type="text"
                 value={form.code}
                 onChange={e => setForm({ ...form, code: e.target.value })}
@@ -127,8 +128,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Status</label>
-              <Select
+              <label htmlFor="editbatch-status" className="block text-xs font-medium text-slate-700 mb-1">Status</label>
+              <Select id="editbatch-status"
                 value={form.status}
                 onChange={e => setForm({ ...form, status: e.target.value as Batch['status'] })}
                 className={`${inputClass(false)} bg-white`}
@@ -141,10 +142,10 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="editbatch-batch-title" className="block text-xs font-medium text-slate-700 mb-1">
               Batch Title <span className="text-rose-500">*</span>
             </label>
-            <NameInput kind="title"
+            <NameInput id="editbatch-batch-title" kind="title"
               type="text"
               value={form.name}
               onChange={e => setForm({ ...form, name: e.target.value })}
@@ -162,8 +163,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Target Course</label>
-            <Select
+            <label htmlFor="editbatch-target-course" className="block text-xs font-medium text-slate-700 mb-1">Target Course</label>
+            <Select id="editbatch-target-course"
               value={form.courseId}
               onChange={e => setForm({ ...form, courseId: e.target.value })}
               className={`${inputClass(false)} bg-white`}
@@ -177,8 +178,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Subjects (comma separated)</label>
-            <input
+            <label htmlFor="editbatch-subjects-comma-separated" className="block text-xs font-medium text-slate-700 mb-1">Subjects (comma separated)</label>
+            <input id="editbatch-subjects-comma-separated"
               type="text"
               value={form.subjects}
               onChange={e => setForm({ ...form, subjects: e.target.value })}
@@ -187,8 +188,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Faculty / Mentors</label>
-            <NameInput
+            <label htmlFor="editbatch-faculty-mentors" className="block text-xs font-medium text-slate-700 mb-1">Faculty / Mentors</label>
+            <NameInput id="editbatch-faculty-mentors"
               type="text"
               value={form.facultyName}
               onChange={e => setForm({ ...form, facultyName: e.target.value })}
@@ -197,8 +198,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Class teacher</label>
-            <Select
+            <label htmlFor="editbatch-class-teacher" className="block text-xs font-medium text-slate-700 mb-1">Class teacher</label>
+            <Select id="editbatch-class-teacher"
               value={form.classTeacherId}
               onChange={e => setForm({ ...form, classTeacherId: e.target.value })}
               className={inputClass(false)}
@@ -216,8 +217,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Classroom</label>
-              <input
+              <label htmlFor="editbatch-classroom" className="block text-xs font-medium text-slate-700 mb-1">Classroom</label>
+              <input id="editbatch-classroom"
                 type="text"
                 value={form.classroom}
                 onChange={e => setForm({ ...form, classroom: e.target.value })}
@@ -227,8 +228,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">Schedule Days</label>
-            <div className="flex flex-wrap gap-1.5">
+            <span className="block text-xs font-medium text-slate-700 mb-1.5">Schedule Days</span>
+            <div role="group" aria-label="Schedule Days" className="flex flex-wrap gap-1.5">
               {DAYS.map(day => {
                 const selected = form.scheduleDays.includes(day);
                 return (
@@ -252,8 +253,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Class Start Time</label>
-              <input
+              <label htmlFor="editbatch-class-start-time" className="block text-xs font-medium text-slate-700 mb-1">Class Start Time</label>
+              <input id="editbatch-class-start-time"
                 type="text"
                 placeholder="04:30 PM"
                 value={form.startTime}
@@ -263,8 +264,8 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
               {errors.startTime && <p className="text-xs text-rose-600 mt-1">{errors.startTime}</p>}
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Class End Time</label>
-              <input
+              <label htmlFor="editbatch-class-end-time" className="block text-xs font-medium text-slate-700 mb-1">Class End Time</label>
+              <input id="editbatch-class-end-time"
                 type="text"
                 placeholder="07:45 PM"
                 value={form.endTime}
@@ -279,13 +280,13 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <Check className="w-4 h-4" />
               Save Changes
@@ -293,6 +294,6 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
           </div>
         </form>
       </div>
-    </div>
+    </Dialog>
   );
 };

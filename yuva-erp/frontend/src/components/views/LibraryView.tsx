@@ -8,6 +8,8 @@ import type { Book } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
 import { Library, Plus, Pencil, Trash2, Check, Search, ExternalLink, BookOpen } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
 
 const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 
@@ -46,32 +48,32 @@ const BookModal: React.FC<{ book: Book | null; onClose: () => void }> = ({ book,
       <form onSubmit={submit} className="p-6 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-slate-700 mb-1">Title</label>
-            <input autoFocus value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className={inputCls} />
+            <label htmlFor="library-title" className="block text-xs font-medium text-slate-700 mb-1">Title</label>
+            <input id="library-title" autoFocus value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Author</label>
-            <NameInput value={form.author} onChange={e => setForm({ ...form, author: e.target.value })} className={inputCls} />
+            <label htmlFor="library-author" className="block text-xs font-medium text-slate-700 mb-1">Author</label>
+            <NameInput id="library-author" value={form.author} onChange={e => setForm({ ...form, author: e.target.value })} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Subject / category</label>
-            <input value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className={inputCls} placeholder="Physics" />
+            <label htmlFor="library-subject-category" className="block text-xs font-medium text-slate-700 mb-1">Subject / category</label>
+            <input id="library-subject-category" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className={inputCls} placeholder="Physics" />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-slate-700 mb-1">Link to read it (PDF, Google Drive, website)</label>
-            <input type="url" value={form.url} onChange={e => setForm({ ...form, url: e.target.value })} className={inputCls} placeholder="https://..." />
+            <label htmlFor="library-link-to-read-it" className="block text-xs font-medium text-slate-700 mb-1">Link to read it (PDF, Google Drive, website)</label>
+            <input id="library-link-to-read-it" type="url" value={form.url} onChange={e => setForm({ ...form, url: e.target.value })} className={inputCls} placeholder="https://..." />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-slate-700 mb-1">About the book (optional)</label>
-            <textarea rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className={inputCls} />
+            <label htmlFor="library-about-the-book-optional" className="block text-xs font-medium text-slate-700 mb-1">About the book (optional)</label>
+            <textarea id="library-about-the-book-optional" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className={inputCls} />
           </div>
         </div>
         {error && <p className="text-xs text-rose-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+          <button type="button" onClick={onClose} className="ui-btn ui-btn-secondary">
             Cancel
           </button>
-          <button type="submit" className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5">
+          <button type="submit" className="ui-btn ui-btn-primary">
             <Check className="w-4 h-4" />
             Save
           </button>
@@ -101,7 +103,7 @@ export const LibraryView: React.FC = () => {
         {canManage && (
           <button
             onClick={() => setEditing({ book: null })}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <Plus className="w-4 h-4" />
             Add book
@@ -113,7 +115,7 @@ export const LibraryView: React.FC = () => {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative sm:w-80">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, author, subject..." className={`${inputCls} bg-white pl-9`} />
+            <input aria-label="Search title, author, subject..." value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, author, subject..." className={`${inputCls} bg-white pl-9`} />
           </div>
           <Select value={category} onChange={e => setCategory(e.target.value)} className={`${inputCls} bg-white sm:w-56`}>
             <option value="">All subjects</option>
@@ -127,12 +129,8 @@ export const LibraryView: React.FC = () => {
       )}
 
       {shown.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center">
-          <Library className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm font-medium text-slate-700">{books.length === 0 ? 'No books yet' : 'No book matches the search'}</p>
-          {books.length === 0 && (
-            <p className="text-xs text-slate-400 mt-1">{canManage ? 'Press Add book to share the first one.' : 'Your institute has not added any book yet.'}</p>
-          )}
+        <div className="ui-card">
+          <EmptyState icon={Library} title={books.length === 0 ? 'No books yet' : 'No book matches the search'} hint={books.length === 0 ? (canManage ? 'Press Add book to share the first one.' : 'Your institute has not added any book yet.') : undefined} />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -152,7 +150,7 @@ export const LibraryView: React.FC = () => {
                     href={b.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5"
+                    className="ui-btn ui-btn-primary"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     Read
@@ -189,14 +187,14 @@ export const LibraryView: React.FC = () => {
       {editing && <BookModal book={editing.book} onClose={() => setEditing(null)} />}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label="Delete this book?" onEscape={() => setDeleteTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
             <h2 className="text-lg font-semibold">Delete this book?</h2>
             <p className="text-sm text-slate-600 mt-2">
               <strong>{deleteTarget.title}</strong> is removed from the library. The students cannot open it anymore.
             </p>
             <div className="pt-5 flex justify-end gap-2">
-              <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+              <button onClick={() => setDeleteTarget(null)} className="ui-btn ui-btn-secondary">
                 Cancel
               </button>
               <button
@@ -204,13 +202,13 @@ export const LibraryView: React.FC = () => {
                   deleteBook(deleteTarget.id);
                   setDeleteTarget(null);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg"
+                className="ui-btn ui-btn-danger"
               >
                 Delete
               </button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

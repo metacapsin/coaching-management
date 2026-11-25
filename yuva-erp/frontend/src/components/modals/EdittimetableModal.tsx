@@ -6,6 +6,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import type { TimetableSlot } from '../../types';
 import { TIME_REGEX, normalizeTime, timeToMinutes, timesOverlap } from '../utils/helpers';
 import { X, Calendar, Check, AlertCircle } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
 
 interface EditTimetableModalProps {
   slot: TimetableSlot;
@@ -88,7 +89,7 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label="Edit Class Slot" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-2">
@@ -111,8 +112,8 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Day of Week</label>
-              <Select
+              <label htmlFor="edittimetable-day-of-week" className="block text-xs font-medium text-slate-700 mb-1">Day of Week</label>
+              <Select id="edittimetable-day-of-week"
                 value={form.dayOfWeek}
                 onChange={e => setForm({ ...form, dayOfWeek: e.target.value as TimetableSlot['dayOfWeek'] })}
                 className={`${inputClass(false)} bg-white`}
@@ -126,8 +127,8 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
               </Select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Batch</label>
-              <Select
+              <label htmlFor="edittimetable-batch" className="block text-xs font-medium text-slate-700 mb-1">Batch</label>
+              <Select id="edittimetable-batch"
                 value={form.batchId}
                 onChange={e => setForm({ ...form, batchId: e.target.value })}
                 className={`${inputClass(false)} bg-white`}
@@ -142,8 +143,8 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Subject & Topic</label>
-            <input
+            <label htmlFor="edittimetable-subject-topic" className="block text-xs font-medium text-slate-700 mb-1">Subject & Topic</label>
+            <input id="edittimetable-subject-topic"
               type="text"
               value={form.subject}
               onChange={e => setForm({ ...form, subject: e.target.value })}
@@ -154,8 +155,8 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Faculty</label>
-              <NameInput
+              <label htmlFor="edittimetable-faculty" className="block text-xs font-medium text-slate-700 mb-1">Faculty</label>
+              <NameInput id="edittimetable-faculty"
                 type="text"
                 value={form.facultyName}
                 onChange={e => setForm({ ...form, facultyName: e.target.value })}
@@ -163,8 +164,8 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Classroom</label>
-              <input
+              <label htmlFor="edittimetable-classroom" className="block text-xs font-medium text-slate-700 mb-1">Classroom</label>
+              <input id="edittimetable-classroom"
                 type="text"
                 value={form.classroom}
                 onChange={e => setForm({ ...form, classroom: e.target.value })}
@@ -181,8 +182,8 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Start Time</label>
-              <input
+              <label htmlFor="edittimetable-start-time" className="block text-xs font-medium text-slate-700 mb-1">Start Time</label>
+              <input id="edittimetable-start-time"
                 type="text"
                 placeholder="04:30 PM"
                 value={form.startTime}
@@ -191,8 +192,8 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">End Time</label>
-              <input
+              <label htmlFor="edittimetable-end-time" className="block text-xs font-medium text-slate-700 mb-1">End Time</label>
+              <input id="edittimetable-end-time"
                 type="text"
                 placeholder="06:00 PM"
                 value={form.endTime}
@@ -212,13 +213,13 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <Check className="w-4 h-4" />
               Save Changes
@@ -226,6 +227,6 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
           </div>
         </form>
       </div>
-    </div>
+    </Dialog>
   );
 };

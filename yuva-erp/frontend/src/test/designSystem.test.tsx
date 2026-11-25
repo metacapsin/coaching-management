@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Inbox } from 'lucide-react';
+import { Dialog } from '../components/ui/Dialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Field } from '../components/ui/Field';
 import { ModalShell } from '../components/ui/ModalShell';
@@ -104,6 +105,25 @@ describe('the shared pieces', () => {
     view.unmount();
     expect(document.activeElement).toBe(opener);
     opener.remove();
+  });
+
+  it('a hand-made pop-up is announced, and Esc closes it only when it is told to', () => {
+    const close = vi.fn();
+    const view = render(
+      <Dialog label="Long form" className="fixed inset-0">
+        <input aria-label="Typed" />
+      </Dialog>
+    );
+    expect(screen.getByRole('dialog', { name: 'Long form' }).getAttribute('aria-modal')).toBe('true');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    view.rerender(
+      <Dialog label="Delete this?" onEscape={close} className="fixed inset-0">
+        <p>Sure?</p>
+      </Dialog>
+    );
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(close).toHaveBeenCalledOnce();
   });
 
   it('a pop-up leaves the focus in a box that asked for it', () => {

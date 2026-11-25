@@ -256,8 +256,8 @@ export const AttendanceHistoryView: React.FC = () => {
       <div className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="min-w-0">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Period</label>
-            <Select
+            <label htmlFor="attendancehistory-period" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Period</label>
+            <Select id="attendancehistory-period"
               value={period}
               onChange={e => setPeriod(e.target.value as Period)}
               className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-medium w-full"
@@ -270,8 +270,8 @@ export const AttendanceHistoryView: React.FC = () => {
           </div>
           {period === 'day' && (
             <div className="min-w-0">
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
-              <DateInput
+              <label htmlFor="attendancehistory-date" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
+              <DateInput id="attendancehistory-date"
                 value={day}
                 onChange={e => setDay(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -279,8 +279,8 @@ export const AttendanceHistoryView: React.FC = () => {
             </div>
           )}
           <div className="min-w-0">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Batch</label>
-            <Select
+            <label htmlFor="attendancehistory-batch" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Batch</label>
+            <Select id="attendancehistory-batch"
               value={batchId}
               onChange={e => choose('batch', e.target.value)}
               className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-medium w-full"
@@ -294,8 +294,8 @@ export const AttendanceHistoryView: React.FC = () => {
             </Select>
           </div>
           <div className="min-w-0">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Subject</label>
-            <Select
+            <label htmlFor="attendancehistory-subject" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Subject</label>
+            <Select id="attendancehistory-subject"
               value={subject}
               onChange={e => choose('subject', e.target.value)}
               className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-medium w-full"
@@ -309,8 +309,8 @@ export const AttendanceHistoryView: React.FC = () => {
             </Select>
           </div>
           <div className="min-w-0">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Teacher</label>
-            <Select
+            <label htmlFor="attendancehistory-teacher" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Teacher</label>
+            <Select id="attendancehistory-teacher"
               value={teacher}
               onChange={e => choose('teacher', e.target.value)}
               className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-medium w-full"
@@ -332,7 +332,7 @@ export const AttendanceHistoryView: React.FC = () => {
         )}
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
+          <input aria-label="Search one student (name or roll no) to see every class of the student"
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search one student (name or roll no) to see every class of the student"

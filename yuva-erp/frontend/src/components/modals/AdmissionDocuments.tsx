@@ -161,7 +161,7 @@ export const AdmissionDocuments: React.FC<{ value: AdmissionDocumentsValue; onCh
         {value.others.map(o => (
           <div key={o.id} className="flex items-center justify-between gap-3 text-xs">
             <div>
-              <NameInput
+              <NameInput aria-label="Name of the document"
                 kind="title"
                 value={o.label}
                 onChange={e => onChange({ ...value, others: value.others.map(x => (x.id === o.id ? { ...x, label: e.target.value.slice(0, 60) } : x)) })}

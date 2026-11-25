@@ -6,6 +6,7 @@ import { useInstitute, DEFAULT_PHOTO } from '../../Context/InstituteContext';
 import type { Student } from '../../types';
 import { resizeImageToDataUrl } from '../utils/Imageutils';
 import { X, Pencil, Check, ImagePlus, Trash2 } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
 
 interface EditStudentModalProps {
   student: Student;
@@ -143,7 +144,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label={confirmMode ? 'Confirm Admission' : 'Edit Student'} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-3xl bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900">
         <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
           <div>
@@ -187,7 +188,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors flex items-center gap-1.5"
+                      className="ui-btn ui-btn-secondary"
                     >
                       <ImagePlus className="w-3.5 h-3.5" />
                       Change Photo
@@ -209,10 +210,10 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="editstudent-full-name" className="block text-xs font-medium text-slate-700 mb-1">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
-                <NameInput
+                <NameInput id="editstudent-full-name"
                   type="text"
                   value={form.name}
                   onChange={e => setForm({ ...form, name: e.target.value })}
@@ -222,10 +223,10 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="editstudent-student-mobile" className="block text-xs font-medium text-slate-700 mb-1">
                   Student Mobile <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <input id="editstudent-student-mobile"
                   type="text"
                   value={form.phone}
                   onChange={e => setForm({ ...form, phone: e.target.value })}
@@ -235,8 +236,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Student Email</label>
-                <input
+                <label htmlFor="editstudent-student-email" className="block text-xs font-medium text-slate-700 mb-1">Student Email</label>
+                <input id="editstudent-student-email"
                   type="email"
                   value={form.email}
                   onChange={e => setForm({ ...form, email: e.target.value })}
@@ -246,8 +247,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Class</label>
-                  <Select
+                  <label htmlFor="editstudent-class" className="block text-xs font-medium text-slate-700 mb-1">Class</label>
+                  <Select id="editstudent-class"
                     value={form.grade}
                     onChange={e => setForm({ ...form, grade: e.target.value })}
                     className={`${inputClass(false)} bg-white`}
@@ -260,8 +261,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                   </Select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Status</label>
-                  <Select
+                  <label htmlFor="editstudent-status" className="block text-xs font-medium text-slate-700 mb-1">Status</label>
+                  <Select id="editstudent-status"
                     value={form.status}
                     onChange={e => setForm({ ...form, status: e.target.value as Student['status'] })}
                     className={`${inputClass(false)} bg-white`}
@@ -280,10 +281,10 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">2. Guardian Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="editstudent-parent-guardian-name" className="block text-xs font-medium text-slate-700 mb-1">
                   Parent / Guardian Name <span className="text-rose-500">*</span>
                 </label>
-                <NameInput
+                <NameInput id="editstudent-parent-guardian-name"
                   type="text"
                   value={form.parentName}
                   onChange={e => setForm({ ...form, parentName: e.target.value })}
@@ -292,10 +293,10 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 {errors.parentName && <p className="text-xs text-rose-600 mt-1">{errors.parentName}</p>}
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="editstudent-parent-mobile" className="block text-xs font-medium text-slate-700 mb-1">
                   Parent Mobile <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <input id="editstudent-parent-mobile"
                   type="text"
                   value={form.parentPhone}
                   onChange={e => setForm({ ...form, parentPhone: e.target.value })}
@@ -304,8 +305,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 {errors.parentPhone && <p className="text-xs text-rose-600 mt-1">{errors.parentPhone}</p>}
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Parent Email</label>
-                <input
+                <label htmlFor="editstudent-parent-email" className="block text-xs font-medium text-slate-700 mb-1">Parent Email</label>
+                <input id="editstudent-parent-email"
                   type="email"
                   value={form.parentEmail}
                   onChange={e => setForm({ ...form, parentEmail: e.target.value })}
@@ -313,8 +314,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Address</label>
-                <input
+                <label htmlFor="editstudent-address" className="block text-xs font-medium text-slate-700 mb-1">Address</label>
+                <input id="editstudent-address"
                   type="text"
                   value={form.address}
                   onChange={e => setForm({ ...form, address: e.target.value })}
@@ -322,8 +323,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Date of birth (optional)</label>
-                <DateInput clearable
+                <label htmlFor="editstudent-date-of-birth-optional" className="block text-xs font-medium text-slate-700 mb-1">Date of birth (optional)</label>
+                <DateInput id="editstudent-date-of-birth-optional" clearable
                   value={form.dateOfBirth}
                   onChange={e => setForm({ ...form, dateOfBirth: e.target.value })}
                   className={inputClass(false)}
@@ -339,8 +340,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Program</label>
-                <Select
+                <label htmlFor="editstudent-program" className="block text-xs font-medium text-slate-700 mb-1">Program</label>
+                <Select id="editstudent-program"
                   value={form.courseId}
                   onChange={e => handleCourseChange(e.target.value)}
                   className={`${inputClass(false)} bg-white`}
@@ -353,10 +354,10 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 </Select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="editstudent-batch" className="block text-xs font-medium text-slate-700 mb-1">
                   Batch <span className="text-rose-500">*</span>
                 </label>
-                <Select
+                <Select id="editstudent-batch"
                   value={form.batchId}
                   onChange={e => setForm({ ...form, batchId: e.target.value })}
                   className={`${inputClass(!!errors.batchId)} bg-white`}
@@ -371,8 +372,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 </Select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Target Exam</label>
-                <input
+                <label htmlFor="editstudent-target-exam" className="block text-xs font-medium text-slate-700 mb-1">Target Exam</label>
+                <input id="editstudent-target-exam"
                   type="text"
                   value={form.targetExam}
                   onChange={e => setForm({ ...form, targetExam: e.target.value })}
@@ -390,8 +391,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Standard Fee</label>
-                <input
+                <label htmlFor="editstudent-standard-fee" className="block text-xs font-medium text-slate-700 mb-1">Standard Fee</label>
+                <input id="editstudent-standard-fee"
                   type="number"
                   value={form.totalFees}
                   onChange={e => setForm({ ...form, totalFees: Number(e.target.value) })}
@@ -400,8 +401,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 {errors.totalFees && <p className="text-xs text-rose-600 mt-1">{errors.totalFees}</p>}
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Scholarship / Concession</label>
-                <input
+                <label htmlFor="editstudent-scholarship-concession" className="block text-xs font-medium text-slate-700 mb-1">Scholarship / Concession</label>
+                <input id="editstudent-scholarship-concession"
                   type="number"
                   value={form.discount}
                   onChange={e => setForm({ ...form, discount: Number(e.target.value) })}
@@ -429,8 +430,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
             </div>
             {errors.discount && <p className="text-xs text-rose-600 mt-2">{errors.discount}</p>}
             <div className="mt-4 max-w-xs">
-              <label className="block text-xs font-medium text-slate-700 mb-1">Next installment due date</label>
-              <DateInput clearable
+              <label htmlFor="editstudent-next-installment-due-date" className="block text-xs font-medium text-slate-700 mb-1">Next installment due date</label>
+              <DateInput id="editstudent-next-installment-due-date" clearable
                 value={form.nextDueDate}
                 onChange={e => setForm({ ...form, nextDueDate: e.target.value })}
                 className={inputClass(false)}
@@ -442,8 +443,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Internal Notes</label>
-            <textarea
+            <label htmlFor="editstudent-internal-notes" className="block text-xs font-medium text-slate-700 mb-1">Internal Notes</label>
+            <textarea id="editstudent-internal-notes"
               rows={2}
               value={form.notes}
               onChange={e => setForm({ ...form, notes: e.target.value })}
@@ -455,13 +456,13 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-2"
+              className="ui-btn ui-btn-primary"
             >
               <Check className="w-4 h-4" />
               {confirmMode ? 'Confirm & Save' : 'Save Changes'}
@@ -469,6 +470,6 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
           </div>
         </form>
       </div>
-    </div>
+    </Dialog>
   );
 };

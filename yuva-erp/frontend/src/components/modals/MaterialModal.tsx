@@ -102,8 +102,8 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({ material, onClose,
           )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Type</label>
-            <Select
+            <label htmlFor="material-type" className="block text-xs font-medium text-slate-700 mb-1">Type</label>
+            <Select id="material-type"
               value={form.type}
               onChange={e => setForm({ ...form, type: e.target.value as MaterialType })}
               className={`${inputClass()} bg-white`}
@@ -116,8 +116,8 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({ material, onClose,
             </Select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Batch</label>
-            <Select
+            <label htmlFor="material-batch" className="block text-xs font-medium text-slate-700 mb-1">Batch</label>
+            <Select id="material-batch"
               value={form.batchId}
               onChange={e => setForm({ ...form, batchId: e.target.value })}
               className={`${inputClass(!!errors.batchId)} bg-white`}
@@ -134,10 +134,10 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({ material, onClose,
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="material-title" className="block text-xs font-medium text-slate-700 mb-1">
             Title <span className="text-rose-500">*</span>
           </label>
-          <input
+          <input id="material-title"
             type="text"
             value={form.title}
             onChange={e => setForm({ ...form, title: e.target.value })}
@@ -149,8 +149,8 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({ material, onClose,
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Subject</label>
-            <input
+            <label htmlFor="material-subject" className="block text-xs font-medium text-slate-700 mb-1">Subject</label>
+            <input id="material-subject"
               type="text"
               list="material-subjects"
               value={form.subject}
@@ -165,8 +165,8 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({ material, onClose,
           </div>
           {form.type === 'homework' && (
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Submit by</label>
-              <DateInput clearable value={form.dueDate} onChange={e => setForm({ ...form, dueDate: e.target.value })} className={inputClass()} />
+              <label htmlFor="material-submit-by" className="block text-xs font-medium text-slate-700 mb-1">Submit by</label>
+              <DateInput id="material-submit-by" clearable value={form.dueDate} onChange={e => setForm({ ...form, dueDate: e.target.value })} className={inputClass()} />
             </div>
           )}
         </div>
@@ -176,10 +176,10 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({ material, onClose,
         )}
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="material-link" className="block text-xs font-medium text-slate-700 mb-1">
             Link {form.type === 'link' && <span className="text-rose-500">*</span>}
           </label>
-          <input
+          <input id="material-link"
             type="text"
             value={form.url}
             onChange={e => setForm({ ...form, url: e.target.value })}
@@ -190,10 +190,10 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({ material, onClose,
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="material-field" className="block text-xs font-medium text-slate-700 mb-1">
             {form.type === 'link' ? 'Description (optional)' : 'Details'} {form.type !== 'link' && <span className="text-rose-500">*</span>}
           </label>
-          <textarea
+          <textarea id="material-field"
             rows={4}
             value={form.description}
             onChange={e => setForm({ ...form, description: e.target.value })}
@@ -203,12 +203,12 @@ export const MaterialModal: React.FC<MaterialModalProps> = ({ material, onClose,
         </div>
 
         <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+          <button type="button" onClick={onClose} className="ui-btn ui-btn-secondary">
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <Check className="w-4 h-4" />
             {material ? 'Save Changes' : 'Add Material'}

@@ -327,7 +327,7 @@ export const LeavePage: React.FC = () => {
               type="submit"
               disabled={busy || !declaration}
               title={declaration ? '' : 'Tick the declaration first'}
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg flex items-center gap-2"
+              className="ui-btn ui-btn-primary"
             >
               <Send className="w-4 h-4" />
               {busy ? 'Sending...' : 'Submit Application'}

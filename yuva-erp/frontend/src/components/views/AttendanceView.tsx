@@ -9,17 +9,10 @@ import { formatDate, toLocalISODate } from '../utils/helpers';
 import { Send, Save, Check } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
 import { StatStrip } from '../ui/StatStrip';
+import { StudentAvatar } from '../ui/StudentAvatar';
 
 // the photo of a student; with no photo (or a broken link) the initials are shown on an orange circle
-const Avatar: React.FC<{ name: string; src?: string }> = ({ name, src }) => {
-  const [bad, setBad] = useState(false);
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  return src && !bad ? (
-    <img src={src} alt={name} onError={() => setBad(true)} className="w-8 h-8 rounded-full object-cover shrink-0" />
-  ) : (
-    <div className="w-8 h-8 rounded-full shrink-0 bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center">{initials}</div>
-  );
-};
+const Avatar: React.FC<{ name: string; src?: string }> = ({ name, src }) => <StudentAvatar name={name} src={src} className="w-8 h-8 rounded-full text-[11px] shrink-0" />;
 
 export const AttendanceView: React.FC = () => {
   const { 
@@ -170,10 +163,10 @@ export const AttendanceView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 w-full md:max-w-2xl">
           {/* Batch Selector */}
           <div className="min-w-0">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label htmlFor="attendance-batch" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
               Batch
             </label>
-            <Select
+            <Select id="attendance-batch"
               value={selectedBatchId}
               onChange={e => setSelectedBatchId(e.target.value)}
               className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-medium min-w-0 w-full"
@@ -190,11 +183,11 @@ export const AttendanceView: React.FC = () => {
 
           {/* Subject: the teacher marks the attendance of the own subject */}
           <div className="min-w-0">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label htmlFor="attendance-subject" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
               Subject
             </label>
             {mySubjects.length > 1 ? (
-              <Select
+              <Select id="attendance-subject"
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
                 className="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-medium min-w-0 w-full"
@@ -212,10 +205,10 @@ export const AttendanceView: React.FC = () => {
 
           {/* Date Picker */}
           <div className="min-w-0">
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label htmlFor="attendance-date" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
               Date
             </label>
-            <DateInput
+            <DateInput id="attendance-date"
               value={selectedDate}
               onChange={e => setSelectedDate(e.target.value)}
               className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"

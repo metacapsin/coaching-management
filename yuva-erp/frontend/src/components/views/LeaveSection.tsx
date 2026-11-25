@@ -95,7 +95,7 @@ const Decide: React.FC<{ leave: LeaveRequest; fresh: boolean; flash: boolean }> 
           I called the parent and the reason is true
         </label>
         )}
-        <input
+        <input aria-label={`Note for the ${isTeacher ? 'teacher' : 'student'} (needed when you do not give the leave)`}
           type="text"
           value={note}
           onChange={e => setNote(e.target.value)}
@@ -144,7 +144,7 @@ export const PrincipalLeave: React.FC<{ freshIds: string[]; flashId: string | nu
             <li key={l.id} className="px-5 py-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-semibold text-slate-900">{l.studentName}</span>
-                {l.role === 'teacher' && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Teacher</span>}
+                {l.role === 'teacher' && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Teacher</span>}
                 <span className="text-xs text-slate-600">{leaveDates(l)}</span>
                 <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${tone}`}>{label}</span>
               </div>

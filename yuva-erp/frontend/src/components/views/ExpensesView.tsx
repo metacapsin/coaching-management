@@ -13,6 +13,8 @@ import { formatDate, formatINR, toLocalISODate } from '../utils/helpers';
 import { Wallet, Plus, Download, Pencil, Trash2 } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
 import { StatStrip } from '../ui/StatStrip';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
 
 const monthKey = (iso: string) => iso.slice(0, 7);
 const monthLabel = (key: string) => {
@@ -21,12 +23,12 @@ const monthLabel = (key: string) => {
 };
 
 const BAR_COLOR: Record<ExpenseCategory, string> = {
-  salary: 'bg-indigo-500',
-  rent: 'bg-violet-500',
-  electricity: 'bg-amber-500',
-  marketing: 'bg-pink-500',
-  maintenance: 'bg-orange-500',
-  stationery: 'bg-sky-500',
+  salary: 'bg-blue-800',
+  rent: 'bg-blue-600',
+  electricity: 'bg-blue-500',
+  marketing: 'bg-blue-400',
+  maintenance: 'bg-blue-300',
+  stationery: 'bg-slate-500',
   other: 'bg-slate-400'
 };
 
@@ -92,7 +94,7 @@ const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
           <ExportMenu filename={`expenses_${period}`} title="Expenses" subtitle={periodName} coaching={profile.name} build={exportData} disabled={list.length === 0} />
           <button
             onClick={() => setEditing({ expense: null })}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <Plus className="w-4 h-4" />
             Add Expense
@@ -158,11 +160,7 @@ const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {list.length === 0 ? (
-          <div className="py-14 text-center">
-            <Wallet className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            <p className="text-sm font-medium text-slate-700">No expense in this period</p>
-            <p className="text-xs text-slate-400 mt-1">Press Add Expense to write down salary, rent, bills and other costs.</p>
-          </div>
+          <EmptyState icon={Wallet} title="No expense in this period" hint="Press Add Expense to write down salary, rent, bills and other costs." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
@@ -214,7 +212,7 @@ const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
       {editing && <ExpenseModal expense={editing.expense} onClose={() => setEditing(null)} />}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label="Delete this expense?" onEscape={() => setDeleteTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
             <h2 className="text-lg font-semibold">Delete this expense?</h2>
             <p className="text-sm text-slate-600 mt-2">
@@ -222,7 +220,7 @@ const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
               {formatINR(deleteTarget.amount)}) will be removed. The profit changes with it.
             </p>
             <div className="pt-5 flex justify-end gap-2">
-              <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+              <button onClick={() => setDeleteTarget(null)} className="ui-btn ui-btn-secondary">
                 Cancel
               </button>
               <button
@@ -230,14 +228,14 @@ const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
                   deleteExpense(deleteTarget.id);
                   setDeleteTarget(null);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5"
+                className="ui-btn ui-btn-danger"
               >
                 <Trash2 className="w-4 h-4" />
                 Delete
               </button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );
@@ -248,7 +246,7 @@ export const ExpensesView: React.FC = () => {
   const [tab, setTab] = useState<'expenses' | 'salaries' | 'attendance'>('expenses');
   // the switch sits under the heading of the page that is open
   const tabs = (
-    <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg w-fit max-w-full print:hidden">
+    <div className="ui-tabs self-start print:hidden">
       {([
         { id: 'expenses', label: 'Expenses and profit' },
         { id: 'salaries', label: 'Salaries' },
@@ -257,9 +255,8 @@ export const ExpensesView: React.FC = () => {
         <button
           key={t.id}
           onClick={() => setTab(t.id)}
-          className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-            tab === t.id ? 'bg-white text-blue-700' : 'text-slate-600 hover:text-slate-900'
-          }`}
+          aria-pressed={tab === t.id}
+          className="ui-tab"
         >
           {t.label}
         </button>

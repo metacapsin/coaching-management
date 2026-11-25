@@ -9,6 +9,7 @@ import { StudentLoginCard } from './StudentLoginCard';
 import { StudentDocumentsList } from './AdmissionDocuments';
 import { useAuth } from '../../Context/AuthContext';
 import { StudentAvatar } from '../ui/StudentAvatar';
+import { Dialog } from '../ui/Dialog';
 
 interface StudentDetailModalProps {
   student: Student | null;
@@ -79,7 +80,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               icon: <Award className="w-3.5 h-3.5" />,
               title: e.title,
               detail: r.absent ? 'Absent' : `${r.marksObtained} / ${e.maxMarks} marks`,
-              tone: 'bg-violet-100 text-violet-700'
+              tone: 'bg-blue-100 text-blue-700'
             }
           ]
         : [];
@@ -131,15 +132,15 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label={`Student file of ${student.name}`} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-3xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900">
         {/* Top Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-3">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50">
+          <div className="flex items-center gap-3 min-w-0 flex-1 basis-60">
             <StudentAvatar name={student.name} src={student.photoUrl} className="w-12 h-12 rounded-full text-sm shrink-0" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900">{student.name}</h2>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold text-slate-900 break-words">{student.name}</h2>
                 <span className="text-xs font-mono text-slate-500 bg-slate-200/80 px-1.5 py-0.5 rounded">
                   {student.rollNo}
                 </span>
@@ -155,7 +156,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 ml-auto">
             <button
               onClick={handleOpenWhatsApp}
               className="px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1.5 transition-colors"
@@ -167,6 +168,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               onClick={() => setShowIdCard(true)}
               className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
               title="Print ID Card"
+              aria-label="Print ID Card"
             >
               <IdCard className="w-4 h-4" />
             </button>
@@ -174,6 +176,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               onClick={handlePrintDossier}
               className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors print:hidden"
               title="Print Dossier"
+              aria-label="Print Dossier"
             >
               <Printer className="w-4 h-4" />
             </button>
@@ -187,7 +190,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-6 border-b border-slate-200 flex gap-4 text-xs font-medium text-slate-600 bg-white">
+        <div className="px-4 sm:px-6 border-b border-slate-200 flex gap-4 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap text-xs font-medium text-slate-600 bg-white">
           <button
             onClick={() => setActiveTab('overview')}
             className={`py-3 border-b-2 transition-colors ${
@@ -234,7 +237,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
         </div>
 
         {/* Tab Contents */}
-        <div className="p-6 max-h-[70vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 max-h-[70vh] overflow-y-auto">
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* The student's own login (the principal makes it) */}
@@ -242,7 +245,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               <StudentLoginCard key={`${student.id}-parent`} student={student} parent />
 
               {/* Quick Metrics */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/50">
                   <span className="text-xs text-slate-500 block">Attendance Rate</span>
                   <span className="text-xl font-bold text-slate-900 mt-1 block">
@@ -364,7 +367,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
                 {outstanding > 0 && (
                   <button
                     onClick={() => onCollectPayment(student.id)}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+                    className="ui-btn ui-btn-primary"
                   >
                     <CreditCard className="w-4 h-4" />
                     Fee Received from Parent
@@ -507,6 +510,6 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
         </div>
       </div>
       {showIdCard && <PrintableIdCardModal student={student} onClose={() => setShowIdCard(false)} />}
-    </div>
+    </Dialog>
   );
 };

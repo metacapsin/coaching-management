@@ -3,6 +3,7 @@ import { X, Eye, EyeOff, Loader2, CheckCircle2, Clock } from 'lucide-react';
 import { request } from '../utils/api';
 import { formatDate } from '../utils/helpers';
 import type { AuthUser } from '../../Context/AuthContext';
+import { Dialog } from '../ui/Dialog';
 
 interface Details {
   name: string;
@@ -52,7 +53,7 @@ export const TeacherDetailsModal: React.FC<{ teacher: AuthUser; onClose: () => v
   const degrees = d?.qualifications?.length ? d.qualifications : d?.qualification ? [d.qualification] : [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+    <Dialog label={`Details of ${teacher.name}`} onEscape={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden text-slate-900">
         <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between bg-slate-50 shrink-0">
           <div>
@@ -145,11 +146,11 @@ export const TeacherDetailsModal: React.FC<{ teacher: AuthUser; onClose: () => v
           )}
         </div>
         <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
-          <button onClick={onClose} className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+          <button onClick={onClose} className="ui-btn ui-btn-primary">
             Close
           </button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 };

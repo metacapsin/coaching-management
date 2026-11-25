@@ -30,6 +30,9 @@ import {
   CalendarDays,
   Receipt
 } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
+import { StudentAvatar } from '../ui/StudentAvatar';
 
 interface AdmissionsViewProps {
   onOpenAdmission: () => void;
@@ -38,16 +41,7 @@ interface AdmissionsViewProps {
 
 type StatusFilter = 'current' | 'pending' | 'archived' | 'all';
 
-// the photo of a student; with no photo (or a broken link) the initials are shown on a blue circle
-const Avatar: React.FC<{ name: string; src?: string; className: string }> = ({ name, src, className }) => {
-  const [bad, setBad] = useState(false);
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  return src && !bad ? (
-    <img src={src} alt={name} onError={() => setBad(true)} className={`${className} object-cover`} />
-  ) : (
-    <div className={`${className} bg-blue-100 text-blue-700 font-bold flex items-center justify-center`}>{initials}</div>
-  );
-};
+const Avatar: React.FC<{ name: string; src?: string; className: string }> = StudentAvatar;
 
 export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
   onOpenAdmission,
@@ -249,7 +243,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
           <ExportMenu filename="student_directory" title="Student directory" subtitle="Admissions and students" coaching={profile.name} build={exportData} disabled={filteredStudents.length === 0} />
           <button
             onClick={onOpenAdmission}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <UserPlus className="w-4 h-4" />
             New Student
@@ -289,7 +283,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
         <div className="flex flex-col md:flex-row items-center gap-3 w-full">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-            <input
+            <input aria-label="Search by student name, roll number, parent mobile, target exam..."
               type="text"
               placeholder="Search by student name, roll number, parent mobile, target exam..."
               value={searchQuery}
@@ -324,21 +318,15 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+          <div role="group" aria-label="Fee state" className="ui-tabs">
             {(
               [
-                { id: 'all', label: 'All', on: 'bg-white text-blue-700 border border-slate-200', hover: 'hover:text-slate-900' },
-                { id: 'due', label: 'Dues Pending', on: 'bg-white text-rose-700 border border-slate-200', hover: 'hover:text-slate-900' },
-                { id: 'paid', label: 'Clear', on: 'bg-white text-emerald-700 border border-slate-200', hover: 'hover:text-slate-900' }
+                { id: 'all', label: 'All' },
+                { id: 'due', label: 'Dues Pending' },
+                { id: 'paid', label: 'Clear' }
               ] as const
             ).map(f => (
-              <button
-                key={f.id}
-                onClick={() => setFeeFilter(f.id)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                  feeFilter === f.id ? `${f.on} font-semibold` : `text-slate-600 ${f.hover}`
-                }`}
-              >
+              <button key={f.id} onClick={() => setFeeFilter(f.id)} aria-pressed={feeFilter === f.id} className="ui-tab">
                 {f.label}
               </button>
             ))}
@@ -354,11 +342,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] items-start">
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           {filteredStudents.length === 0 ? (
-            <div className="py-12 text-center text-slate-500">
-              <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm font-medium text-slate-700">No students found</p>
-              <p className="text-xs text-slate-400 mt-1">Try clearing search filters or add a new admission.</p>
-            </div>
+            <EmptyState icon={Users} title="No students found" hint="Try clearing search filters or add a new admission." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -498,7 +482,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
               </dl>
 
               <div className="mt-5 grid grid-cols-2 gap-2">
-                <button onClick={() => onSelectStudent(picked.id)} className="col-span-2 px-3 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center justify-center gap-1.5">
+                <button onClick={() => onSelectStudent(picked.id)} className="ui-btn ui-btn-primary col-span-2">
                   <Receipt className="w-3.5 h-3.5" /> Open dossier
                 </button>
                 {balance > 0 && !archived && (
@@ -543,7 +527,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
 
       {/* Delete confirmation */}
       {deleteTarget && impact && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+        <Dialog label="Delete student permanently?" onEscape={() => setDeleteTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
           <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900">
             <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between bg-rose-50/60">
               <div className="flex items-start gap-3">
@@ -603,7 +587,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
               <div className="pt-3 border-t border-slate-200 flex flex-wrap justify-end gap-2">
                 <button
                   onClick={() => setDeleteTarget(null)}
-                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+                  className="ui-btn ui-btn-secondary"
                 >
                   Cancel
                 </button>
@@ -621,7 +605,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                 <button
                   onClick={handleDelete}
                   disabled={!confirmed}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 disabled:cursor-not-allowed rounded-lg transition-colors flex items-center gap-1.5"
+                  className="ui-btn ui-btn-danger"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Delete Permanently
@@ -629,7 +613,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

@@ -29,6 +29,7 @@ import {
 import { nextBirthdays } from '../utils/helpers';
 import { useFeeNotice } from '../utils/useFeeNotice';
 import type { NoticeResult } from '../utils/useFeeNotice';
+import { StudentAvatar } from '../ui/StudentAvatar';
 
 interface DashboardViewProps {
   onNavigate: (tab: string) => void;
@@ -104,39 +105,9 @@ const timeToMinutes = (t: string) => {
 };
 
 // Round avatar: shows the photo, or initials if the photo is missing/broken
-const Avatar: React.FC<{ name: string; photoUrl?: string; size?: string }> = ({
-  name,
-  photoUrl,
-  size = 'w-8 h-8'
-}) => {
-  const [failed, setFailed] = useState(false);
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
-    .map(w => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-
-  if (!photoUrl || failed) {
-    return (
-      <div
-        className={`${size} rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center border border-slate-200 shrink-0`}
-      >
-        {initials || '?'}
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={photoUrl}
-      alt={name}
-      onError={() => setFailed(true)}
-      className={`${size} rounded-full object-cover border border-slate-200 shrink-0`}
-    />
-  );
-};
+const Avatar: React.FC<{ name: string; photoUrl?: string; size?: string }> = ({ name, photoUrl, size = 'w-8 h-8' }) => (
+  <StudentAvatar name={name} src={photoUrl} className={`${size} rounded-full text-[11px] border border-slate-200 shrink-0`} />
+);
 
 // "vs last month" arrow label
 const TrendLabel: React.FC<{ current: number; previous: number }> = ({ current, previous }) => {
@@ -440,7 +411,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button onClick={onOpenRecordPayment} className="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors">
             Collect fee
           </button>
-          <button onClick={onOpenAdmission} className="px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+          <button onClick={onOpenAdmission} className="ui-btn ui-btn-primary">
             New admission
           </button>
         </div>
@@ -739,7 +710,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="mt-2">
                 <button
                   onClick={() => onNavigate('attendance')}
-                  className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                  className="ui-btn ui-btn-primary"
                 >
                   Attendance History
                 </button>
@@ -1089,7 +1060,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="mt-2">
                   <button
                     onClick={onOpenAdmission}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                    className="ui-btn ui-btn-primary"
                   >
                     Add First Student
                   </button>
@@ -1179,14 +1150,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {birthdays.length > 0 && (
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-                <Cake className="w-4 h-4 text-pink-600" />
+                <Cake className="w-4 h-4 text-blue-600" />
                 <h3 className="text-sm font-semibold text-slate-900">Birthdays</h3>
               </div>
               <ul className="divide-y divide-slate-100">
                 {birthdays.map(b => (
                   <li key={b.student.id} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
                     <span className="font-medium text-slate-800 truncate">{b.student.name}</span>
-                    <span className={`shrink-0 font-semibold ${b.days === 0 ? 'text-pink-600' : 'text-slate-500'}`}>
+                    <span className={`shrink-0 font-semibold ${b.days === 0 ? 'text-blue-600' : 'text-slate-500'}`}>
                       {b.days === 0 ? 'Today' : b.days === 1 ? 'Tomorrow' : `In ${b.days} days`}
                     </span>
                   </li>

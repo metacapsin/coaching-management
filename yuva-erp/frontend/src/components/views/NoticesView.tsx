@@ -10,6 +10,8 @@ import { addIds, useBellMemory } from '../utils/bellMemory';
 import { FLASH_CLASS, useFocusFlash } from '../utils/focusItem';
 import { Megaphone, Plus, Pencil, Trash2, Pin, PinOff, Users, Search, UserPlus, GraduationCap, MessageSquare } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
 
 export const NoticesView: React.FC = () => {
   const { announcements, updateAnnouncement, deleteAnnouncement, notificationLogs, leaveRequests } = useInstitute();
@@ -70,7 +72,7 @@ export const NoticesView: React.FC = () => {
         {canWrite && (
           <button
             onClick={() => setEditing({ notice: null })}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <Plus className="w-4 h-4" />
             New Notice
@@ -82,7 +84,7 @@ export const NoticesView: React.FC = () => {
         <div className="flex">
         <div className="relative flex-1 min-w-48">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
-          <input
+          <input aria-label="Search notices by title, message, batch or writer..."
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
@@ -108,7 +110,7 @@ export const NoticesView: React.FC = () => {
                 id={`focus-${l.id}`}
                 className={`px-5 py-3 flex items-start gap-3 transition-shadow ${flashId === l.id ? FLASH_CLASS : ''}`}
               >
-                <span className={`mt-0.5 p-1.5 rounded-lg ${l.type === 'new_student' ? 'bg-emerald-100 text-emerald-700' : l.type === 'new_teacher' ? 'bg-teal-100 text-teal-700' : l.type === 'homework' ? 'bg-violet-100 text-violet-700' : l.type === 'test_notice' ? 'bg-orange-100 text-orange-700' : 'bg-amber-100 text-amber-700'}`}>
+                <span className="mt-0.5 p-1.5 rounded-lg bg-blue-100 text-blue-700">
                   {l.type === 'new_student' ? <UserPlus className="w-4 h-4" /> : l.type === 'new_teacher' ? <GraduationCap className="w-4 h-4" /> : <MessageSquare className="w-4 h-4" />}
                 </span>
                 <div className="min-w-0">
@@ -127,10 +129,8 @@ export const NoticesView: React.FC = () => {
       )}
 
       {sorted.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center">
-          <Megaphone className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm font-medium text-slate-700">No notices yet</p>
-          <p className="text-xs text-slate-400 mt-1">{canWrite ? 'Publish the first notice.' : 'New notices will show here.'}</p>
+        <div className="ui-card">
+          <EmptyState icon={Megaphone} title="No notices yet" hint={canWrite ? 'Publish the first notice.' : 'New notices will show here.'} />
         </div>
       ) : (
         <div className="space-y-3">
@@ -194,14 +194,14 @@ export const NoticesView: React.FC = () => {
       {editing && <NoticeModal notice={editing.notice} onClose={() => setEditing(null)} />}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label="Delete this notice?" onEscape={() => setDeleteTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
             <h2 className="text-lg font-semibold">Delete this notice?</h2>
             <p className="text-sm text-slate-600 mt-2">
               <strong>{deleteTarget.title}</strong> will disappear from the board.
             </p>
             <div className="pt-5 flex justify-end gap-2">
-              <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+              <button onClick={() => setDeleteTarget(null)} className="ui-btn ui-btn-secondary">
                 Cancel
               </button>
               <button
@@ -209,14 +209,14 @@ export const NoticesView: React.FC = () => {
                   deleteAnnouncement(deleteTarget.id);
                   setDeleteTarget(null);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5"
+                className="ui-btn ui-btn-danger"
               >
                 <Trash2 className="w-4 h-4" />
                 Delete
               </button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

@@ -8,6 +8,8 @@ import { formatINR, toLocalISODate } from '../utils/helpers';
 import { Users, Plus, Pencil, Trash2, CheckCircle2, Check, Wallet } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
 import { StatStrip } from '../ui/StatStrip';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
 
 const ROLE_LABEL: Record<Salary['role'], string> = { teacher: 'Teacher', staff: 'Staff', other: 'Other' };
 const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
@@ -44,16 +46,16 @@ const SalaryModal: React.FC<{ salary: Salary | null; onClose: () => void }> = ({
       <form onSubmit={submit} className="p-6 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Name</label>
-            <NameInput autoFocus value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className={inputCls} />
+            <label htmlFor="salaries-name" className="block text-xs font-medium text-slate-700 mb-1">Name</label>
+            <NameInput id="salaries-name" autoFocus value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Monthly salary ({profile.currencySymbol})</label>
-            <input type="number" min="0" value={form.monthlySalary} onChange={e => setForm({ ...form, monthlySalary: e.target.value })} className={inputCls} />
+            <label htmlFor="salaries-monthly-salary" className="block text-xs font-medium text-slate-700 mb-1">Monthly salary ({profile.currencySymbol})</label>
+            <input id="salaries-monthly-salary" type="number" min="0" value={form.monthlySalary} onChange={e => setForm({ ...form, monthlySalary: e.target.value })} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Note (subject, joined...)</label>
-            <input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className={inputCls} />
+            <label htmlFor="salaries-note-subject-joined" className="block text-xs font-medium text-slate-700 mb-1">Note (subject, joined...)</label>
+            <input id="salaries-note-subject-joined" value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className={inputCls} />
           </div>
         </div>
         <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
@@ -62,10 +64,10 @@ const SalaryModal: React.FC<{ salary: Salary | null; onClose: () => void }> = ({
         </label>
         {error && <p className="text-xs text-rose-600">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+          <button type="button" onClick={onClose} className="ui-btn ui-btn-secondary">
             Cancel
           </button>
-          <button type="submit" className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5">
+          <button type="submit" className="ui-btn ui-btn-primary">
             <Check className="w-4 h-4" />
             Save
           </button>
@@ -90,7 +92,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
   return (
     <div className="space-y-6">
       <PageHeader title="Salaries" subtitle={<>Teachers with their monthly salary. Press <strong>Pay</strong> for the month: it is written as an expense.</>}>
-        <button onClick={() => setEditing({ salary: null })} className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5 self-start">
+        <button onClick={() => setEditing({ salary: null })} className="ui-btn ui-btn-primary self-start">
           <Plus className="w-4 h-4" />
           Add person
         </button>
@@ -108,11 +110,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {salaries.length === 0 ? (
-          <div className="py-14 text-center">
-            <Wallet className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            <p className="text-sm font-medium text-slate-700">Nobody on the salary list yet</p>
-            <p className="text-xs text-slate-400 mt-1">Press Add person to write down a teacher with the monthly salary.</p>
-          </div>
+          <EmptyState icon={Wallet} title="Nobody on the salary list yet" hint="Press Add person to write down a teacher with the monthly salary." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
@@ -153,7 +151,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
                         ) : (
                           <button
                             onClick={() => paySalary(s.id, month)}
-                            className="px-2.5 py-1 text-[11px] font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md"
+                            className="ui-btn ui-btn-primary ui-btn-sm"
                           >
                             Pay {cur}
                             {formatINR(s.monthlySalary)}
@@ -182,14 +180,14 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
       {editing && <SalaryModal salary={editing.salary} onClose={() => setEditing(null)} />}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label="Remove from the salary list?" onEscape={() => setDeleteTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
             <h2 className="text-lg font-semibold">Remove from the salary list?</h2>
             <p className="text-sm text-slate-600 mt-2">
               <strong>{deleteTarget.name}</strong> is removed from this list. Salaries already paid stay in the expenses.
             </p>
             <div className="pt-5 flex justify-end gap-2">
-              <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+              <button onClick={() => setDeleteTarget(null)} className="ui-btn ui-btn-secondary">
                 Cancel
               </button>
               <button
@@ -197,13 +195,13 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
                   deleteSalary(deleteTarget.id);
                   setDeleteTarget(null);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg"
+                className="ui-btn ui-btn-danger"
               >
                 Remove
               </button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import { TIME_REGEX, normalizeTime, timeToMinutes } from '../utils/helpers';
 import { X, Layers, Check } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
 
 interface CreateBatchModalProps {
   isOpen: boolean;
@@ -99,7 +100,7 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label="Create New Academic Batch" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-2">
@@ -128,8 +129,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Batch Code</label>
-              <input
+              <label htmlFor="createbatch-batch-code" className="block text-xs font-medium text-slate-700 mb-1">Batch Code</label>
+              <input id="createbatch-batch-code"
                 type="text"
                 placeholder="Auto if empty"
                 value={formData.code}
@@ -138,8 +139,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Target Course</label>
-              <Select
+              <label htmlFor="createbatch-target-course" className="block text-xs font-medium text-slate-700 mb-1">Target Course</label>
+              <Select id="createbatch-target-course"
                 value={formData.courseId}
                 onChange={e => setFormData({ ...formData, courseId: e.target.value })}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -152,8 +153,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Batch Title</label>
-            <NameInput kind="title"
+            <label htmlFor="createbatch-batch-title" className="block text-xs font-medium text-slate-700 mb-1">Batch Title</label>
+            <NameInput id="createbatch-batch-title" kind="title"
               type="text"
               placeholder="e.g. JEE Target 2026 Morning Super-Batch"
               value={formData.name}
@@ -163,8 +164,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Assigned Faculty / Mentors</label>
-            <NameInput
+            <label htmlFor="createbatch-assigned-faculty-mentors" className="block text-xs font-medium text-slate-700 mb-1">Assigned Faculty / Mentors</label>
+            <NameInput id="createbatch-assigned-faculty-mentors"
               type="text"
               placeholder="e.g. Dr. Arvind Mehta & Prof. Raman Iyer"
               value={formData.facultyName}
@@ -174,8 +175,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Class teacher</label>
-            <Select
+            <label htmlFor="createbatch-class-teacher" className="block text-xs font-medium text-slate-700 mb-1">Class teacher</label>
+            <Select id="createbatch-class-teacher"
               value={formData.classTeacherId}
               onChange={e => setFormData({ ...formData, classTeacherId: e.target.value })}
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -193,8 +194,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Assigned Classroom</label>
-              <input
+              <label htmlFor="createbatch-assigned-classroom" className="block text-xs font-medium text-slate-700 mb-1">Assigned Classroom</label>
+              <input id="createbatch-assigned-classroom"
                 type="text"
                 placeholder="e.g. Hall A-102 (Raman Wing)"
                 value={formData.classroom}
@@ -205,8 +206,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">Schedule Days</label>
-            <div className="flex flex-wrap gap-1.5">
+            <span className="block text-xs font-medium text-slate-700 mb-1.5">Schedule Days</span>
+            <div role="group" aria-label="Schedule Days" className="flex flex-wrap gap-1.5">
               {daysOfWeek.map(day => {
                 const isSelected = formData.scheduleDays.includes(day);
                 return (
@@ -229,8 +230,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Class Start Time</label>
-              <input
+              <label htmlFor="createbatch-class-start-time" className="block text-xs font-medium text-slate-700 mb-1">Class Start Time</label>
+              <input id="createbatch-class-start-time"
                 type="text"
                 placeholder="04:30 PM"
                 value={formData.startTime}
@@ -239,8 +240,8 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Class End Time</label>
-              <input
+              <label htmlFor="createbatch-class-end-time" className="block text-xs font-medium text-slate-700 mb-1">Class End Time</label>
+              <input id="createbatch-class-end-time"
                 type="text"
                 placeholder="07:45 PM"
                 value={formData.endTime}
@@ -254,13 +255,13 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <Check className="w-4 h-4" />
               Create Batch
@@ -268,6 +269,6 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Dialog>
   );
 };

@@ -12,8 +12,13 @@ import { emailFeeNotice } from '../utils/api';
 import { ExportMenu, exportMoney } from '../ui/ExportMenu';
 import type { ExportData } from '../ui/ExportMenu';
 import { daysBetween, fillTemplate, formatDate, openWhatsApp, payPageLink, plural, toLocalISODate, withPayLink } from '../utils/helpers';
-import { Search, Plus, Printer, MessageSquare, Mail, CheckCircle2, Download, Ban, Pencil, Trash2, AlertTriangle, Clock, Percent } from 'lucide-react';
+import { Search, Plus, Printer, MessageSquare, Mail, CheckCircle2, Download, Ban, Pencil, Trash2, AlertTriangle, Clock, Percent,
+  Receipt,
+  CreditCard
+} from 'lucide-react';
 import { StatStrip } from '../ui/StatStrip';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
 
 interface FeesViewProps {
   onOpenRecordPayment: () => void;
@@ -248,7 +253,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
       <PageHeader title="Fees" subtitle="Record what a parent paid, make the receipt and send it as a PDF.">
         <button
           onClick={onOpenRecordPayment}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+          className="ui-btn ui-btn-primary"
         >
           <Plus className="w-4 h-4" />
           Fee Received from Parent
@@ -326,7 +331,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
           )}
           <button
             onClick={onOpenRecordPayment}
-            className="mt-auto w-full px-3 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+            className="ui-btn ui-btn-primary mt-auto w-full"
           >
             Collect Payment
           </button>
@@ -334,14 +339,11 @@ export const FeesView: React.FC<FeesViewProps> = ({
       </div>
 
       {/* Nav Tabs */}
-      <div className="flex border-b border-slate-200 text-xs font-medium text-slate-600 gap-6 overflow-x-auto">
+      <div className="ui-tabs">
         <button
           onClick={() => setActiveTab('transactions')}
-          className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
-            activeTab === 'transactions'
-              ? 'border-blue-600 text-blue-600 font-semibold'
-              : 'border-transparent hover:text-slate-900'
-          }`}
+          aria-pressed={activeTab === 'transactions'}
+          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
         >
           <span>Payment Receipts History</span>
           <span className="px-1.5 bg-slate-100 rounded text-[10px] text-slate-700">{transactions.length}</span>
@@ -349,11 +351,8 @@ export const FeesView: React.FC<FeesViewProps> = ({
 
         <button
           onClick={() => setActiveTab('defaulters')}
-          className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
-            activeTab === 'defaulters'
-              ? 'border-blue-600 text-blue-600 font-semibold'
-              : 'border-transparent hover:text-slate-900'
-          }`}
+          aria-pressed={activeTab === 'defaulters'}
+          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
         >
           <span>Overdue Fee Accounts</span>
           {defaultersList.length > 0 && (
@@ -363,11 +362,8 @@ export const FeesView: React.FC<FeesViewProps> = ({
 
         <button
           onClick={() => setActiveTab('courses')}
-          className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
-            activeTab === 'courses'
-              ? 'border-blue-600 text-blue-600 font-semibold'
-              : 'border-transparent hover:text-slate-900'
-          }`}
+          aria-pressed={activeTab === 'courses'}
+          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
         >
           <span>Programs & Standard Fees</span>
           <span className="px-1.5 bg-slate-100 rounded text-[10px] text-slate-700">{courses.length}</span>
@@ -380,7 +376,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
           <div className="flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative flex-1 w-full">
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-              <input
+              <input aria-label="Search by student name, roll number, receipt number or UTR reference..."
                 type="text"
                 placeholder="Search by student name, roll number, receipt number or UTR reference..."
                 value={searchQuery}
@@ -409,9 +405,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
 
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             {filteredTransactions.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-400">
-                {transactions.length === 0 ? 'No receipts yet. Record the first fee payment.' : 'No receipt matches your search.'}
-              </div>
+              <EmptyState icon={Receipt} title={transactions.length === 0 ? 'No receipts yet. Record the first fee payment.' : 'No receipt matches your search.'} />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
@@ -523,7 +517,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
             <button
               onClick={handleQueueAll}
               disabled={shownDefaulters.length === 0}
-              className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               Queue reminders for all ({shownDefaulters.length})
@@ -540,10 +534,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
           </div>
 
           {shownDefaulters.length === 0 ? (
-            <div className="p-12 text-center text-slate-500 text-xs">
-              <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-              {overdueOnly ? 'No account is past its due date.' : 'All tuition fee accounts are currently cleared!'}
-            </div>
+            <EmptyState icon={CheckCircle2} title={overdueOnly ? 'No account is past its due date.' : 'All tuition fee accounts are currently cleared!'} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -627,7 +618,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
                             onClick={() => void handleSendNotice(item)}
                             disabled={sending !== null}
                             title="Send the fee notice by email to the parent (it is in the parent login too)"
-                            className="px-2.5 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-md transition-colors flex items-center gap-1"
+                            className="ui-btn ui-btn-primary ui-btn-sm"
                           >
                             <Mail className="w-3 h-3" />
                             {sending === item.student.id ? 'Sending…' : 'Send notice'}
@@ -653,7 +644,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
             </p>
             <button
               onClick={() => setCourseModal({ course: null })}
-              className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <Plus className="w-4 h-4" />
               Add Program
@@ -661,9 +652,8 @@ export const FeesView: React.FC<FeesViewProps> = ({
           </div>
 
           {courses.length === 0 ? (
-            <div className="bg-white rounded-xl border border-dashed border-slate-300 py-14 text-center text-xs text-slate-500">
-              <p className="font-medium text-slate-700 text-sm">No program yet</p>
-              <p className="mt-1">Add your first program (for example "IIT-JEE 2-Year") with its fee.</p>
+            <div className="ui-card">
+              <EmptyState icon={CreditCard} title="No program yet" hint={'Add your first program (for example "IIT-JEE 2-Year") with its fee.'} />
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -741,7 +731,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
       )}
 
       {deleteCourseTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label="Delete this program?" onEscape={() => setDeleteCourseTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
             <h2 className="text-lg font-semibold">Delete this program?</h2>
             <p className="text-sm text-slate-600 mt-2">
@@ -756,7 +746,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
             <div className="pt-5 flex justify-end gap-2">
               <button
                 onClick={() => setDeleteCourseTarget(null)}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                className="ui-btn ui-btn-secondary"
               >
                 Close
               </button>
@@ -765,7 +755,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
                 return usage.batches === 0 && usage.students === 0 ? (
                   <button
                     onClick={handleDeleteCourse}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors flex items-center gap-1.5"
+                    className="ui-btn ui-btn-danger"
                   >
                     <Trash2 className="w-4 h-4" />
                     Delete
@@ -774,7 +764,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
               })()}
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

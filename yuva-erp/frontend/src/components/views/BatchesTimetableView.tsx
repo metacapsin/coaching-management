@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
 import { StatStrip } from '../ui/StatStrip';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
 
 const STATUS_STYLE: Record<Batch['status'], string> = {
   ongoing: 'text-emerald-700 bg-emerald-50',
@@ -125,7 +127,7 @@ export const BatchesTimetableView: React.FC = () => {
           {activeTab === 'batches' ? (
             <button
               onClick={() => setIsBatchModalOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <Plus className="w-4 h-4" />
               Create New Batch
@@ -133,7 +135,7 @@ export const BatchesTimetableView: React.FC = () => {
           ) : (
             <button
               onClick={() => setIsTimetableModalOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <Plus className="w-4 h-4" />
               Schedule Class Period
@@ -159,14 +161,11 @@ export const BatchesTimetableView: React.FC = () => {
       />
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 text-xs font-medium text-slate-600 gap-6">
+      <div className="ui-tabs">
         <button
           onClick={() => setActiveTab('batches')}
-          className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 ${
-            activeTab === 'batches'
-              ? 'border-indigo-600 text-indigo-600 font-semibold'
-              : 'border-transparent hover:text-slate-900'
-          }`}
+          aria-pressed={activeTab === 'batches'}
+          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
         >
           <Layers className="w-4 h-4" />
           <span>Active Batches & Enrollments ({batches.length})</span>
@@ -174,11 +173,8 @@ export const BatchesTimetableView: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('timetable')}
-          className={`py-3 border-b-2 transition-colors flex items-center gap-1.5 ${
-            activeTab === 'timetable'
-              ? 'border-blue-600 text-blue-600 font-semibold'
-              : 'border-transparent hover:text-slate-900'
-          }`}
+          aria-pressed={activeTab === 'timetable'}
+          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
         >
           <Calendar className="w-4 h-4" />
           <span>Weekly Timetable Matrix ({timetable.length} Slots)</span>
@@ -189,8 +185,8 @@ export const BatchesTimetableView: React.FC = () => {
       {activeTab === 'batches' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {batches.length === 0 && (
-            <div className="md:col-span-2 py-12 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">
-              No batches yet. Create the first batch.
+            <div className="md:col-span-2 ui-card">
+              <EmptyState icon={Layers} title="No batches yet. Create the first batch." />
             </div>
           )}
 
@@ -424,7 +420,7 @@ export const BatchesTimetableView: React.FC = () => {
 
       {/* Delete slot confirmation */}
       {deleteSlotTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+        <Dialog label="Delete this class slot?" onEscape={() => setDeleteSlotTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
           <div className="relative w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900">
             <div className="p-6">
               <h2 className="text-lg font-semibold text-slate-900">Delete this class slot?</h2>
@@ -436,13 +432,13 @@ export const BatchesTimetableView: React.FC = () => {
               <div className="pt-5 flex justify-end gap-2">
                 <button
                   onClick={() => setDeleteSlotTarget(null)}
-                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+                  className="ui-btn ui-btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDeleteSlot}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors flex items-center gap-1.5"
+                  className="ui-btn ui-btn-danger"
                 >
                   <Trash2 className="w-4 h-4" />
                   Delete
@@ -450,12 +446,12 @@ export const BatchesTimetableView: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
 
       {/* Delete batch confirmation */}
       {deleteBatchTarget && deleteImpact && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+        <Dialog label="Delete batch" onEscape={() => setDeleteBatchTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
           <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900">
             <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between bg-rose-50/60">
               <div className="flex items-start gap-3">
@@ -528,14 +524,14 @@ export const BatchesTimetableView: React.FC = () => {
                   <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
                     <button
                       onClick={() => setDeleteBatchTarget(null)}
-                      className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+                      className="ui-btn ui-btn-secondary"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={handleDeleteBatch}
                       disabled={!confirmed}
-                      className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 disabled:cursor-not-allowed rounded-lg transition-colors flex items-center gap-1.5"
+                      className="ui-btn ui-btn-danger"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete Batch
@@ -545,7 +541,7 @@ export const BatchesTimetableView: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

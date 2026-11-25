@@ -11,6 +11,7 @@ import { receiptPdfBytes, receiptTable, toBase64 } from '../utils/receiptPdf';
 import { TypedSignature, useSignatoryName } from '../ui/TypedSignature';
 import { openWhatsApp } from '../utils/helpers';
 import { X, Printer, Mail, FileDown, MessageCircle, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
 
 interface PrintableFeeReceiptModalProps {
   transaction: FeeTransaction | null;
@@ -113,7 +114,7 @@ Thank you for choosing ${profile.name}.`;
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label="Fee receipt" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900 print:m-0 print:border-none print:shadow-none print:w-full">
         {/* Top bar (Hidden when printing): the title and Close on the first line, the buttons (small, one line each) under it */}
         <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 print:hidden">
@@ -158,14 +159,14 @@ Thank you for choosing ${profile.name}.`;
             )}
             <button
               onClick={handleDownloadPdf}
-              className="px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg flex items-center gap-1.5 transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               <FileDown className="w-3.5 h-3.5" />
               Download PDF
             </button>
             <button
               onClick={handlePrint}
-              className="px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5 transition-colors shadow-xs"
+              className="ui-btn ui-btn-primary"
             >
               <Printer className="w-3.5 h-3.5" />
               Print
@@ -341,6 +342,6 @@ Thank you for choosing ${profile.name}.`;
           </div>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 };

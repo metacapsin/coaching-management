@@ -5,6 +5,7 @@ import type { Student } from '../../types';
 import { openWhatsApp, fillTemplate } from '../utils/helpers';
 import { lateNotice } from '../utils/parentNotices';
 import { X, Send, MessageSquare, CheckCircle, ShieldAlert } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
 
 interface AttendanceAbsentAlertModalProps {
   isOpen: boolean;
@@ -78,7 +79,7 @@ export const AttendanceAbsentAlertModal: React.FC<AttendanceAbsentAlertModalProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label="Tell the parents" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-2">
@@ -107,7 +108,7 @@ export const AttendanceAbsentAlertModal: React.FC<AttendanceAbsentAlertModalProp
               <p className="text-xs text-emerald-700 max-w-md mx-auto">
                 {sentCount} message{sentCount === 1 ? '' : 's'} sent: they are in the bell and on the Notice Board of the parent login. To send them on WhatsApp too, open Parent Broadcasts, Audit Logs, and press Send now on each one (or use the WhatsApp button next to a student to send it right away).
               </p>
-              <button onClick={onClose} className="mt-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+              <button onClick={onClose} className="ui-btn ui-btn-primary mt-2">
                 Done
               </button>
             </div>
@@ -158,14 +159,14 @@ export const AttendanceAbsentAlertModal: React.FC<AttendanceAbsentAlertModalProp
               <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                 <span className="text-xs text-slate-500">Sends the message to the {entries.length} parent{entries.length === 1 ? '' : 's'}</span>
                 <div className="flex gap-2">
-                  <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors">
+                  <button type="button" onClick={onClose} className="ui-btn ui-btn-secondary">
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleSendAll}
                     disabled={entries.length === 0}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+                    className="ui-btn ui-btn-danger"
                   >
                     <Send className="w-3.5 h-3.5" />
                     Tell All Parents Now
@@ -176,6 +177,6 @@ export const AttendanceAbsentAlertModal: React.FC<AttendanceAbsentAlertModalProp
           )}
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 };

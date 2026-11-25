@@ -40,7 +40,7 @@ export const PrintableIdCardModal: React.FC<PrintableIdCardModalProps> = ({ stud
         </div>
         <button
           onClick={() => window.print()}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5 print:hidden"
+          className="ui-btn ui-btn-primary print:hidden"
         >
           <Printer className="w-4 h-4" />
           Print ID Card

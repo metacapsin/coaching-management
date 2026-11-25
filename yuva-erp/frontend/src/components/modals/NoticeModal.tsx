@@ -76,10 +76,10 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
     >
       <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="notice-title" className="block text-xs font-medium text-slate-700 mb-1">
             Title <span className="text-rose-500">*</span>
           </label>
-          <input
+          <input id="notice-title"
             type="text"
             value={form.title}
             onChange={e => setForm({ ...form, title: e.target.value })}
@@ -90,10 +90,10 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="notice-message" className="block text-xs font-medium text-slate-700 mb-1">
             Message <span className="text-rose-500">*</span>
           </label>
-          <textarea
+          <textarea id="notice-message"
             rows={5}
             value={form.body}
             onChange={e => setForm({ ...form, body: e.target.value })}
@@ -104,8 +104,8 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Who should see it?</label>
-            <Select
+            <label htmlFor="notice-who-should-see-it" className="block text-xs font-medium text-slate-700 mb-1">Who should see it?</label>
+            <Select id="notice-who-should-see-it"
               value={form.audience}
               disabled={!office}
               onChange={e => setForm({ ...form, audience: e.target.value as 'all' | 'batch' | 'teachers' })}
@@ -118,8 +118,8 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
           </div>
           {form.audience === 'batch' && (
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Batch</label>
-              <Select
+              <label htmlFor="notice-batch" className="block text-xs font-medium text-slate-700 mb-1">Batch</label>
+              <Select id="notice-batch"
                 value={form.batchId}
                 onChange={e => setForm({ ...form, batchId: e.target.value })}
                 className={`${inputClass(!!errors.batchId)} bg-white`}
@@ -152,13 +152,13 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+            className="ui-btn ui-btn-secondary"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <Check className="w-4 h-4" />
             {notice ? 'Save Changes' : 'Publish Notice'}

@@ -99,13 +99,13 @@ export const MailSettings: React.FC = () => {
 
       <form onSubmit={connect} className="space-y-3">
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Gmail address (your registered email is filled in)</label>
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="principal@gmail.com" autoComplete="off" required className={inputCls} />
+          <label htmlFor="mailsettings-gmail-address-your-registered" className="block text-xs font-medium text-slate-700 mb-1">Gmail address (your registered email is filled in)</label>
+          <input id="mailsettings-gmail-address-your-registered" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="principal@gmail.com" autoComplete="off" required className={inputCls} />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">App password (16 letters)</label>
+          <label htmlFor="mailsettings-app-password-16-letters" className="block text-xs font-medium text-slate-700 mb-1">App password (16 letters)</label>
           <div className="relative">
-            <input
+            <input id="mailsettings-app-password-16-letters"
               type={show ? 'text' : 'password'}
               value={password}
               onChange={e => setPassword(e.target.value)}
@@ -137,7 +137,7 @@ export const MailSettings: React.FC = () => {
           </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={busy} className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg">
+          <button type="submit" disabled={busy} className="ui-btn ui-btn-primary">
             {busy ? 'Please wait...' : status?.connected ? 'Change Gmail' : 'Connect Gmail'}
           </button>
           <button type="button" onClick={() => void test()} disabled={busy} className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 rounded-lg flex items-center gap-1.5">

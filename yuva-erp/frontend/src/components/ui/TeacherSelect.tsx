@@ -1,5 +1,5 @@
 import { Select } from './Pickers';
-import React from 'react';
+import React, { useId } from 'react';
 import { useAuth } from '../../Context/AuthContext';
 import { sameSubject } from '../utils/parentNotices';
 
@@ -26,10 +26,11 @@ export const TeacherSelect: React.FC<{
   className?: string;
 }> = ({ batchId, subject, value, onChange, label, className }) => {
   const { teachers, suggested } = useTeacherOf(batchId, subject);
+  const box = useId();
   return (
     <div>
-      <label className="block text-xs font-medium text-slate-700 mb-1">{label}</label>
-      <Select value={value} onChange={e => onChange(e.target.value)} className={className || 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500'}>
+      <label htmlFor={box} className="block text-xs font-medium text-slate-700 mb-1">{label}</label>
+      <Select id={box} value={value} onChange={e => onChange(e.target.value)} className={className || 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500'}>
         <option value="">{suggested ? `The teacher of ${suggested.subject}: ${suggested.name}` : 'No teacher (nobody to confirm)'}</option>
         {teachers.map(t => (
           <option key={t.id} value={t.id}>

@@ -82,8 +82,8 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
       <form onSubmit={handleSubmit} className="p-6 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Test code</label>
-            <input
+            <label htmlFor="editexam-test-code" className="block text-xs font-medium text-slate-700 mb-1">Test code</label>
+            <input id="editexam-test-code"
               type="text"
               value={form.code}
               onChange={e => setForm({ ...form, code: e.target.value })}
@@ -92,8 +92,8 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
             {errors.code && <p className="text-xs text-rose-600 mt-1">{errors.code}</p>}
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Batch</label>
-            <Select
+            <label htmlFor="editexam-batch" className="block text-xs font-medium text-slate-700 mb-1">Batch</label>
+            <Select id="editexam-batch"
               value={form.batchId}
               disabled={hasMarks}
               onChange={e => setForm({ ...form, batchId: e.target.value })}
@@ -110,10 +110,10 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="editexam-test-title" className="block text-xs font-medium text-slate-700 mb-1">
             Test title <span className="text-rose-500">*</span>
           </label>
-          <input
+          <input id="editexam-test-title"
             type="text"
             value={form.title}
             onChange={e => setForm({ ...form, title: e.target.value })}
@@ -124,8 +124,8 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Subject(s)</label>
-            <input
+            <label htmlFor="editexam-subject-s" className="block text-xs font-medium text-slate-700 mb-1">Subject(s)</label>
+            <input id="editexam-subject-s"
               type="text"
               value={form.subject}
               onChange={e => setForm({ ...form, subject: e.target.value })}
@@ -134,8 +134,8 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
             {errors.subject && <p className="text-xs text-rose-600 mt-1">{errors.subject}</p>}
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Test date</label>
-            <DateInput
+            <label htmlFor="editexam-test-date" className="block text-xs font-medium text-slate-700 mb-1">Test date</label>
+            <DateInput id="editexam-test-date"
               value={form.date}
               onChange={e => setForm({ ...form, date: e.target.value })}
               className={inputClass(false)}
@@ -145,8 +145,8 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Maximum marks</label>
-            <input
+            <label htmlFor="editexam-maximum-marks" className="block text-xs font-medium text-slate-700 mb-1">Maximum marks</label>
+            <input id="editexam-maximum-marks"
               type="number"
               value={form.maxMarks}
               onChange={e => setForm({ ...form, maxMarks: Number(e.target.value) })}
@@ -155,8 +155,8 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
             {errors.maxMarks && <p className="text-xs text-rose-600 mt-1">{errors.maxMarks}</p>}
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Qualifying cutoff</label>
-            <input
+            <label htmlFor="editexam-qualifying-cutoff" className="block text-xs font-medium text-slate-700 mb-1">Qualifying cutoff</label>
+            <input id="editexam-qualifying-cutoff"
               type="number"
               value={form.passMarks}
               onChange={e => setForm({ ...form, passMarks: Number(e.target.value) })}
@@ -167,8 +167,8 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Syllabus topics (comma separated)</label>
-          <textarea
+          <label htmlFor="editexam-syllabus-topics-comma-separated" className="block text-xs font-medium text-slate-700 mb-1">Syllabus topics (comma separated)</label>
+          <textarea id="editexam-syllabus-topics-comma-separated"
             rows={2}
             value={form.syllabusTopics}
             onChange={e => setForm({ ...form, syllabusTopics: e.target.value })}
@@ -180,13 +180,13 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+            className="ui-btn ui-btn-secondary"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <Check className="w-4 h-4" />
             Save Changes

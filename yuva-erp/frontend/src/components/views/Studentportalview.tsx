@@ -174,7 +174,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
                 <p className="text-[11px] text-rose-700/80 mt-0.5">pending for {user?.isParent ? student.name : 'you'}</p>
               </div>
               {payLink ? (
-                <a href={payLink} target="_blank" rel="noopener noreferrer" className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                <a href={payLink} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-primary">
                   Pay now
                 </a>
               ) : (
@@ -220,7 +220,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           </div>
           <button
             onClick={() => onNavigate('leave')}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shrink-0"
+            className="ui-btn ui-btn-primary shrink-0"
           >
             Ask for leave
           </button>
@@ -314,7 +314,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
               {results.length > 0 && (
                 <button
                   onClick={() => setShowResults(true)}
-                  className="ml-auto px-3 py-1.5 text-[11px] font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg flex items-center gap-1.5"
+                  className="ui-btn ui-btn-secondary ui-btn-sm ml-auto"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print my results

@@ -84,13 +84,14 @@ export const RulesView: React.FC = () => {
         }
       >
         {user?.role === 'admin' && (
-          <div className="inline-flex rounded-lg p-1 bg-slate-100">
+          <div className="ui-tabs">
             {(['teacher', 'student'] as const).map(a => (
               <button
                 key={a}
                 type="button"
                 onClick={() => setAudience(a)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${audience === a ? 'bg-white text-blue-700' : 'text-slate-600 hover:text-slate-900'}`}
+                aria-pressed={audience === a}
+                className="ui-tab"
               >
                 {a === 'teacher' ? 'For teachers' : 'For students & parents'}
               </button>

@@ -113,11 +113,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
       <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="enquiry-student-name" className="block text-xs font-medium text-slate-700 mb-1">
               Student name <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
-              <input
+              <input id="enquiry-student-name"
                 type="text"
                 value={form.name}
                 onChange={e => {
@@ -153,10 +153,10 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
             {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="enquiry-mobile-number" className="block text-xs font-medium text-slate-700 mb-1">
               Mobile number <span className="text-rose-500">*</span>
             </label>
-            <input
+            <input id="enquiry-mobile-number"
               type="text"
               value={form.phone}
               onChange={e => setForm({ ...form, phone: e.target.value })}
@@ -166,8 +166,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
             {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>}
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Parent / guardian name</label>
-            <NameInput
+            <label htmlFor="enquiry-parent-guardian-name" className="block text-xs font-medium text-slate-700 mb-1">Parent / guardian name</label>
+            <NameInput id="enquiry-parent-guardian-name"
               type="text"
               value={form.parentName}
               onChange={e => setForm({ ...form, parentName: e.target.value })}
@@ -175,8 +175,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Email</label>
-            <input
+            <label htmlFor="enquiry-email" className="block text-xs font-medium text-slate-700 mb-1">Email</label>
+            <input id="enquiry-email"
               type="email"
               value={form.email}
               onChange={e => setForm({ ...form, email: e.target.value })}
@@ -188,8 +188,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Class</label>
-            <Select
+            <label htmlFor="enquiry-class" className="block text-xs font-medium text-slate-700 mb-1">Class</label>
+            <Select id="enquiry-class"
               value={form.grade}
               onChange={e => setForm({ ...form, grade: e.target.value })}
               className={`${inputClass(false)} bg-white`}
@@ -202,8 +202,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
             </Select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Interested program</label>
-            <Select
+            <label htmlFor="enquiry-interested-program" className="block text-xs font-medium text-slate-700 mb-1">Interested program</label>
+            <Select id="enquiry-interested-program"
               value={form.interestedCourseId}
               onChange={e => setForm({ ...form, interestedCourseId: e.target.value })}
               className={`${inputClass(false)} bg-white`}
@@ -220,8 +220,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Next follow-up date</label>
-            <DateInput clearable
+            <label htmlFor="enquiry-next-follow-up-date" className="block text-xs font-medium text-slate-700 mb-1">Next follow-up date</label>
+            <DateInput id="enquiry-next-follow-up-date" clearable
               value={form.followUpDate}
               onChange={e => setForm({ ...form, followUpDate: e.target.value })}
               className={inputClass(false)}
@@ -230,8 +230,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
-          <textarea
+          <label htmlFor="enquiry-notes" className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
+          <textarea id="enquiry-notes"
             rows={3}
             value={form.notes}
             onChange={e => setForm({ ...form, notes: e.target.value })}
@@ -244,13 +244,13 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+            className="ui-btn ui-btn-secondary"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <Check className="w-4 h-4" />
             {enquiry ? 'Save Changes' : 'Add Enquiry'}

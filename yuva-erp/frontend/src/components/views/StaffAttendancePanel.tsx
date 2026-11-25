@@ -7,6 +7,7 @@ import type { ExportData } from '../ui/ExportMenu';
 import { toLocalISODate } from '../utils/helpers';
 import { CalendarCheck, Check, Download, Save } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
+import { EmptyState } from '../ui/EmptyState';
 
 const STATUSES: { id: StaffStatus; label: string; on: string }[] = [
   { id: 'present', label: 'Present', on: 'bg-emerald-600 text-white ring-2 ring-emerald-600/30' },
@@ -59,8 +60,8 @@ export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tab
     <div className="space-y-6">
       <PageHeader title="Teacher attendance" subtitle={<>Who came, who took a leave and who was absent. The people come from the <strong>Salaries</strong> tab.</>}>
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
-            <DateInput value={date} onChange={e => setDate(e.target.value)} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+            <label htmlFor="staffattendance-date" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
+            <DateInput id="staffattendance-date" value={date} onChange={e => setDate(e.target.value)} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
           </div>
           <button
             onClick={save}
@@ -75,10 +76,8 @@ export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tab
       {tabs}
 
       {people.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center">
-          <CalendarCheck className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm font-medium text-slate-700">Nobody on the salary list yet</p>
-          <p className="text-xs text-slate-400 mt-1">Add the teachers in the Salaries tab first, then mark their attendance here.</p>
+        <div className="ui-card">
+          <EmptyState icon={CalendarCheck} title="Nobody on the salary list yet" hint="Add the teachers in the Salaries tab first, then mark their attendance here." />
         </div>
       ) : (
         <>

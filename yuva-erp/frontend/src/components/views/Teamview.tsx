@@ -15,6 +15,7 @@ import type { AuthUser, UserRole } from '../../Context/AuthContext';
 import { useInstitute } from '../../Context/InstituteContext';
 import { Users, UserPlus, KeyRound, Trash2, X, Check, AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Copy, RefreshCw, Clock, Layers, History, Plus, User, GraduationCap, FileText, ChevronDown } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
+import { Dialog } from '../ui/Dialog';
 
 // ---------- Helpers ----------
 
@@ -61,7 +62,7 @@ const inputClass =
 
 const ROLE_BADGE: Record<UserRole, string> = {
   super: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  admin: 'bg-purple-50 text-purple-700 border-purple-200',
+  admin: 'bg-blue-50 text-blue-700 border-blue-200',
   teacher: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   student: 'bg-amber-50 text-amber-700 border-amber-200'
 };
@@ -83,15 +84,15 @@ const TeacherShell: React.FC<{
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const doneCount = steps.filter(x => x.done).length;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm">
+    <Dialog label="Add Teacher" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm">
       <div className="relative w-full max-w-5xl bg-slate-50 border border-slate-200 rounded-xl shadow-2xl flex flex-col md:flex-row max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden text-slate-900">
         <aside className="md:w-64 shrink-0 p-5 md:p-6 side-tint text-slate-900 flex md:flex-col gap-4 items-center md:items-stretch">
           <div className="flex md:flex-col items-center md:items-start gap-3 min-w-0">
-            <div className="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-orange-500/15 text-orange-600 ring-1 ring-orange-500/30 flex items-center justify-center text-lg md:text-2xl font-bold shrink-0">
+            <div className="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-blue-500/15 text-blue-600 ring-1 ring-blue-500/30 flex items-center justify-center text-lg md:text-2xl font-bold shrink-0">
               {initials || <UserPlus className="w-6 h-6" />}
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-orange-600">New teacher</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-blue-600">New teacher</p>
               <p className="text-base font-bold leading-tight truncate">{name.trim() || 'Add Teacher'}</p>
               <p className="text-[11px] text-slate-500 mt-0.5">Registered {date}</p>
             </div>
@@ -105,17 +106,17 @@ const TeacherShell: React.FC<{
                     e.preventDefault();
                     document.getElementById(st.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-orange-500/10 transition-colors"
+                  className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-blue-500/10 transition-colors"
                 >
-                  <span className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${st.done ? 'bg-orange-500 text-white' : 'border border-orange-500/50 text-orange-600'}`}>
+                  <span className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${st.done ? 'bg-blue-500 text-white' : 'border border-blue-500/50 text-blue-600'}`}>
                     {st.done ? <Check className="w-3.5 h-3.5" /> : i + 1}
                   </span>
                   <span className={`text-xs font-medium ${st.done ? 'text-slate-900' : 'text-slate-500'}`}>{st.label}</span>
                 </a>
                 {i < steps.length - 1 && (
                   <span aria-hidden="true" className="pointer-events-none absolute left-[14px] top-[32px] h-[26px] w-3 flex flex-col items-center">
-                    <span className={`flex-1 w-0.5 rounded-full ${st.done ? 'bg-orange-500' : 'bg-orange-500/30'}`} />
-                    <ChevronDown className={`w-3.5 h-3.5 -mt-1 ${st.done ? 'text-orange-500' : 'text-orange-500/40'}`} strokeWidth={3} />
+                    <span className={`flex-1 w-0.5 rounded-full ${st.done ? 'bg-blue-500' : 'bg-blue-500/30'}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 -mt-1 ${st.done ? 'text-blue-500' : 'text-blue-500/40'}`} strokeWidth={3} />
                   </span>
                 )}
               </li>
@@ -127,7 +128,7 @@ const TeacherShell: React.FC<{
               <span>{doneCount} / {steps.length}</span>
             </div>
             <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-              <div className="h-full rounded-full bg-orange-500 transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+              <div className="h-full rounded-full bg-blue-500 transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
             </div>
             <p className="text-[11px] text-slate-500 mt-3 leading-snug">The logins of a student and of a parent are made from the student (Dossier).</p>
           </div>
@@ -145,13 +146,13 @@ const TeacherShell: React.FC<{
           <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain scroll-smooth">{children}</div>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 };
 
 const SectionHead: React.FC<{ icon: React.ElementType; title: string; hint?: string; extra?: React.ReactNode }> = ({ icon: Icon, title, hint, extra }) => (
   <div className="flex items-center gap-3 pb-1">
-    <span className="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 flex items-center justify-center shrink-0">
+    <span className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 flex items-center justify-center shrink-0">
       <Icon className="w-4.5 h-4.5" />
     </span>
     <div className="min-w-0">
@@ -171,7 +172,7 @@ const Modal: React.FC<{ title: string; subtitle?: string; onClose: () => void; c
   wide = false,
   aside
 }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+  <Dialog label={title} onEscape={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
     <div className={`relative w-full ${wide ? 'max-w-2xl' : 'max-w-md'} bg-white border border-slate-200 rounded-xl shadow-2xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden text-slate-900`}>
       <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between bg-slate-50 shrink-0">
         <div>
@@ -189,7 +190,7 @@ const Modal: React.FC<{ title: string; subtitle?: string; onClose: () => void; c
       {/* the form scrolls inside the window: the heading stays on top, and the window is never taller than the screen */}
       <div className="p-6 overflow-y-auto overscroll-contain">{children}</div>
     </div>
-  </div>
+  </Dialog>
 );
 
 // Checkbox list of batches (used for teacher assignment)
@@ -254,13 +255,13 @@ const MyDetails: React.FC<{ onDone: (type: 'success' | 'error', text: string) =>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {canName && (
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Name</label>
-            <NameInput value={name} onChange={e => setName(e.target.value)} className={cls} />
+            <label htmlFor="team-name" className="block text-xs font-medium text-slate-700 mb-1">Name</label>
+            <NameInput id="team-name" value={name} onChange={e => setName(e.target.value)} className={cls} />
           </div>
         )}
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Mobile number</label>
-          <input value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" className={cls} />
+          <label htmlFor="team-mobile-number" className="block text-xs font-medium text-slate-700 mb-1">Mobile number</label>
+          <input id="team-mobile-number" value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" className={cls} />
         </div>
       </div>
       {!canName && (
@@ -272,7 +273,7 @@ const MyDetails: React.FC<{ onDone: (type: 'success' | 'error', text: string) =>
         <button
           type="submit"
           disabled={busy}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg"
+          className="ui-btn ui-btn-primary"
         >
           {busy ? 'Saving...' : 'Save my details'}
         </button>
@@ -677,7 +678,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
         {isAdmin && (
           <button
             onClick={openAdd}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary"
           >
             <UserPlus className="w-4 h-4" />
             Add Teacher
@@ -724,7 +725,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
                   </div>
                   <button
                     onClick={() => openReset(u)}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shrink-0"
+                    className="ui-btn ui-btn-primary shrink-0"
                   >
                     Set new password
                   </button>
@@ -763,7 +764,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => openApprove(req)}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1"
+                    className="ui-btn ui-btn-primary"
                   >
                     <Check className="w-3.5 h-3.5" />
                     Approve
@@ -789,7 +790,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               <Users className="w-4 h-4 text-slate-600" />
               <h3 className="text-sm font-semibold text-slate-900">All Accounts ({allMembers.length})</h3>
             </div>
-            <input
+            <input aria-label="Search name or email..."
               value={memberQuery}
               onChange={e => setMemberQuery(e.target.value)}
               placeholder="Search name or email..."
@@ -992,11 +993,12 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               { label: 'Current Password', value: curPw, set: setCurPw, auto: 'current-password' },
               { label: 'New Password', value: newPw, set: setNewPw, auto: 'new-password' },
               { label: 'Confirm New Password', value: confPw, set: setConfPw, auto: 'new-password' }
-            ].map(f => (
+            ].map((f, i) => (
               <div key={f.label}>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{f.label}</label>
+                <label htmlFor={`own-password-${i}`} className="block text-xs font-medium text-slate-700 mb-1">{f.label}</label>
                 {/* each box has its own eye button inside it: show or hide what is typed */}
                 <PasswordInput
+                  id={`own-password-${i}`}
                   autoComplete={f.auto}
                   value={f.value}
                   onChange={e => f.set(e.target.value)}
@@ -1009,7 +1011,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               <button
                 type="submit"
                 disabled={ownBusy}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-lg transition-colors flex items-center gap-1.5"
+                className="ui-btn ui-btn-primary"
               >
                 <Check className="w-4 h-4" />
                 {ownBusy ? 'Updating...' : 'Update Password'}
@@ -1075,44 +1077,44 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             <SectionHead icon={User} title="Personal & contact" hint="Name, phone, email and the address of the teacher" />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">First Name</label>
-                <NameInput type="text" value={aDetails.firstName} onChange={e => setD('firstName', e.target.value)} className={inputClass} />
+                <label htmlFor="team-first-name" className="block text-xs font-medium text-slate-700 mb-1">First Name</label>
+                <NameInput id="team-first-name" type="text" value={aDetails.firstName} onChange={e => setD('firstName', e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Middle Name <span className="text-slate-400 font-normal">(optional)</span></label>
-                <NameInput type="text" value={aDetails.middleName} onChange={e => setD('middleName', e.target.value)} className={inputClass} />
+                <label htmlFor="team-middle-name-optional" className="block text-xs font-medium text-slate-700 mb-1">Middle Name <span className="text-slate-400 font-normal">(optional)</span></label>
+                <NameInput id="team-middle-name-optional" type="text" value={aDetails.middleName} onChange={e => setD('middleName', e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Last Name</label>
-                <NameInput type="text" value={aDetails.lastName} onChange={e => setD('lastName', e.target.value)} className={inputClass} />
+                <label htmlFor="team-last-name" className="block text-xs font-medium text-slate-700 mb-1">Last Name</label>
+                <NameInput id="team-last-name" type="text" value={aDetails.lastName} onChange={e => setD('lastName', e.target.value)} className={inputClass} />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Guardian / Family Name <span className="text-slate-400 font-normal">(optional)</span></label>
-                <NameInput type="text" value={aDetails.guardianName} onChange={e => setD('guardianName', e.target.value)} className={inputClass} />
+                <label htmlFor="team-guardian-family-name-optional" className="block text-xs font-medium text-slate-700 mb-1">Guardian / Family Name <span className="text-slate-400 font-normal">(optional)</span></label>
+                <NameInput id="team-guardian-family-name-optional" type="text" value={aDetails.guardianName} onChange={e => setD('guardianName', e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Date of Birth</label>
-                <DateInput value={aDetails.dateOfBirth} onChange={e => setD('dateOfBirth', e.target.value)} max={toLocalISODate()} className={`${inputClass} bg-white`} />
+                <label htmlFor="team-date-of-birth" className="block text-xs font-medium text-slate-700 mb-1">Date of Birth</label>
+                <DateInput id="team-date-of-birth" value={aDetails.dateOfBirth} onChange={e => setD('dateOfBirth', e.target.value)} max={toLocalISODate()} className={`${inputClass} bg-white`} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Primary Contact Number</label>
+                <label htmlFor="team-primary-contact-number" className="block text-xs font-medium text-slate-700 mb-1">Primary Contact Number</label>
                 <div className="flex">
                   <DialCodePicker country={aDetails.country} onChange={c => setD('country', c)} />
-                  <input type="tel" inputMode="numeric" maxLength={10} value={aPhone} onChange={e => setAPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" className={`${inputClass} rounded-l-none font-mono`} />
+                  <input id="team-primary-contact-number" type="tel" inputMode="numeric" maxLength={10} value={aPhone} onChange={e => setAPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" className={`${inputClass} rounded-l-none font-mono`} />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Alternate Contact Number</label>
+                <label htmlFor="team-alternate-contact-number" className="block text-xs font-medium text-slate-700 mb-1">Alternate Contact Number</label>
                 <div className="flex">
                   <DialCodePicker country={aDetails.country} onChange={c => setD('country', c)} />
-                  <input type="tel" inputMode="numeric" maxLength={10} value={aDetails.alternatePhone} onChange={e => setD('alternatePhone', e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" className={`${inputClass} rounded-l-none font-mono`} />
+                  <input id="team-alternate-contact-number" type="tel" inputMode="numeric" maxLength={10} value={aDetails.alternatePhone} onChange={e => setD('alternatePhone', e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" className={`${inputClass} rounded-l-none font-mono`} />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
-                <input type="email" value={aEmail} onChange={e => setAEmail(e.target.value)} className={inputClass} />
+                <label htmlFor="team-email-address" className="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
+                <input id="team-email-address" type="email" value={aEmail} onChange={e => setAEmail(e.target.value)} className={inputClass} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">{aDetails.country === 'India' ? 'Government ID (Aadhaar card photo)' : 'Government ID (passport or national ID photo)'}</label>
@@ -1161,24 +1163,24 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Residential Address</label>
-              <input type="text" value={aDetails.addressLine} onChange={e => setD('addressLine', e.target.value)} placeholder="House, street, area" className={inputClass} />
+              <label htmlFor="team-residential-address" className="block text-xs font-medium text-slate-700 mb-1">Residential Address</label>
+              <input id="team-residential-address" type="text" value={aDetails.addressLine} onChange={e => setD('addressLine', e.target.value)} placeholder="House, street, area" className={inputClass} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">District / City</label>
-                <NameInput value={aDetails.district} onChange={e => { placeFilled.current = false; setD('district', e.target.value); }} className={inputClass} />
+                <label htmlFor="team-district-city" className="block text-xs font-medium text-slate-700 mb-1">District / City</label>
+                <NameInput id="team-district-city" value={aDetails.district} onChange={e => { placeFilled.current = false; setD('district', e.target.value); }} className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">State / Region</label>
-                <NameInput value={aDetails.state} onChange={e => { placeFilled.current = false; setD('state', e.target.value); }} className={inputClass} />
+                <label htmlFor="team-state-region" className="block text-xs font-medium text-slate-700 mb-1">State / Region</label>
+                <NameInput id="team-state-region" value={aDetails.state} onChange={e => { placeFilled.current = false; setD('state', e.target.value); }} className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{aDetails.country === 'India' ? 'PIN Code' : 'Postal / ZIP Code'}</label>
+                <label htmlFor="team-pin" className="block text-xs font-medium text-slate-700 mb-1">{aDetails.country === 'India' ? 'PIN Code' : 'Postal / ZIP Code'}</label>
                 {aDetails.country === 'India' ? (
-                  <input type="text" inputMode="numeric" maxLength={6} value={aDetails.pin} onChange={e => setPostal(e.target.value.replace(/\D/g, ''))} placeholder="6 digits" className={`${inputClass} font-mono`} />
+                  <input id="team-pin" type="text" inputMode="numeric" maxLength={6} value={aDetails.pin} onChange={e => setPostal(e.target.value.replace(/\D/g, ''))} placeholder="6 digits" className={`${inputClass} font-mono`} />
                 ) : (
-                  <input type="text" maxLength={10} value={aDetails.pin} onChange={e => setPostal(e.target.value.replace(/[^A-Za-z0-9 -]/g, ''))} placeholder="3 to 10 characters" className={`${inputClass} font-mono`} />
+                  <input id="team-pin" type="text" maxLength={10} value={aDetails.pin} onChange={e => setPostal(e.target.value.replace(/[^A-Za-z0-9 -]/g, ''))} placeholder="3 to 10 characters" className={`${inputClass} font-mono`} />
                 )}
                 {postalNote && <p className={`text-[11px] mt-1 ${postalNote.startsWith('The place') ? 'text-amber-600' : 'text-emerald-600'}`}>{postalNote}</p>}
               </div>
@@ -1200,18 +1202,18 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Highest Degree / Qualification</label>
-                  <input type="text" value={aDegrees[0] ?? ''} onChange={e => setADegrees(prev => prev.map((d, i) => (i === 0 ? e.target.value : d)))} placeholder="e.g. B.Sc, M.Sc, B.Ed, M.Tech" className={inputClass} />
+                  <label htmlFor="team-highest-degree-qualification" className="block text-xs font-medium text-slate-700 mb-1">Highest Degree / Qualification</label>
+                  <input id="team-highest-degree-qualification" type="text" value={aDegrees[0] ?? ''} onChange={e => setADegrees(prev => prev.map((d, i) => (i === 0 ? e.target.value : d)))} placeholder="e.g. B.Sc, M.Sc, B.Ed, M.Tech" className={inputClass} />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Subject / Course Joining For</label>
-                  <input type="text" value={aSubject} onChange={e => setASubject(e.target.value)} placeholder="e.g. Mathematics, Physics" className={inputClass} />
+                  <label htmlFor="team-subject-course-joining-for" className="block text-xs font-medium text-slate-700 mb-1">Subject / Course Joining For</label>
+                  <input id="team-subject-course-joining-for" type="text" value={aSubject} onChange={e => setASubject(e.target.value)} placeholder="e.g. Mathematics, Physics" className={inputClass} />
                 </div>
                 {aDegrees.slice(1).map((degree, k) => (
                   <div key={k} className="sm:col-span-2">
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Other Degree / Qualification {k + 2}</label>
+                    <label htmlFor={`team-degree-${k}`} className="block text-xs font-medium text-slate-700 mb-1">Other Degree / Qualification {k + 2}</label>
                     <div className="flex gap-2">
-                      <input type="text" value={degree} onChange={e => setADegrees(prev => prev.map((d, i) => (i === k + 1 ? e.target.value : d)))} placeholder="e.g. B.Ed, Diploma, Ph.D" className={inputClass} />
+                      <input id={`team-degree-${k}`} type="text" value={degree} onChange={e => setADegrees(prev => prev.map((d, i) => (i === k + 1 ? e.target.value : d)))} placeholder="e.g. B.Ed, Diploma, Ph.D" className={inputClass} />
                       <button
                         type="button"
                         onClick={() => setADegrees(prev => prev.filter((_, i) => i !== k + 1))}
@@ -1226,11 +1228,11 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
                 ))}
             </div>
             <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Previous Work History</label>
-                  <textarea rows={3} value={aDetails.workHistory} onChange={e => setD('workHistory', e.target.value)} placeholder="Where the teacher worked before, and for how long" className={inputClass} />
+                  <label htmlFor="team-previous-work-history" className="block text-xs font-medium text-slate-700 mb-1">Previous Work History</label>
+                  <textarea id="team-previous-work-history" rows={3} value={aDetails.workHistory} onChange={e => setD('workHistory', e.target.value)} placeholder="Where the teacher worked before, and for how long" className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Assign Batches</label>
+              <span className="block text-xs font-medium text-slate-700 mb-1">Assign Batches</span>
               <BatchPicker batches={batches} selected={aBatchIds} onChange={setABatchIds} />
             </div>
             </section>
@@ -1238,8 +1240,8 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             <SectionHead icon={FileText} title="Agreement & management terms" hint="Pay, notes and the rules the teacher agrees to" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Remuneration / Honorarium</label>
-                  <Select value={aDetails.payType} onChange={e => setD('payType', e.target.value)} className={`${inputClass} bg-white`}>
+                  <label htmlFor="team-remuneration-honorarium" className="block text-xs font-medium text-slate-700 mb-1">Remuneration / Honorarium</label>
+                  <Select id="team-remuneration-honorarium" value={aDetails.payType} onChange={e => setD('payType', e.target.value)} className={`${inputClass} bg-white`}>
                     <option value="monthly">Monthly salary</option>
                     <option value="per_lecture">Per lecture</option>
                     <option value="per_hour">Per hour</option>
@@ -1247,13 +1249,13 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
                   </Select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Amount</label>
-                  <input type="number" min={0} step="any" value={aDetails.payAmount} onChange={e => setD('payAmount', e.target.value)} placeholder="Agreed amount" className={inputClass} />
+                  <label htmlFor="team-amount" className="block text-xs font-medium text-slate-700 mb-1">Amount</label>
+                  <input id="team-amount" type="number" min={0} step="any" value={aDetails.payAmount} onChange={e => setD('payAmount', e.target.value)} placeholder="Agreed amount" className={inputClass} />
                 </div>
             </div>
             <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Other Terms &amp; Notes</label>
-                  <textarea rows={3} value={aDetails.payNotes} onChange={e => setD('payNotes', e.target.value)} placeholder="Write anything else that was agreed with the teacher: the payment date and how the payment is made, working hours, leave rules, notice period..." className={inputClass} />
+                  <label htmlFor="team-other-terms-amp-notes" className="block text-xs font-medium text-slate-700 mb-1">Other Terms &amp; Notes</label>
+                  <textarea id="team-other-terms-amp-notes" rows={3} value={aDetails.payNotes} onChange={e => setD('payNotes', e.target.value)} placeholder="Write anything else that was agreed with the teacher: the payment date and how the payment is made, working hours, leave rules, notice period..." className={inputClass} />
             </div>
             <label className="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
               <input type="checkbox" checked={aAgree} onChange={e => setAAgree(e.target.checked)} className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 shrink-0" />
@@ -1269,7 +1271,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             <SectionHead icon={KeyRound} title="Login" hint="A temporary password; the teacher chooses an own one at the first sign in" />
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-medium text-slate-700">Temporary Password</label>
+                <label htmlFor="team-temporary-password" className="block text-xs font-medium text-slate-700">Temporary Password</label>
                 <button
                   type="button"
                   onClick={() => setAPassword(generatePassword())}
@@ -1281,6 +1283,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               </div>
               <div className="relative">
                 <input
+                  id="team-temporary-password"
                   type={aShowPw ? 'text' : 'password'}
                   value={aPassword}
                   onChange={e => setAPassword(e.target.value)}
@@ -1289,6 +1292,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
                 <button
                   type="button"
                   onClick={() => setAShowPw(prev => !prev)}
+                  aria-label={aShowPw ? 'Hide password' : 'Show password'}
                   className="absolute right-2.5 top-2.5 p-0.5 text-slate-400 hover:text-slate-700 rounded"
                 >
                   {aShowPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1302,14 +1306,14 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               <button
                 type="button"
                 onClick={closeAdd}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+                className="ui-btn ui-btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={aBusy}
-                className="px-5 py-2.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-xl transition-colors flex items-center gap-1.5"
+                className="ui-btn ui-btn-primary"
               >
                 <UserPlus className="w-4 h-4" />
                 {aBusy ? 'Creating...' : 'Add Teacher'}
@@ -1322,7 +1326,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
       {detailsOf && <TeacherDetailsModal teacher={detailsOf} onClose={() => setDetailsOf(null)} />}
 
       {showRules && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label="Rules and regulations" onEscape={() => setShowRules(false)} className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-3xl max-h-[calc(100dvh-2rem)] flex flex-col bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden text-slate-900">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
               <h2 className="text-lg font-semibold">Rules and regulations</h2>
@@ -1334,12 +1338,12 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               <RulesText />
             </div>
             <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
-              <button onClick={() => setShowRules(false)} className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+              <button onClick={() => setShowRules(false)} className="ui-btn ui-btn-primary">
                 Close
               </button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
 
       {/* Approve teacher request */}
@@ -1354,13 +1358,13 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
           <div className="pt-5 flex justify-end gap-2">
             <button
               onClick={() => setApproveTarget(null)}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               onClick={handleApprove}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <Check className="w-4 h-4" />
               Approve
@@ -1380,13 +1384,13 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
           <div className="pt-5 flex justify-end gap-2">
             <button
               onClick={() => setBatchTarget(null)}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               onClick={handleSaveBatches}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+              className="ui-btn ui-btn-primary"
             >
               Save
             </button>
@@ -1410,7 +1414,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             )}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-medium text-slate-700">New Password</label>
+                <label htmlFor="team-reset-password" className="block text-xs font-medium text-slate-700">New Password</label>
                 <button
                   type="button"
                   onClick={() => setResetPassword(generatePassword())}
@@ -1421,6 +1425,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
                 </button>
               </div>
               <input
+                id="team-reset-password"
                 type="text"
                 value={resetPassword}
                 onChange={e => setResetPassword(e.target.value)}
@@ -1431,14 +1436,14 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               <button
                 type="button"
                 onClick={() => setResetTarget(null)}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+                className="ui-btn ui-btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={resetBusy}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-lg transition-colors flex items-center gap-1.5"
+                className="ui-btn ui-btn-primary"
               >
                 <KeyRound className="w-4 h-4" />
                 {resetBusy ? 'Saving...' : 'Reset Password'}
@@ -1461,13 +1466,13 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
           <div className="pt-5 flex justify-end gap-2">
             <button
               onClick={() => setRemoveTarget(null)}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               onClick={handleRemove}
-              className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-danger"
             >
               <Trash2 className="w-4 h-4" />
               Remove
@@ -1508,7 +1513,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
               </button>
               <button
                 onClick={() => setCredentials(null)}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                className="ui-btn ui-btn-primary"
               >
                 Done
               </button>

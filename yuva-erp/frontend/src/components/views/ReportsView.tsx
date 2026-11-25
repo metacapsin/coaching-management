@@ -326,20 +326,19 @@ export const ReportsView: React.FC = () => {
               colorize: (_col, value) => (typeof value === 'string' ? (value.endsWith('(Loss)') || value === 'Fail' || value === 'Absent' ? 'red' : value.endsWith('(Profit)') || value === 'Pass' ? 'green' : undefined) : undefined)
             })}
           />
-          <button onClick={() => window.print()} className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5">
+          <button onClick={() => window.print()} className="ui-btn ui-btn-primary">
             <Printer className="w-4 h-4" />
             Print
           </button>
       </PageHeader>
 
-      <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit flex-wrap print:hidden">
+      <div className="ui-tabs print:hidden">
         {reports.map(r => (
           <button
             key={r.id}
             onClick={() => setReport(r.id)}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-              report === r.id ? 'bg-white text-blue-700' : 'text-slate-600 hover:text-slate-900'
-            }`}
+            aria-pressed={report === r.id}
+            className="ui-tab"
           >
             {r.label}
           </button>
@@ -397,7 +396,7 @@ export const ReportsView: React.FC = () => {
             <button
               onClick={() => void sendMonthMail()}
               disabled={mailBusy || !mailMonth}
-              className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg"
+              className="ui-btn ui-btn-primary"
             >
               {mailBusy ? 'Sending…' : 'Email to parents'}
             </button>

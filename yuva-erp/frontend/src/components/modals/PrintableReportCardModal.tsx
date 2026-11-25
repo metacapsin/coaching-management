@@ -5,6 +5,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam, Student } from '../../types';
 import { openWhatsApp, rankOf } from '../utils/helpers';
 import { X, Printer, Share2, Award } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
 
 interface PrintableReportCardModalProps {
   exam: Exam | null;
@@ -59,7 +60,7 @@ export const PrintableReportCardModal: React.FC<PrintableReportCardModalProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label="Report card" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900 print:m-0 print:border-none print:shadow-none print:w-full">
         {/* Modal Toolbar (Hidden on print) */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 print:hidden">
@@ -80,7 +81,7 @@ export const PrintableReportCardModal: React.FC<PrintableReportCardModalProps> =
             </button>
             <button
               onClick={handlePrint}
-              className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5 transition-colors shadow-xs"
+              className="ui-btn ui-btn-primary"
             >
               <Printer className="w-3.5 h-3.5" />
               Print Report
@@ -213,6 +214,6 @@ export const PrintableReportCardModal: React.FC<PrintableReportCardModalProps> =
           </div>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 };

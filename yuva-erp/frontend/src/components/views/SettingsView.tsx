@@ -16,6 +16,7 @@ import { formatDateTime } from '../utils/helpers';
 import { resizeLogoToDataUrl } from '../utils/Imageutils';
 import { Settings, Building2, Save, Download, Upload, RefreshCw, Check, Database, Trash2, History, AlertTriangle } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
+import { Dialog } from '../ui/Dialog';
 
 const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 
@@ -141,7 +142,7 @@ export const SettingsView: React.FC = () => {
       <PageHeader title="Institute Settings & Data Management" subtitle="Institute profile, receipt letterhead, session, currency and backup / restore.">
         <button
           onClick={handleSaveProfile}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+          className="ui-btn ui-btn-primary"
         >
           <Save className="w-4 h-4" />
           {saveSuccess ? 'Saved Changes!' : 'Save Configuration'}
@@ -225,9 +226,10 @@ export const SettingsView: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {PROFILE_FIELDS.map(f => (
                 <div key={f.key} className={f.wide ? 'md:col-span-2' : ''}>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">{f.label}</label>
+                  <label htmlFor={`settings-${f.key}`} className="block text-xs font-medium text-slate-700 mb-1">{f.label}</label>
                   {f.key === 'name' || f.key === 'signatoryName' ? (
                     <NameInput
+                      id={`settings-${f.key}`}
                       kind={f.key === 'name' ? 'title' : 'person'}
                       value={(formData as unknown as Record<string, string>)[f.key] ?? ''}
                       onChange={e => setFormData({ ...formData, [f.key]: e.target.value })}
@@ -235,6 +237,7 @@ export const SettingsView: React.FC = () => {
                     />
                   ) : (
                     <input
+                      id={`settings-${f.key}`}
                       type={f.type || 'text'}
                       value={(formData as unknown as Record<string, string>)[f.key] ?? ''}
                       onChange={e => setFormData({ ...formData, [f.key]: e.target.value })}
@@ -248,7 +251,7 @@ export const SettingsView: React.FC = () => {
             <div className="pt-3 border-t border-slate-100 flex justify-end">
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+                className="ui-btn ui-btn-primary"
               >
                 <Check className="w-4 h-4" />
                 Update Institute Profile
@@ -299,7 +302,7 @@ export const SettingsView: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={handleDownload}
-              className="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 disabled:opacity-60 border border-slate-300 rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="ui-btn ui-btn-secondary w-full"
             >
               <Download className="w-4 h-4 text-blue-600" />
               Download Backup File
@@ -371,7 +374,11 @@ export const SettingsView: React.FC = () => {
       </div>
 
       {(restoreTarget || confirmClear) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label={confirmClear ? 'Delete all data?' : 'Restore this backup?'} onEscape={() => {
+                  setRestoreTarget(null);
+                  setRestoreFile(null);
+                  setConfirmClear(false);
+                }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-rose-600" />
@@ -382,10 +389,10 @@ export const SettingsView: React.FC = () => {
                 ? 'Every student, fee record, exam, attendance entry and message will be deleted. Download a backup first if you may need them.'
                 : `All current records will be replaced with the backup "${restoreTarget?.label}". A safety copy of the current data is stored first.`}
             </p>
-            <label className="block text-xs font-medium text-slate-700 mt-4 mb-1">
+            <label htmlFor="settings-type-to-continue" className="block text-xs font-medium text-slate-700 mt-4 mb-1">
               Type <strong className="font-mono">{confirmClear ? 'DELETE' : 'RESTORE'}</strong> to continue
             </label>
-            <input autoFocus value={confirmText} onChange={e => setConfirmText(e.target.value)} className={`${inputCls} font-mono`} />
+            <input id="settings-type-to-continue" autoFocus value={confirmText} onChange={e => setConfirmText(e.target.value)} className={`${inputCls} font-mono`} />
             <div className="pt-5 flex justify-end gap-2">
               <button
                 onClick={() => {
@@ -393,7 +400,7 @@ export const SettingsView: React.FC = () => {
                   setRestoreFile(null);
                   setConfirmClear(false);
                 }}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                className="ui-btn ui-btn-secondary"
               >
                 Cancel
               </button>
@@ -406,13 +413,13 @@ export const SettingsView: React.FC = () => {
                     flash('ok', 'All institute data was deleted.');
                   } else doRestore();
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-40 rounded-lg transition-colors"
+                className="ui-btn ui-btn-danger"
               >
                 {confirmClear ? 'Delete everything' : 'Restore'}
               </button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

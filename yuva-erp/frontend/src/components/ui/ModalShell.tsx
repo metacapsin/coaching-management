@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
+import { Dialog } from './Dialog';
 import { X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -24,32 +25,11 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   width = 'md',
   children
 }) => {
-  // the focus goes into the pop-up (a box that asks for it keeps it) and comes back to the button when the pop-up closes
-  const frame = useRef<HTMLDivElement>(null);
-  const [cameFrom] = useState(() => (typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null)));
-  useEffect(() => {
-    if (frame.current && !frame.current.contains(document.activeElement)) frame.current.focus();
-    return () => {
-      if (cameFrom?.isConnected) cameFrom.focus();
-    };
-  }, [cameFrom]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   return (
-    <div
-      ref={frame}
-      tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto focus:outline-none print:static print:bg-white print:p-0"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
+    <Dialog
+      label={title}
+      onEscape={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto print:static print:bg-white print:p-0"
     >
       <div
         className={`relative w-full ${WIDTH[width]} bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900 print:shadow-none print:border-none print:my-0 print:max-w-none`}
@@ -77,6 +57,6 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         </div>
         {children}
       </div>
-    </div>
+    </Dialog>
   );
 };

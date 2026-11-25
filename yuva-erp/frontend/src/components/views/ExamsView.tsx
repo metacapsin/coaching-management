@@ -11,9 +11,13 @@ import { PrintableAdmitCardModal } from '../modals/PrintableAdmitCardModal';
 import { useAuth } from '../../Context/AuthContext';
 import { DonutChart } from '../ui/HomeBlocks';
 import { canManageInstitute } from '../../Context/Access';
-import { Plus, FileText, Printer, Send, Pencil, Trash2, Ticket } from 'lucide-react';
+import { Plus, FileText, Printer, Send, Pencil, Trash2, Ticket,
+  Award
+} from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
 import { StatStrip } from '../ui/StatStrip';
+import { Dialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
 
 export const ExamsView: React.FC = () => {
   const { exams, students, sendNotification, templates, deleteExam, profile, notifyTest, mayTellAbout, confirmExam } = useInstitute();
@@ -79,7 +83,7 @@ export const ExamsView: React.FC = () => {
     .sort((a, b) => (a.isGraded === b.isGraded ? b.score - a.score : a.isGraded ? -1 : 1));
 
   // all the tests together (a mark of an absent student is not counted)
-  const SUBJECT_COLORS = ['#2563eb', '#10b981', '#3b82f6', '#1d4ed8', '#f59e0b', '#ef4444'];
+  const SUBJECT_COLORS = ['#1e40af', '#2563eb', '#60a5fa', '#93c5fd', '#475569', '#94a3b8'];
   const { overall, subjectStats, topStudents } = (() => {
     let n = 0;
     let sum = 0;
@@ -193,7 +197,7 @@ export const ExamsView: React.FC = () => {
       <PageHeader title="Exams & Reports" subtitle="Tests, marks, ranks and report cards.">
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+          className="ui-btn ui-btn-primary"
         >
           <Plus className="w-4 h-4" />
           Schedule New Exam
@@ -213,7 +217,7 @@ export const ExamsView: React.FC = () => {
           />
 
           {overall.n > 0 && (
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <div className="bg-white rounded-xl border border-slate-200 p-5">
                 <h2 className="text-sm font-bold text-slate-900">Subject performance</h2>
                 <div className="mt-4 flex items-center gap-6 flex-wrap justify-center sm:justify-start">
@@ -234,7 +238,7 @@ export const ExamsView: React.FC = () => {
                 <ul className="mt-3 divide-y divide-slate-100">
                   {topStudents.map((t, i) => (
                     <li key={t.id} className="py-2.5 flex items-center gap-3">
-                      <span className={`w-6 text-center text-xs font-bold ${i === 0 ? 'text-amber-500' : 'text-slate-400'}`}>{i + 1}</span>
+                      <span className={`w-6 text-center text-xs font-bold ${i === 0 ? 'text-amber-700' : 'text-slate-400'}`}>{i + 1}</span>
                       <div className="w-8 h-8 shrink-0 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center">
                         {t.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                       </div>
@@ -260,7 +264,7 @@ export const ExamsView: React.FC = () => {
             <span>Tests & Mock Exams ({exams.length})</span>
           </div>
           {exams.length > 3 && (
-            <input
+            <input aria-label="Search tests..."
               value={examQuery}
               onChange={e => setExamQuery(e.target.value)}
               placeholder="Search tests..."
@@ -331,7 +335,7 @@ export const ExamsView: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => setAdmitExam(currentExam)}
-                    className="px-3 py-1.5 text-xs font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-lg transition-colors flex items-center gap-1.5"
+                    className="px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors flex items-center gap-1.5"
                   >
                     <Ticket className="w-3.5 h-3.5" />
                     Admit Cards
@@ -375,7 +379,7 @@ export const ExamsView: React.FC = () => {
                         setTimeout(() => setTestNotice(null), 6000);
                       }}
                       title="Yes, I take this test on this date"
-                      className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
+                      className="ui-btn ui-btn-primary"
                     >
                       Confirm: I take this test on {formatDate(currentExam.date)}
                     </button>
@@ -458,9 +462,7 @@ export const ExamsView: React.FC = () => {
               </div>
 
               {rankedStudents.length === 0 ? (
-                <div className="p-12 text-center text-slate-400 text-xs">
-                  No students in this batch yet.
-                </div>
+                <EmptyState icon={Award} title="No students in this batch yet." />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
@@ -565,14 +567,14 @@ export const ExamsView: React.FC = () => {
       {admitExam && <PrintableAdmitCardModal exam={admitExam} onClose={() => setAdmitExam(null)} />}
 
       {deletingExam && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <Dialog label="Delete this test?" onEscape={() => setDeletingExam(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
             <h2 className="text-lg font-semibold">Delete this test?</h2>
             <p className="text-sm text-slate-600 mt-2">
               <strong>{deletingExam.title}</strong> and all {Object.keys(deletingExam.results).length} marks entered for it will be deleted.
             </p>
             <div className="pt-5 flex justify-end gap-2">
-              <button onClick={() => setDeletingExam(null)} className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+              <button onClick={() => setDeletingExam(null)} className="ui-btn ui-btn-secondary">
                 Cancel
               </button>
               <button
@@ -581,14 +583,14 @@ export const ExamsView: React.FC = () => {
                   setSelectedExamId('');
                   setDeletingExam(null);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg flex items-center gap-1.5"
+                className="ui-btn ui-btn-danger"
               >
                 <Trash2 className="w-4 h-4" />
                 Delete
               </button>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
 
       <PrintableReportCardModal

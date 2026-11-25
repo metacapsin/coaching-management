@@ -7,6 +7,7 @@ import type { PaymentMethod, FeeTransaction } from '../../types';
 import { openWhatsApp, toLocalISODate } from '../utils/helpers';
 import { PAYMENT_MODES, receiptWhatsAppMessage } from '../utils/receiptPdf';
 import { X, CreditCard, Check, AlertCircle, MessageCircle } from 'lucide-react';
+import { Dialog } from '../ui/Dialog';
 
 interface RecordPaymentModalProps {
   isOpen: boolean;
@@ -124,7 +125,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <Dialog label="Fee Received from Parent" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900">
         <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-2">
@@ -156,8 +157,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Student whose fee the parent paid</label>
-            <Select
+            <label htmlFor="recordpayment-student-whose-fee-the" className="block text-xs font-medium text-slate-700 mb-1">Student whose fee the parent paid</label>
+            <Select id="recordpayment-student-whose-fee-the"
               value={studentId}
               onChange={e => {
                 setStudentId(e.target.value);
@@ -200,8 +201,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           )}
 
           <div>
-            <div className="flex justify-between items-center mb-1">
-              <label className="block text-xs font-medium text-slate-700">Amount paid by the parent ({profile.currencySymbol})</label>
+            <div className="flex flex-wrap justify-between items-center gap-1 mb-1">
+              <label htmlFor="payment-amount" className="block text-xs font-medium text-slate-700">Amount paid by the parent ({profile.currencySymbol})</label>
               {currentBalance > 0 && amount !== currentBalance && (
                 <button type="button" onClick={() => setAmount(currentBalance)} className="text-[11px] text-blue-600 hover:underline">
                   Use the full pending fee ({profile.currencySymbol}{currentBalance.toLocaleString()})
@@ -209,6 +210,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               )}
             </div>
             <input
+              id="payment-amount"
               type="number"
               min={0}
               placeholder="0"
@@ -223,8 +225,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">How did the parent pay?</label>
-              <Select
+              <label htmlFor="recordpayment-how-did-the-parent" className="block text-xs font-medium text-slate-700 mb-1">How did the parent pay?</label>
+              <Select id="recordpayment-how-did-the-parent"
                 value={paymentMethod}
                 onChange={e => setPaymentMethod(e.target.value as PaymentMethod)}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -238,8 +240,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Date received</label>
-              <DateInput
+              <label htmlFor="recordpayment-date-received" className="block text-xs font-medium text-slate-700 mb-1">Date received</label>
+              <DateInput id="recordpayment-date-received"
                 value={date}
                 onChange={e => setDate(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -248,10 +250,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="recordpayment-field" className="block text-xs font-medium text-slate-700 mb-1">
               {paymentMethod === 'Cash' ? 'Note of the cash (optional)' : paymentMethod === 'Cheque' ? 'Cheque number' : 'Transaction Ref / UTR number'}
             </label>
-            <input
+            <input id="recordpayment-field"
               type="text"
               placeholder={paymentMethod === 'Cash' ? 'e.g. given by the mother at the counter' : paymentMethod === 'Cheque' ? 'e.g. Cheque #88219' : 'e.g. UPI/2026/091244'}
               value={referenceNo}
@@ -261,8 +263,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Remarks (optional)</label>
-            <input
+            <label htmlFor="recordpayment-remarks-optional" className="block text-xs font-medium text-slate-700 mb-1">Remarks (optional)</label>
+            <input id="recordpayment-remarks-optional"
               type="text"
               placeholder="e.g. Term 2 installment cleared"
               value={notes}
@@ -288,6 +290,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             </label>
             {emailToParent && !parentHasEmail && (
               <input
+                aria-label="Parent email"
                 type="email"
                 value={parentEmailText}
                 onChange={e => {
@@ -300,11 +303,11 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
@@ -320,7 +323,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-3.5 py-2 text-sm font-medium whitespace-nowrap text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-primary"
             >
               <Check className="w-4 h-4" />
               Generate Receipt
@@ -328,6 +331,6 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Dialog>
   );
 };

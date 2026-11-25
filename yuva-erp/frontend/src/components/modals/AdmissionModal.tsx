@@ -12,6 +12,7 @@ import { StudentLoginCard, generatePassword } from './StudentLoginCard';
 import { PasswordInput } from '../ui/PasswordInput';
 import { AdmissionDocuments, noDocuments, pickedDocuments, uploadAdmissionDocuments } from './AdmissionDocuments';
 import { flushPending, sendStudentRules } from '../utils/api';
+import { Dialog } from '../ui/Dialog';
 
 // Details that are already known (for example from an enquiry)
 export interface AdmissionPrefill {
@@ -103,7 +104,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
   // The admission is saved: offer the student's login before closing
   if (created) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+      <Dialog label="Student admitted" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
         <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900">
           <div className="px-6 py-5 border-b border-slate-200 bg-emerald-50 flex items-center gap-3">
             <span className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center">
@@ -132,13 +133,13 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </p>
             )}
             <div className="flex justify-end">
-              <button onClick={onClose} className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+              <button onClick={onClose} className="ui-btn ui-btn-primary">
                 Done
               </button>
             </div>
           </div>
         </div>
-      </div>
+      </Dialog>
     );
   }
 
@@ -339,15 +340,15 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm overflow-y-auto">
+    <Dialog label="New Student Admission" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm overflow-y-auto">
       <div className="relative w-full max-w-5xl bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl my-4 overflow-hidden text-slate-900 flex flex-col md:flex-row">
         <aside className="md:w-64 shrink-0 p-5 md:p-6 side-tint text-slate-900 flex md:flex-col gap-4 items-center md:items-stretch">
           <div className="flex md:flex-col items-center md:items-start gap-3 min-w-0">
-            <div className="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-orange-500/15 text-orange-600 ring-1 ring-orange-500/30 flex items-center justify-center text-lg md:text-2xl font-bold shrink-0">
+            <div className="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-blue-500/15 text-blue-600 ring-1 ring-blue-500/30 flex items-center justify-center text-lg md:text-2xl font-bold shrink-0">
               {sideInitials || <UserPlus className="w-6 h-6" />}
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-orange-600">New admission</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-blue-600">New admission</p>
               <p className="text-base font-bold leading-tight truncate">{sideName || 'New Student'}</p>
               <p className="text-[11px] text-slate-500 mt-0.5">{formatDate(toLocalISODate())}</p>
             </div>
@@ -361,17 +362,17 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                     e.preventDefault();
                     document.getElementById(st.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-orange-500/10 transition-colors"
+                  className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-blue-500/10 transition-colors"
                 >
-                  <span className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${st.done ? 'bg-orange-500 text-white' : 'border border-orange-500/50 text-orange-600'}`}>
+                  <span className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${st.done ? 'bg-blue-500 text-white' : 'border border-blue-500/50 text-blue-600'}`}>
                     {st.done ? <Check className="w-3.5 h-3.5" /> : i + 1}
                   </span>
                   <span className={`text-xs font-medium ${st.done ? 'text-slate-900' : 'text-slate-500'}`}>{st.label}</span>
                 </a>
                 {i < sideSteps.length - 1 && (
                   <span aria-hidden="true" className="pointer-events-none absolute left-[14px] top-[32px] h-[26px] w-3 flex flex-col items-center">
-                    <span className={`flex-1 w-0.5 rounded-full ${st.done ? 'bg-orange-500' : 'bg-orange-500/30'}`} />
-                    <ChevronDown className={`w-3.5 h-3.5 -mt-1 ${st.done ? 'text-orange-500' : 'text-orange-500/40'}`} strokeWidth={3} />
+                    <span className={`flex-1 w-0.5 rounded-full ${st.done ? 'bg-blue-500' : 'bg-blue-500/30'}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 -mt-1 ${st.done ? 'text-blue-500' : 'text-blue-500/40'}`} strokeWidth={3} />
                   </span>
                 )}
               </li>
@@ -383,7 +384,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               <span>{sideSteps.filter(x => x.done).length} / {sideSteps.length}</span>
             </div>
             <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-              <div className="h-full rounded-full bg-orange-500 transition-all" style={{ width: `${(sideSteps.filter(x => x.done).length / sideSteps.length) * 100}%` }} />
+              <div className="h-full rounded-full bg-blue-500 transition-all" style={{ width: `${(sideSteps.filter(x => x.done).length / sideSteps.length) * 100}%` }} />
             </div>
             <p className="text-[11px] text-slate-500 mt-3 leading-snug">Enroll the candidate, choose the batch, set the fee and the first receipt.</p>
           </div>
@@ -447,7 +448,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors"
+                      className="ui-btn ui-btn-secondary"
                     >
                       {formData.photoUrl ? 'Change Photo' : 'Upload Student Photo'}
                     </button>
@@ -485,10 +486,11 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                   ['lastName', 'Last Name', 'e.g. Gupta', true]
                 ] as const).map(([key, label, placeholder, required]) => (
                   <div key={key}>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label htmlFor={`admission-${key}`} className="block text-xs font-medium text-slate-700 mb-1">
                       {label} {required && <span className="text-rose-500">*</span>}
                     </label>
                     <NameInput
+                      id={`admission-${key}`}
                       type="text"
                       placeholder={placeholder}
                       value={formData[key]}
@@ -503,10 +505,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="admission-student-mobile-whatsapp" className="block text-xs font-medium text-slate-700 mb-1">
                   Student Mobile / WhatsApp <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <input id="admission-student-mobile-whatsapp"
                   type="text"
                   placeholder="10-digit mobile number" inputMode="numeric"
                   value={formData.phone}
@@ -519,8 +521,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Student Email {makeLogin && <span className="text-rose-500">*</span>}</label>
-                <input
+                <label htmlFor="admission-student-email" className="block text-xs font-medium text-slate-700 mb-1">Student Email {makeLogin && <span className="text-rose-500">*</span>}</label>
+                <input id="admission-student-email"
                   type="email"
                   placeholder="student@example.com"
                   value={formData.email}
@@ -538,7 +540,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                 {makeLogin && (
                   <div className="mt-2 max-w-sm">
                     <div className="flex gap-2">
-                      <PasswordInput value={loginPassword} onChange={e => setLoginPassword(e.target.value)} autoComplete="new-password" className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
+                      <PasswordInput aria-label="Temporary password of the student" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} autoComplete="new-password" className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
                       <button type="button" onClick={() => setLoginPassword(generatePassword())} className="px-2.5 text-[11px] font-medium text-blue-600 hover:bg-blue-100 rounded-lg">New</button>
                     </div>
                     {errors.loginPassword && <p className="text-xs text-rose-600 mt-1">{errors.loginPassword}</p>}
@@ -548,8 +550,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Current Academic Class</label>
-                <Select
+                <label htmlFor="admission-current-academic-class" className="block text-xs font-medium text-slate-700 mb-1">Current Academic Class</label>
+                <Select id="admission-current-academic-class"
                   value={formData.grade}
                   onChange={e => setFormData({ ...formData, grade: e.target.value })}
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -563,8 +565,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Date of birth (optional)</label>
-                <DateInput clearable
+                <label htmlFor="admission-date-of-birth-optional" className="block text-xs font-medium text-slate-700 mb-1">Date of birth (optional)</label>
+                <DateInput id="admission-date-of-birth-optional" clearable
                   value={formData.dateOfBirth}
                   onChange={e => setFormData({ ...formData, dateOfBirth: e.target.value })}
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -586,10 +588,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="admission-parent-guardian-name" className="block text-xs font-medium text-slate-700 mb-1">
                   Parent / Guardian Name <span className="text-rose-500">*</span>
                 </label>
-                <NameInput
+                <NameInput id="admission-parent-guardian-name"
                   type="text"
                   placeholder="e.g. Ramesh Gupta"
                   value={formData.parentName}
@@ -602,10 +604,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="admission-parent-whatsapp-phone" className="block text-xs font-medium text-slate-700 mb-1">
                   Parent WhatsApp / Phone <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <input id="admission-parent-whatsapp-phone"
                   type="text"
                   placeholder="10-digit mobile number" inputMode="numeric"
                   value={formData.parentPhone}
@@ -618,10 +620,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="admission-parent-email" className="block text-xs font-medium text-slate-700 mb-1">
                   Parent Email {makeParentLogin && <span className="text-rose-500">*</span>}
                 </label>
-                <input
+                <input id="admission-parent-email"
                   type="email"
                   placeholder="parent@example.com"
                   value={formData.parentEmail}
@@ -636,11 +638,11 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               {/* the password sits beside the parent's email */}
               {makeParentLogin ? (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="admission-parent-password" className="block text-xs font-medium text-slate-700 mb-1">
                     Parent Password <span className="text-rose-500">*</span>
                   </label>
                   <div className="flex gap-2">
-                    <PasswordInput
+                    <PasswordInput id="admission-parent-password"
                       value={parentPassword}
                       onChange={e => setParentPassword(e.target.value)}
                       autoComplete="new-password"
@@ -668,8 +670,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">Residential Address</label>
-                <input
+                <label htmlFor="admission-residential-address" className="block text-xs font-medium text-slate-700 mb-1">Residential Address</label>
+                <input id="admission-residential-address"
                   type="text"
                   placeholder="Apartment, Street, City, Pincode"
                   value={formData.address}
@@ -687,8 +689,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Selected Program</label>
-                <Select
+                <label htmlFor="admission-selected-program" className="block text-xs font-medium text-slate-700 mb-1">Selected Program</label>
+                <Select id="admission-selected-program"
                   value={newProgram ? '__new' : formData.courseId}
                   onChange={e => {
                     setQuickError('');
@@ -710,10 +712,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="admission-batch-assignment" className="block text-xs font-medium text-slate-700 mb-1">
                   Batch Assignment <span className="text-rose-500">*</span>
                 </label>
-                <Select
+                <Select id="admission-batch-assignment"
                   value={newBatch ? '__new' : formData.batchId}
                   onChange={e => {
                     setQuickError('');
@@ -741,8 +743,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               {newProgram && (
                 <div className="md:col-span-2 p-3.5 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                   <div className="sm:col-span-1">
-                    <label className="block text-xs font-medium text-slate-700 mb-1">New program name</label>
-                    <NameInput kind="title"
+                    <label htmlFor="admission-new-program-name" className="block text-xs font-medium text-slate-700 mb-1">New program name</label>
+                    <NameInput id="admission-new-program-name" kind="title"
                       autoFocus
                       value={newProgram.name}
                       onChange={e => setNewProgram({ ...newProgram, name: e.target.value })}
@@ -751,8 +753,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Standard fee</label>
-                    <input
+                    <label htmlFor="admission-standard-fee" className="block text-xs font-medium text-slate-700 mb-1">Standard fee</label>
+                    <input id="admission-standard-fee"
                       type="number"
                       min="0"
                       value={newProgram.fee}
@@ -761,10 +763,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                     />
                   </div>
                   <div className="flex gap-2">
-                    <button type="button" onClick={saveNewProgram} className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                    <button type="button" onClick={saveNewProgram} className="ui-btn ui-btn-primary">
                       Save program
                     </button>
-                    <button type="button" onClick={() => { setNewProgram(null); setQuickError(''); }} className="px-3 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+                    <button type="button" onClick={() => { setNewProgram(null); setQuickError(''); }} className="ui-btn ui-btn-secondary">
                       Cancel
                     </button>
                   </div>
@@ -774,8 +776,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               {newBatch && (
                 <div className="md:col-span-2 p-3.5 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">New batch name</label>
-                    <NameInput kind="title"
+                    <label htmlFor="admission-new-batch-name" className="block text-xs font-medium text-slate-700 mb-1">New batch name</label>
+                    <NameInput id="admission-new-batch-name" kind="title"
                       autoFocus
                       value={newBatch.name}
                       onChange={e => setNewBatch({ ...newBatch, name: e.target.value })}
@@ -784,10 +786,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                     />
                   </div>
                   <div className="flex gap-2">
-                    <button type="button" onClick={saveNewBatch} className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                    <button type="button" onClick={saveNewBatch} className="ui-btn ui-btn-primary">
                       Save batch
                     </button>
-                    <button type="button" onClick={() => { setNewBatch(null); setQuickError(''); }} className="px-3 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+                    <button type="button" onClick={() => { setNewBatch(null); setQuickError(''); }} className="ui-btn ui-btn-secondary">
                       Cancel
                     </button>
                   </div>
@@ -806,9 +808,9 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Standard Tuition Fee</label>
+                <label htmlFor="admission-standard-tuition-fee" className="block text-xs font-medium text-slate-700 mb-1">Standard Tuition Fee</label>
                 <div className="relative">
-                  <input
+                  <input id="admission-standard-tuition-fee"
                     type="number"
                     value={formData.totalFees}
                     onChange={e => setFormData({ ...formData, totalFees: Number(e.target.value) })}
@@ -818,9 +820,9 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Scholarship / Concession</label>
+                <label htmlFor="admission-scholarship-concession" className="block text-xs font-medium text-slate-700 mb-1">Scholarship / Concession</label>
                 <div className="relative">
-                  <input
+                  <input id="admission-scholarship-concession"
                     type="number"
                     value={formData.discount}
                     onChange={e => setFormData({ ...formData, discount: Number(e.target.value) })}
@@ -838,8 +840,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
             </div>
 
             <div className="mb-4 max-w-xs">
-              <label className="block text-xs font-medium text-slate-700 mb-1">Next installment due date</label>
-              <DateInput clearable
+              <label htmlFor="admission-next-installment-due-date" className="block text-xs font-medium text-slate-700 mb-1">Next installment due date</label>
+              <DateInput id="admission-next-installment-due-date" clearable
                 value={formData.nextDueDate}
                 onChange={e => setFormData({ ...formData, nextDueDate: e.target.value })}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -864,8 +866,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
               {formData.collectInitialPayment && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-white p-3 rounded-lg border border-slate-200">
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Deposit Amount</label>
-                    <input
+                    <label htmlFor="admission-deposit-amount" className="block text-xs font-medium text-slate-600 mb-1">Deposit Amount</label>
+                    <input id="admission-deposit-amount"
                       type="number"
                       value={formData.initialAmount}
                       onChange={e => setFormData({ ...formData, initialAmount: Number(e.target.value) })}
@@ -874,8 +876,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Payment Mode</label>
-                    <Select
+                    <label htmlFor="admission-payment-mode" className="block text-xs font-medium text-slate-600 mb-1">Payment Mode</label>
+                    <Select id="admission-payment-mode"
                       value={formData.initialMethod}
                       onChange={e => setFormData({ ...formData, initialMethod: e.target.value as PaymentMethod })}
                       className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
@@ -889,8 +891,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Transaction Ref / Cheque No</label>
-                    <input
+                    <label htmlFor="admission-transaction-ref-cheque-no" className="block text-xs font-medium text-slate-600 mb-1">Transaction Ref / Cheque No</label>
+                    <input id="admission-transaction-ref-cheque-no"
                       type="text"
                       placeholder="e.g. UPI/2026/88421"
                       value={formData.initialRef}
@@ -905,10 +907,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
 
           {/* Section 5: Internal Academic Notes */}
           <div id="ssec-5" className="neon-card rounded-2xl border border-slate-200 bg-white p-5 scroll-mt-2">
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="admission-internal-counselor-academic-notes" className="block text-xs font-medium text-slate-700 mb-1">
               Internal Counselor / Academic Notes
             </label>
-            <textarea
+            <textarea id="admission-internal-counselor-academic-notes"
               rows={2}
               placeholder="e.g. Target IIT Bombay, scored 98% in 10th Maths, needs morning doubt clearance session."
               value={formData.notes}
@@ -946,13 +948,13 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-colors flex items-center gap-2"
+              className="ui-btn ui-btn-primary"
             >
               <Check className="w-4 h-4" />
               Complete Admission
@@ -961,6 +963,6 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
         </form>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 };

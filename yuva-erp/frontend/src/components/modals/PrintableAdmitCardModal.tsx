@@ -23,7 +23,7 @@ export const PrintableAdmitCardModal: React.FC<PrintableAdmitCardModalProps> = (
       title="Admit Cards"
       subtitle={`${exam.title} · ${plural(list.length, 'student')}`}
       icon={Ticket}
-      iconClass="bg-violet-600"
+      iconClass="bg-blue-600"
       width="xl"
       onClose={onClose}
     >
@@ -32,7 +32,7 @@ export const PrintableAdmitCardModal: React.FC<PrintableAdmitCardModalProps> = (
         <button
           onClick={() => window.print()}
           disabled={list.length === 0}
-          className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg flex items-center gap-1.5"
+          className="ui-btn ui-btn-primary"
         >
           <Printer className="w-4 h-4" />
           Print
