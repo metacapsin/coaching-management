@@ -31,18 +31,26 @@ type Item = {
   tab: TabId; // the page of this message (a notice, the Notice Board; a request to confirm, the page with the Confirm button)
 };
 
+// a colour says something only: red = absent, amber = waits for somebody, blue = information
+const TONE = {
+  danger: 'bg-ui-danger-soft text-ui-danger',
+  warning: 'bg-ui-warning-soft text-ui-warning',
+  info: 'bg-ui-info-soft text-ui-info',
+  plain: 'bg-ui-fill text-ui-text-2'
+};
+
 const LOG_LABEL: Record<string, [string, string]> = {
-  attendance_absent: ['Absent', 'bg-rose-100 text-rose-700'],
-  attendance_late: ['Late', 'bg-amber-100 text-amber-700'],
-  leave: ['Leave', 'bg-indigo-100 text-indigo-700'],
-  fee_due: ['Fee due', 'bg-amber-100 text-amber-700'],
-  exam_result: ['Result', 'bg-blue-100 text-blue-700'],
-  schedule_change: ['Schedule', 'bg-indigo-100 text-indigo-700'],
-  general_announcement: ['Message', 'bg-slate-100 text-slate-700'],
-  new_student: ['New student', 'bg-emerald-100 text-emerald-700'],
-  new_teacher: ['New teacher', 'bg-teal-100 text-teal-700'],
-  homework: ['Homework', 'bg-violet-100 text-violet-700'],
-  test_notice: ['Test', 'bg-orange-100 text-orange-700']
+  attendance_absent: ['Absent', TONE.danger],
+  attendance_late: ['Late', TONE.warning],
+  leave: ['Leave', TONE.info],
+  fee_due: ['Fee due', TONE.warning],
+  exam_result: ['Result', TONE.info],
+  schedule_change: ['Schedule', TONE.info],
+  general_announcement: ['Message', TONE.plain],
+  new_student: ['New student', TONE.info],
+  new_teacher: ['New teacher', TONE.info],
+  homework: ['Homework', TONE.info],
+  test_notice: ['Test', TONE.info]
 };
 
 const logTime = (ts: string) => new Date(ts.replace(' ', 'T')).getTime() || 0;
@@ -78,7 +86,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
         id: a.id,
         kind: 'notice' as const,
         label: a.audience === 'all' ? 'Everybody' : a.audience === 'teachers' ? 'Teachers' : a.batchName || 'Batch',
-        tone: 'bg-blue-100 text-blue-700',
+        tone: TONE.info,
         title: a.title,
         body: a.body,
         time: new Date(a.createdAt).getTime() || 0,
@@ -92,7 +100,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
       // a parent gets the messages written for the parent; a student the ones written for the student (homework, tests)
       if (role === 'student' && (l.channel === 'app' || (user?.isParent ? l.channel === 'student' : l.channel !== 'student'))) continue;
       if (role !== 'admin' && role !== 'teacher' && role !== 'student') continue;
-      const [label, tone] = LOG_LABEL[l.type] ?? ['Message', 'bg-slate-100 text-slate-700'];
+      const [label, tone] = LOG_LABEL[l.type] ?? ['Message', TONE.plain];
       list.push({
         id: l.id,
         kind: 'log',
@@ -115,7 +123,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
           id: `confirm-${e.id}`,
           kind: 'confirm',
           label: 'Please confirm',
-          tone: 'bg-rose-100 text-rose-700',
+          tone: TONE.warning,
           title: `${e.subject} test on ${formatDateTime(e.date)}`.replace(/, \d\d:\d\d.*$/, ''),
           body: `The principal made the test "${e.title}" for ${e.batchName}. Please confirm the date on the Exams page.`,
           time: now,
@@ -129,7 +137,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
           id: `confirm-${m.id}`,
           kind: 'confirm',
           label: 'Please confirm',
-          tone: 'bg-rose-100 text-rose-700',
+          tone: TONE.warning,
           title: `${m.subject} homework: ${m.title}`,
           body: `The principal made this homework for ${m.batchName}. Please confirm it on the Study Material page.`,
           time: now,
@@ -146,7 +154,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
           id: `leave-${l.id}`,
           kind: 'leave',
           label: l.role === 'teacher' ? 'Teacher leave' : 'Leave request',
-          tone: 'bg-indigo-100 text-indigo-700',
+          tone: TONE.warning,
           title: `${l.role === 'teacher' ? 'Teacher ' : ''}${l.studentName} wants leave on ${leaveDates(l)}`,
           body: l.reason,
           time: new Date(l.createdAt).getTime() || 0,
@@ -201,6 +209,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
         className="relative p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
         title="Notifications"
         aria-label="Notifications"
+        aria-expanded={open}
       >
         <Bell className="w-5 h-5" />
         {unread > 0 && (

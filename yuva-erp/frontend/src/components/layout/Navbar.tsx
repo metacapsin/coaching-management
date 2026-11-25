@@ -171,9 +171,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-[#ffffff]/90 dark:bg-[#0f172a]/90 backdrop-blur border-b border-slate-200 print:hidden">
+    <header className="sticky top-0 z-30 bg-ui-sidebar border-b border-ui-border print:hidden">
       {/* (on a very narrow screen the bar makes a second row for the search, and the buttons wrap: nothing sits on top of another) */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:px-6 lg:px-8 py-2 min-h-16">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 md:px-5 lg:px-6 py-2 min-h-16">
         {/* Global student search. It always fills the free space of the bar (so there is never a blank gap): with enough room it is the search box (as on a
             computer); with too little room to type in (a small phone) it is the same pill with only the magnifier, and pressed it opens the box in a row below. */}
         <div ref={wrapRef} className={`min-w-0 flex justify-end ${!canManage ? 'hidden' : mobileSearch ? 'order-last basis-full w-full' : 'flex-1 max-w-xl'}`}>
@@ -183,7 +183,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileSearch(true)}
             aria-label="Search a student"
             title="Search a student"
-            className="w-full max-w-xl flex items-center justify-center py-2 text-slate-500 bg-slate-100/80 hover:bg-slate-200/80 rounded-lg transition-colors"
+            className="w-full max-w-xl min-h-10 flex items-center justify-center text-ui-text-2 bg-ui-fill hover:text-ui-text rounded-lg transition-colors"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -205,7 +205,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               if (mobileSearch) setTimeout(() => !inputRef.current?.value && setMobileSearch(false), 200);
             }}
             onKeyDown={handleSearchKeyDown}
-            className={`w-full ${snug ? 'pl-8 pr-2' : 'pl-9 pr-10'} py-2 text-xs bg-slate-100/80 border border-transparent rounded-lg focus:bg-white focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors`}
+            className={`w-full ${snug ? 'pl-8 pr-2' : 'pl-9 pr-10'} py-2 text-xs text-ui-text bg-ui-fill border border-transparent rounded-lg focus:border-ui-border-strong focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors`}
           />
 
           {query ? (
@@ -280,10 +280,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span
             className={`hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-1 rounded-md ${
               saveState === 'saved'
-                ? 'bg-emerald-50 text-emerald-700'
+                ? 'bg-ui-success-soft text-ui-success'
                 : saveState === 'saving'
-                ? 'bg-amber-50 text-amber-700'
-                : 'bg-rose-50 text-rose-700'
+                ? 'bg-ui-warning-soft text-ui-warning'
+                : 'bg-ui-danger-soft text-ui-danger'
             }`}
             title={saveState === 'offline' ? 'Server not reachable. Changes are kept and sent when it is back.' : undefined}
           >
@@ -293,10 +293,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Date & time */}
           <div className="hidden xl:block text-right leading-tight pr-1">
-            <div className="text-xs font-semibold text-slate-800">
+            <div className="text-xs font-semibold text-ui-text">
               {now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-ui-muted">
               {now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
             </div>
           </div>
@@ -305,10 +305,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenAdmission}
-            className={`px-2.5 sm:px-3 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5 ${
-              canManage ? '' : 'hidden'
-            }`}
+            className={`ui-btn ui-btn-primary px-2.5 sm:px-3 ${canManage ? '' : 'hidden'}`}
             title="New Student Admission"
+            aria-label="New Admission"
           >
             <UserPlus className="w-4 h-4" />
             <span className="hidden lg:inline">New Admission</span>
@@ -319,10 +318,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onAddTeacher}
-              className="px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-secondary px-2.5 sm:px-3"
               title="Add a teacher account"
+              aria-label="Add Teacher"
             >
-              <GraduationCap className="w-4 h-4 text-emerald-600" />
+              <GraduationCap className="w-4 h-4 text-ui-brand" />
               <span className="hidden lg:inline">Add Teacher</span>
             </button>
           )}
@@ -335,7 +335,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={toggleProfile}
-              className="flex items-center gap-2 pl-1 pr-2 py-1 hover:bg-slate-100 rounded-lg transition-colors"
+              aria-label={`Account of ${user?.name || 'User'}`}
+              aria-haspopup="true"
+              aria-expanded={profileOpen}
+              className="flex items-center gap-2 pl-1 pr-2 py-1 hover:bg-ui-fill rounded-lg transition-colors"
             >
               <span className="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                 {(user?.name || profile.name).slice(0, 1).toUpperCase()}
@@ -344,7 +347,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="block text-xs font-semibold text-slate-900 truncate">
                   {user?.name || 'User'}
                 </span>
-                <span className="block text-[10px] text-slate-500">{accountLabel(user)}</span>
+                <span className="block text-[11px] text-ui-muted">{accountLabel(user)}</span>
               </span>
               <ChevronDown className="w-4 h-4 text-slate-400 hidden sm:block" />
             </button>

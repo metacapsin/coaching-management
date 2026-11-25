@@ -127,6 +127,16 @@ function MainApp() {
     if (back) setActiveTab(back);
   };
 
+  // Esc closes the open menu of a phone
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
+
   // Modal states
   const [isAdmissionModalOpen, setIsAdmissionModalOpen] = useState(false);
   const [isRecordPaymentModalOpen, setIsRecordPaymentModalOpen] = useState(false);
@@ -287,41 +297,49 @@ function MainApp() {
   };
 
   return (
-    <div className="app-shell min-h-screen bg-[#eef2f7] dark:bg-[#0f172a] flex flex-col md:flex-row text-slate-900 font-sans antialiased">
+    <div className="app-shell min-h-screen bg-ui-bg flex flex-col md:flex-row text-ui-text font-sans antialiased">
       {/* Mobile Top Header (hidden on print) */}
-      <div className="md:hidden bg-white dark:bg-[#080f1e] text-slate-900 px-4 py-3 flex items-center justify-between border-b border-slate-200 print:hidden">
+      <div className="md:hidden bg-ui-sidebar text-ui-text px-4 py-2.5 flex items-center justify-between border-b border-ui-border print:hidden">
         <div className="flex items-center gap-2">
           <OrgLogo className="w-7 h-7 rounded-lg" fallbackClass="bg-blue-600 text-white font-bold text-xs" />
           <div>
             <div className="text-sm font-bold truncate max-w-48 leading-tight">{profile.name}</div>
-            <div className="text-[10px] text-slate-500">Session {profile.academicYear}</div>
+            <div className="text-[11px] text-ui-muted">Session {profile.academicYear}</div>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="app-menu"
+          className="w-10 h-10 flex items-center justify-center rounded-lg text-ui-text-2 hover:text-ui-text hover:bg-ui-fill"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Sidebar Navigation (hidden on print) */}
+      {/* on a phone the open menu has a dim page behind it: a tap there (or Esc) closes the menu */}
+      {mobileMenuOpen && <div data-backdrop aria-hidden="true" onClick={() => setMobileMenuOpen(false)} className="md:hidden fixed inset-0 z-[35] bg-[rgb(2_6_23/0.5)] print:hidden" />}
+
+      {/* Sidebar Navigation (hidden on print). Closed on a phone it is also invisible, so the keyboard does not walk into it. */}
       <aside
-        className={`fixed md:sticky top-0 h-screen z-40 w-64 bg-white dark:bg-[#080f1e] text-slate-700 border-r border-slate-200 flex flex-col justify-between shrink-0 transition-transform duration-200 print:hidden ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        id="app-menu"
+        className={`fixed md:sticky top-0 h-dvh md:h-screen z-40 w-64 bg-ui-sidebar text-ui-text-2 border-r border-ui-border flex flex-col justify-between shrink-0 transition-[translate,visibility] duration-200 print:hidden ${
+          mobileMenuOpen ? 'translate-x-0 shadow-2xl md:shadow-none' : '-translate-x-full invisible md:visible md:translate-x-0'
         }`}
       >
-        <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin]">
           {/* Brand Header */}
-          <div className="px-5 py-[clamp(6px,1.8vh,20px)] border-b border-slate-200">
+          <div className="px-4 py-[clamp(6px,1.6vh,16px)] border-b border-ui-border">
             <div className="flex items-center gap-2.5">
-              <OrgLogo className="w-8 h-8 rounded-lg shadow-sm" fallbackClass="bg-blue-600 text-white font-black text-sm" />
+              <OrgLogo className="w-8 h-8 rounded-lg" fallbackClass="bg-blue-600 text-white font-bold text-sm" />
               <div className="overflow-hidden">
-                <h1 className="text-sm font-bold text-slate-900 tracking-tight truncate leading-tight">
+                <h1 className="text-sm font-bold text-ui-text tracking-tight truncate leading-tight">
                   {profile.name}
                 </h1>
-                <p className="text-[10px] text-slate-500 font-medium truncate mt-0.5">
+                <p className="text-[11px] text-ui-muted font-medium truncate mt-0.5">
                   Academic Session {profile.academicYear}
                 </p>
               </div>
@@ -330,13 +348,13 @@ function MainApp() {
 
           {/* Quick Action Button (office only) */}
           {isManager && (
-            <div className="px-4 py-[clamp(6px,1.2vh,12px)] border-b border-slate-200">
+            <div className="px-3 py-[clamp(5px,1vh,12px)] border-b border-ui-border">
               <button
                 onClick={() => {
                   setIsAdmissionModalOpen(true);
                   setMobileMenuOpen(false);
                 }}
-                className="w-full px-3 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2"
+                className="ui-btn ui-btn-primary w-full min-h-[clamp(30px,4.2vh,36px)]"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 New Student Admission
@@ -345,7 +363,7 @@ function MainApp() {
           )}
 
           {/* Nav List */}
-          <nav className="px-3 py-[clamp(4px,1vh,12px)] space-y-[clamp(0px,0.3vh,4px)]">
+          <nav aria-label="Pages" className="px-3 py-[clamp(3px,0.8vh,12px)] space-y-0.5 md:space-y-[clamp(0px,0.25vh,3px)]">
             {visibleNavItems.map((item, index) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -355,7 +373,7 @@ function MainApp() {
 
               return (
                 <Fragment key={item.id}>
-                {heading && <p className={`px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400 ${index === 0 ? 'pt-0.5' : 'pt-[clamp(4px,1.2vh,12px)]'}`}>{heading}</p>}
+                {heading && <p className={`px-3 pb-0.5 text-[11px] leading-4 font-semibold uppercase tracking-[0.08em] text-ui-muted ${index === 0 ? 'pt-0.5' : 'pt-[clamp(3px,1vh,10px)]'}`}>{heading}</p>}
                 <a
                   href={tabPath(item.id)}
                   aria-current={isActive ? 'page' : undefined}
@@ -366,22 +384,22 @@ function MainApp() {
                     setActiveTab(item.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`relative w-full px-3 h-[clamp(19px,3.5vh,38px)] text-xs font-medium rounded-lg flex items-center justify-between transition-colors ${
+                  className={`relative w-full px-3 h-10 md:h-[clamp(24px,3.3vh,36px)] text-[13px] rounded-lg flex items-center justify-between gap-2 transition-colors ${
                     isActive
-                      ? 'bg-orange-100 text-orange-700 dark:bg-[#172554] dark:text-orange-300 font-semibold'
-                      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'bg-ui-nav-active text-ui-brand-text font-semibold'
+                      : 'text-ui-text-2 font-medium hover:text-ui-text hover:bg-ui-fill'
                   }`}
                 >
-                  {isActive && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-orange-500" />}
-                  <div className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-orange-600 dark:text-orange-300' : 'text-slate-500'}`} />
-                    <span>{t(item.label)}</span>
+                  {isActive && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-ui-brand" />}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-ui-brand-text' : 'text-ui-muted'}`} />
+                    <span className="truncate">{t(item.label)}</span>
                   </div>
 
                   {(isManager || item.fresh) && typeof item.badge === 'number' && item.badge > 0 && (
                     <span
                       className={`font-mono text-[10px] px-1.5 py-0.2 rounded font-medium ${
-                        item.fresh ? 'bg-rose-600 text-white font-bold' : 'bg-slate-200 text-slate-700'
+                        item.fresh ? 'bg-rose-600 text-white font-bold' : 'bg-ui-fill text-ui-text-2'
                       }`}
                       title={item.fresh ? 'New' : undefined}
                     >
@@ -396,7 +414,7 @@ function MainApp() {
         </div>
 
         {/* Sidebar Footer */}
-        <div className="shrink-0 px-4 py-[clamp(8px,1.6vh,16px)] border-t border-slate-200 text-[11px] text-slate-500 space-y-[clamp(4px,1vh,12px)]">
+        <div className="shrink-0 px-3 py-[clamp(8px,1.6vh,16px)] border-t border-ui-border text-[11px] text-ui-muted space-y-[clamp(4px,1vh,12px)]">
           {/* Signed-in user + Sign Out */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -404,8 +422,8 @@ function MainApp() {
                 {(user?.name || 'U').slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-slate-900 truncate">{user?.name}</div>
-                <div className="text-[10px] text-slate-500 truncate">{accountLabel(user)}</div>
+                <div className="text-[13px] font-semibold text-ui-text truncate">{user?.name}</div>
+                <div className="text-[11px] text-ui-muted truncate">{accountLabel(user)}</div>
               </div>
             </div>
             <button
@@ -414,20 +432,20 @@ function MainApp() {
                 signOut();
               }}
               title="Sign Out"
-              className="p-2 rounded-lg text-slate-500 hover:text-rose-500 hover:bg-slate-100 transition-colors shrink-0"
+              className="p-2 rounded-lg text-ui-text-2 hover:text-ui-danger hover:bg-ui-danger-soft transition-colors shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="flex justify-between items-center text-slate-500 text-[10px] [@media(max-height:760px)]:hidden">
+          <div className="flex justify-between items-center gap-1 whitespace-nowrap tracking-tight text-ui-muted text-[11px] [@media(max-height:760px)]:hidden">
             <span>COACHING SAAS v2.4</span>
-            <span className="text-emerald-500 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className={`flex items-center gap-1 ${syncStatus === 'connected' ? 'text-ui-success' : 'text-ui-danger'}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'connected' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
               {syncStatus === 'connected' ? 'Connected to server' : 'Server not reachable'}
             </span>
           </div>
-          <p className="text-slate-500 truncate font-medium [@media(max-height:860px)]:hidden">{profile.address}</p>
+          <p className="text-ui-muted truncate [@media(max-height:860px)]:hidden">{profile.address}</p>
         </div>
       </aside>
 
@@ -441,7 +459,7 @@ function MainApp() {
           onSelectStudent={handleSelectStudent}
         />
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 max-w-7xl mx-auto w-full">
+        <main className="flex-1 min-w-0 p-4 md:p-5 lg:p-6 max-w-[90rem] mx-auto w-full">
           {/* Global Toast / Success Banner */}
           {recentEnrolledName && (
             <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex justify-between items-center shadow-xs">

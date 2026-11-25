@@ -43,18 +43,18 @@ export const MailBanner: React.FC<{ onConnect: () => void }> = ({ onConnect }) =
   };
 
   return (
-    <div className="mb-6 p-4 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-900 flex items-start gap-3 shadow-xs">
-      <Mail className="w-4 h-4 shrink-0 mt-0.5" />
-      <div className="flex-1 leading-relaxed">
-        <b>Your emails go out from the AcademiaOS account.</b> Connect your own Gmail, and every email of your coaching (new accounts, leave, notices, password
-        codes) shows <b>your</b> email address as the sender.
-        <div className="mt-2">
-          <button onClick={onConnect} className="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">
-            Connect my Gmail
-          </button>
-        </div>
+    <div className="mb-5 px-4 py-3 bg-ui-info-soft border border-ui-border rounded-xl text-xs text-ui-text-2 flex items-start gap-3">
+      <Mail aria-hidden="true" className="w-4 h-4 shrink-0 mt-2 text-ui-info" />
+      <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+        <p className="flex-1 leading-relaxed">
+          <b className="text-ui-text">Your emails go out from the AcademiaOS account.</b> Connect your own Gmail, and every email of your coaching (new accounts,
+          leave, notices, password codes) shows <b className="text-ui-text">your</b> email address as the sender.
+        </p>
+        <button onClick={onConnect} className="ui-btn ui-btn-secondary ui-btn-sm self-start md:self-auto shrink-0">
+          Connect my Gmail
+        </button>
       </div>
-      <button onClick={hide} aria-label="Hide" title="Hide" className="p-1 text-indigo-500 hover:text-indigo-800">
+      <button onClick={hide} aria-label="Hide" title="Hide" className="p-1.5 mt-0.5 rounded-md text-ui-muted hover:text-ui-text hover:bg-ui-fill">
         <X className="w-4 h-4" />
       </button>
     </div>

@@ -333,3 +333,21 @@ Checked: type check, 113 frontend tests, build, 166 backend tests. Browser, all 
 
 Change to a plan item: in dark mode buttons keep the blue `#2563EB` (white text on `#3B82F6` is too weak); `#3B82F6` is the dark accent for lines and the focus.
 The dark sidebar colour (`#111827`) is a token now and is applied in Phase 3.
+
+### Phase 3: shared shell (25 November 2026)
+
+Changed: `App.tsx` (menu, mobile bar, drawer, content spacing and width), `Navbar.tsx`, `NoticeBell.tsx`, `MailBanner.tsx`. Role menus, page addresses and all click handlers are the same.
+
+- Menu and top bar use the tokens: white in light, `#111827` in dark. Links 13 px; on a phone each link is 40 px high and the menu scrolls.
+- The drawer is the same one. New small behaviour: the page behind it is dimmed, and a tap there or Esc closes it (before, the tap went to the page behind).
+- The menu button, the account button and the two add buttons have names for screen readers.
+- "Server not reachable" now shows in red (it showed in green).
+- Bell labels use colour only for meaning (absent red, waiting amber, information blue). The Gmail notice is a smaller bar.
+- Content: 16 / 20 / 24 px padding for phone / tablet / desktop; widest content 1440 px (was 1280 px).
+
+Checked: type check, 113 frontend tests, build, 166 backend tests. Browser: the top bar is one row of 65 px with nothing overlapping at 360-1920 px; the menu fits as before
+(a short 1366 x 650 screen scrolls it by 11 px); drawer open, tap outside, Esc, menu choice; forbidden addresses go to the dashboard (parent `/leave` shows the note, as before);
+the theme stays after refresh, page change, sign out and sign in; all five experiences: no sideways scroll at 8 widths.
+
+Open for Phase 9 (needs the user's choice): a first-time visitor sees the **website** in dark mode (kept from an earlier decision, with a test), while the app starts light.
+The prompt asks for light as the first-time default.
