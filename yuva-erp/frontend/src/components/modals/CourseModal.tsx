@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import { Select } from '../ui/Pickers';
 import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -88,11 +88,11 @@ export const CourseModal: React.FC<CourseModalProps> = ({ course, onClose, onSav
             <label className="block text-xs font-medium text-slate-700 mb-1">
               Program name <span className="text-rose-500">*</span>
             </label>
-            <input
+            <NameInput kind="title"
               type="text"
               value={form.name}
               placeholder="e.g. IIT-JEE 2-Year Comprehensive"
-              onChange={e => setForm({ ...form, name: cleanName(e.target.value) })}
+              onChange={e => setForm({ ...form, name: e.target.value })}
               className={inputClass(!!errors.name)}
             />
             {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}

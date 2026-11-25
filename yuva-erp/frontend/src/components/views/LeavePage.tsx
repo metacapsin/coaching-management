@@ -1,3 +1,4 @@
+import { NameInput } from '../ui/NameInput';
 import React, { useState } from 'react';
 import { CalendarOff, GraduationCap, Send, ShieldCheck, Upload, UserRound, X } from 'lucide-react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -313,7 +314,7 @@ export const LeavePage: React.FC = () => {
             </label>
             <label className="block text-xs font-medium text-slate-700">
               {isTeacher ? 'Teacher' : 'Student'} Signature (type your full name)
-              <input type="text" value={signature} onChange={e => setSignature(e.target.value)} maxLength={80} className={inputClass} />
+              <NameInput value={signature} onChange={e => setSignature(e.target.value)} maxLength={80} className={inputClass} />
             </label>
           </div>
 

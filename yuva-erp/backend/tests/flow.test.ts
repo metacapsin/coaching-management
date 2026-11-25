@@ -99,7 +99,7 @@ describe('Flow: a day at the institute', () => {
 
   it('05 new records are put in front in the order sent', async () => {
     const admin = tokens.admin;
-    const added = [student('s-n2', '07', 'N2', 'b2', '+91 98000 00072'), student('s-n1', '06', 'N1', 'b2', '+91 98000 00071')];
+    const added = [student('s-n2', '07', 'Nb', 'b2', '+91 98000 00072'), student('s-n1', '06', 'Na', 'b2', '+91 98000 00071')];
     await call('PUT', '/api/institute', { changes: { students: { upsert: added } } }, admin);
     const rolls = (await call('GET', '/api/sync', null, admin))[1].institute.students.map((s: any) => s.id);
     // (s3 was removed and added again in the test before, so it counts as the newest of the old ones)

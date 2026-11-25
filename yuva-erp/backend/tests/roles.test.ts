@@ -392,7 +392,7 @@ describe('The notification bell: new students and teachers', () => {
     assert.equal(asked[0], 200);
     assert.ok((await bell()).some((l: any) => l.type === 'new_teacher' && l.studentName === 'Ravi Joiner'));
     const before = (await bell()).length;
-    await call('POST', '/api/users', { name: 'Parent Of S2', email: 'parent2@x.com', password: PASSWORD, role: 'student', studentId: 's2', isParent: true }, admin);
+    await call('POST', '/api/users', { name: 'Parent Of Two', email: 'parent2@x.com', password: PASSWORD, role: 'student', studentId: 's2', isParent: true }, admin);
     assert.equal((await bell()).length, before);
   });
 
@@ -473,9 +473,9 @@ describe('Who is told about a new student: the subject and the class', () => {
       await api.call('POST', '/api/users', { name, email, password: PASSWORD, role: 'teacher', subject, batchIds }, admin);
       return tokenOf(api, email, 'member');
     };
-    english12 = await make('English 12', 'e12@x.com', 'English', ['b12']);
-    maths12 = await make('Maths 12', 'm12@x.com', 'Maths', ['b12']);
-    english10 = await make('English 10', 'e10@x.com', 'english', ['b10']);
+    english12 = await make('English Twelve', 'e12@x.com', 'English', ['b12']);
+    maths12 = await make('Maths Twelve', 'm12@x.com', 'Maths', ['b12']);
+    english10 = await make('English Ten', 'e10@x.com', 'english', ['b10']);
     nobody = await make('No batch', 'nb@x.com', 'English', []);
   });
   const call = (...a: Parameters<Api['call']>) => s.api.call(...a);
@@ -512,7 +512,7 @@ describe('Who is told about a new student: the subject and the class', () => {
 
   it('3 a Maths teacher is not told about a batch that has no Maths', async () => {
     const orgId = (await call('GET', '/api/auth/me', null, admin))[1].user.orgId;
-    const mathsTen = (await call('POST', '/api/users', { name: 'Maths 10', email: 'm10@x.com', password: PASSWORD, role: 'teacher', subject: 'Maths', batchIds: ['b10'] }, admin))[0];
+    const mathsTen = (await call('POST', '/api/users', { name: 'Maths Ten', email: 'm10@x.com', password: PASSWORD, role: 'teacher', subject: 'Maths', batchIds: ['b10'] }, admin))[0];
     assert.equal(mathsTen, 200);
     const token = await tokenOf(s.api, 'm10@x.com', 'member');
     const r = await call('POST', '/api/auth/register-new-student', {
@@ -700,7 +700,7 @@ describe('Absent and late students: a batch without a class teacher is the work 
   const s = withServer(async (api) => {
     admin = (await api.call('POST', '/api/auth/setup', { name: 'P', email: 'p@x.com', password: PASSWORD }))[1].token;
     await api.call('PUT', '/api/institute', { changes: { batches: { upsert: BATCHES }, students: { upsert: STUDENTS } } }, admin);
-    await api.call('POST', '/api/users', { name: 'Teacher B2', email: 'tb@x.com', password: PASSWORD, role: 'teacher', batchIds: ['b2'] }, admin);
+    await api.call('POST', '/api/users', { name: 'Teacher Bee', email: 'tb@x.com', password: PASSWORD, role: 'teacher', batchIds: ['b2'] }, admin);
     teacher = await tokenOf(api, 'tb@x.com', 'member');
   });
   const call = (...a: Parameters<Api['call']>) => s.api.call(...a);
@@ -1392,13 +1392,13 @@ describe('Names of people have no symbols (any role)', () => {
   const account = (name: string, n: number, role = 'teacher') => call('POST', '/api/users', { name, email: `n${n}@x.com`, password: PASSWORD, role, batchIds: [] }, admin);
 
   it('1 an account (teacher, student, parent) needs a name without symbols; letters of any language and . \' - are fine', async () => {
-    for (const bad of ['Ravi@Kumar', 'Ravi#1!', 'R$avi', 'Ravi %', 'Ravi^&*', 'Ravi (Kumar)', '<b>Ravi</b>', '@Ravi', 'Ravi_Kumar']) {
+    for (const bad of ['Ravi@Kumar', 'Ravi#1!', 'R$avi', 'Ravi %', 'Ravi^&*', 'Ravi (Kumar)', '<b>Ravi</b>', '@Ravi', 'Ravi_Kumar', 'Ravi 2', 'R4vi', '123']) {
       const [status, data] = await account(bad, 1);
       assert.equal(status, 400, bad);
-      assert.ok(String(data.error).includes('Symbols'), bad);
+      assert.ok(String(data.error).includes('not allowed'), bad);
     }
     let n = 10;
-    for (const good of ['Ravi Kumar', 'Md. Sahil', "Anna D'Souza", 'Mary-Ann', 'राहुल शर्मा', 'José Müller', 'Ravi 2']) {
+    for (const good of ['Ravi Kumar', 'Md. Sahil', "Anna D'Souza", 'Mary-Ann', 'राहुल शर्मा', 'José Müller']) {
       assert.equal((await account(good, n++))[0], 200, good);
     }
   });
@@ -1660,7 +1660,7 @@ describe('An enquiry becomes Enrolled by itself', () => {
   let admin = '';
   const s = withServer(async (api) => {
     admin = (await api.call('POST', '/api/auth/setup', { name: 'Pri', email: 'pri@x.com', password: PASSWORD }))[1].token;
-    const enquiry = (id: string, phone: string, extra: any = {}) => ({ id, name: 'Enq ' + id, phone, email: '', source: 'call', status: 'new', notes: '', createdAt: '2026-11-01T10:00:00', followUpDate: '2026-11-20', ...extra });
+    const enquiry = (id: string, phone: string, extra: any = {}) => ({ id, name: 'Enq ' + id.replace(/\d/g, (d) => 'abcdefghij'[Number(d)]), phone, email: '', source: 'call', status: 'new', notes: '', createdAt: '2026-11-01T10:00:00', followUpDate: '2026-11-20', ...extra });
     await api.call('PUT', '/api/institute', { changes: { batches: { upsert: BATCHES }, students: { upsert: STUDENTS }, enquiries: { upsert: [enquiry('q1', '98000 00001'), enquiry('q2', '9999999999'), enquiry('q3', '+91 98000 00002', { status: 'lost' })] } } }, admin);
     await api.call('POST', '/api/users', { name: 'Alice Verma', email: 'alice@x.com', password: 'Alice#12345', role: 'student', studentId: 's1' }, admin);
   });

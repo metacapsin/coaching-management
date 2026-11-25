@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput, useNameFilter } from '../ui/NameInput';
 import { DateInput, Select } from '../ui/Pickers';
 import React, { useMemo, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -37,6 +37,7 @@ const inputClass = (hasError: boolean) =>
 export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, onSaved }) => {
   const { courses, students, enquiries, addEnquiry, updateEnquiry } = useInstitute();
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const studentName = useNameFilter('person');
 
   const [form, setForm] = useState({
     name: enquiry?.name ?? '',
@@ -120,7 +121,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
                 type="text"
                 value={form.name}
                 onChange={e => {
-                  setForm({ ...form, name: cleanName(e.target.value) });
+                  setForm({ ...form, name: studentName.filter(e.target.value) });
                   setSuggestOpen(true);
                 }}
                 onFocus={() => setSuggestOpen(true)}
@@ -148,6 +149,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
                 </ul>
               )}
             </div>
+            {studentName.warning}
             {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
           </div>
           <div>
@@ -165,10 +167,10 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Parent / guardian name</label>
-            <input
+            <NameInput
               type="text"
               value={form.parentName}
-              onChange={e => setForm({ ...form, parentName: cleanName(e.target.value) })}
+              onChange={e => setForm({ ...form, parentName: e.target.value })}
               className={inputClass(false)}
             />
           </div>

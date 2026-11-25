@@ -9,7 +9,7 @@
 import { HttpError } from './errors.ts';
 import type { Store } from './store.ts';
 import { LISTS } from './store.ts';
-import { checkName } from './validate.ts';
+import { checkName, checkTitle } from './validate.ts';
 
 const MAX_ITEMS_PER_REQUEST = 200000;
 
@@ -253,7 +253,7 @@ async function checkNamesOf(list: string, plan: { upsert: any[] }, store: Store)
       const value = item[field];
       if (typeof value !== 'string' || !value.trim()) continue;
       if (before[item.id] && before[item.id][field] === value) continue;
-      checkName(value.trim(), label);
+      (label.startsWith('name of the program') || label.startsWith('name of the batch') ? checkTitle : checkName)(value.trim(), label);
     }
   }
 }
@@ -505,7 +505,7 @@ export async function applyChanges(user: any, store: Store, changes: any): Promi
       hasProfile = true;
       profile = change;
       // the name of the institute (a name that is not changed can stay)
-      if (typeof change.name === 'string' && change.name.trim() && change.name !== (await store.profile())?.name) checkName(change.name.trim(), 'name of the institute');
+      if (typeof change.name === 'string' && change.name.trim() && change.name !== (await store.profile())?.name) checkTitle(change.name.trim(), 'name of the institute');
       continue;
     }
     let parsed = parseChange(name, change);

@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import { Select } from '../ui/Pickers';
 import React, { useState } from 'react';
 import { useEscape } from '../ui/useEscape';
@@ -144,10 +144,10 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
             <label className="block text-xs font-medium text-slate-700 mb-1">
               Batch Title <span className="text-rose-500">*</span>
             </label>
-            <input
+            <NameInput kind="title"
               type="text"
               value={form.name}
-              onChange={e => setForm({ ...form, name: cleanName(e.target.value) })}
+              onChange={e => setForm({ ...form, name: e.target.value })}
               className={inputClass(!!errors.name)}
             />
             {errors.name && (
@@ -188,10 +188,10 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Faculty / Mentors</label>
-            <input
+            <NameInput
               type="text"
               value={form.facultyName}
-              onChange={e => setForm({ ...form, facultyName: cleanName(e.target.value) })}
+              onChange={e => setForm({ ...form, facultyName: e.target.value })}
               className={inputClass(false)}
             />
           </div>

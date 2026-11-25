@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import { Select } from '../ui/Pickers';
 import React, { useState } from 'react';
 import { useEscape } from '../ui/useEscape';
@@ -155,10 +155,10 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Faculty</label>
-              <input
+              <NameInput
                 type="text"
                 value={form.facultyName}
-                onChange={e => setForm({ ...form, facultyName: cleanName(e.target.value) })}
+                onChange={e => setForm({ ...form, facultyName: e.target.value })}
                 className={inputClass(false)}
               />
             </div>

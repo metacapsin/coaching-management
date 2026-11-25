@@ -1,4 +1,5 @@
-import { cleanName } from '../utils/names';
+import { useNameFilter } from '../ui/NameInput';
+import type { NameKind } from '../utils/names';
 import React, { useEffect, useState } from 'react';
 import { PasswordInput } from '../ui/PasswordInput';
 import { useAuth } from '../../Context/AuthContext';
@@ -230,8 +231,10 @@ const Field: React.FC<{
   autoComplete?: string;
   inputMode?: 'text' | 'tel' | 'email';
   right?: React.ReactNode;
-}> = ({ label, icon: Icon, value, onChange, error, type = 'text', placeholder, autoComplete, inputMode, right }) => {
+  nameKind?: NameKind; // a name box: numbers / symbols are not written and a red line says why
+}> = ({ label, icon: Icon, value, onChange, error, type = 'text', placeholder, autoComplete, inputMode, right, nameKind }) => {
   const { t } = useLang();
+  const name = useNameFilter(nameKind);
   return (
   <div>
     <label className="block text-xs font-medium text-slate-700 mb-1">{t(label)}</label>
@@ -243,13 +246,14 @@ const Field: React.FC<{
         autoComplete={autoComplete}
         placeholder={placeholder ? t(placeholder) : placeholder}
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => onChange(nameKind ? name.filter(e.target.value) : e.target.value)}
         className={`w-full pl-9 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${
           right ? 'pr-10' : 'pr-3'
         } ${error ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 bg-white'}`}
       />
       {right}
     </div>
+    {name.warning}
     {error && <p className="text-xs text-rose-600 mt-1">{t(error)}</p>}
   </div>
   );
@@ -528,7 +532,8 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
                   label="Full Name"
                   icon={User}
                   value={name}
-                  onChange={v => setName(cleanName(v))}
+                  onChange={setName}
+                  nameKind="person"
                   error={errors.name}
                   autoComplete="name"
                   placeholder="e.g. Rahul Sharma"

@@ -1,4 +1,5 @@
-import { cleanName } from '../utils/names';
+import { useNameFilter } from '../ui/NameInput';
+import type { NameKind } from '../utils/names';
 import { Select } from '../ui/Pickers';
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../Context/AuthContext';
@@ -37,7 +38,10 @@ const Field: React.FC<{
   autoComplete?: string;
   inputMode?: 'text' | 'tel' | 'email';
   right?: React.ReactNode;
-}> = ({ label, icon: Icon, value, onChange, error, type = 'text', placeholder, autoComplete, inputMode, right }) => (
+  nameKind?: NameKind; // a name box: numbers / symbols are not written and a red line says why
+}> = ({ label, icon: Icon, value, onChange, error, type = 'text', placeholder, autoComplete, inputMode, right, nameKind }) => {
+  const name = useNameFilter(nameKind);
+  return (
   <div>
     <label className="block text-xs font-medium text-slate-700 mb-1">{label}</label>
     <div className="relative">
@@ -48,14 +52,16 @@ const Field: React.FC<{
         autoComplete={autoComplete}
         placeholder={placeholder}
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => onChange(nameKind ? name.filter(e.target.value) : e.target.value)}
         className={fieldClass(!!error, `pl-9 ${right ? 'pr-10' : 'pr-3'}`)}
       />
       {right}
     </div>
+    {name.warning}
     {error && <p className="text-xs text-rose-600 mt-1">{error}</p>}
   </div>
-);
+  );
+};
 
 export const StudentSignupForm: React.FC = () => {
   const { registerNewStudent, getRegistrationOptions } = useAuth();
@@ -215,7 +221,8 @@ export const StudentSignupForm: React.FC = () => {
         label="Student Full Name"
         icon={User}
         value={name}
-        onChange={v => setName(cleanName(v))}
+        onChange={setName}
+        nameKind="person"
         error={errors.name}
         autoComplete="name"
         placeholder="e.g. Aryan Gupta"
@@ -237,7 +244,8 @@ export const StudentSignupForm: React.FC = () => {
           label="Parent / Guardian Name"
           icon={Users}
           value={parentName}
-          onChange={v => setParentName(cleanName(v))}
+          onChange={setParentName}
+          nameKind="person"
           error={errors.parentName}
           placeholder="e.g. Ramesh Gupta"
         />

@@ -58,17 +58,26 @@ export function portalLabel(role: string, isParent = false): string {
   return role === 'student' || role === 'teacher' ? 'Teacher / Student' : 'Coaching Admin';
 }
 
-// The name of a PERSON (a student, a parent, a teacher, a principal, the Super Admin): letters of any language (with their marks, like the
-// signs of Hindi), digits, spaces, and only a dot, an apostrophe and a hyphen (Md. Sahil, D'Souza, Mary-Ann). No other symbol: @ # $ % ^ & * ! ...
-const NAME_OK = /^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .'\u2019-]*$/u;
+// Names: two kinds. A PERSON (a student, a parent, a teacher, a principal, the Super Admin): letters of any language (with their marks, like
+// the signs of Hindi), spaces, and only a dot, an apostrophe and a hyphen (Md. Sahil, D'Souza, Mary-Ann). NO numbers and no other symbol.
+// A TITLE (a coaching, a program, a batch): the same, and numbers are fine too ("Class 10", "Batch A1").
+const PERSON_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u;
+const TITLE_OK = /^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .'’-]*$/u;
 
 export function isPersonName(value: unknown): boolean {
-  return typeof value === 'string' && value.length <= 120 && NAME_OK.test(value);
+  return typeof value === 'string' && value.length <= 120 && PERSON_OK.test(value);
 }
 
-/** Refuses a name with a symbol. `label` says which name it is. */
+/** Refuses the name of a person with a number or a symbol. `label` says which name it is. */
 export function checkName(value: unknown, label = 'name'): void {
   if (!isPersonName(value)) {
-    throw new HttpError(400, `The ${label} can have only letters, numbers and spaces (and . ' -). Symbols like @ # $ % ^ & * ! are not allowed.`);
+    throw new HttpError(400, `The ${label} is not valid: it can have only letters and spaces (and . ' -). Numbers and symbols like @ # $ % ^ & * ! are not allowed.`);
+  }
+}
+
+/** Refuses the name of a coaching, a program or a batch with a symbol (numbers are fine). */
+export function checkTitle(value: unknown, label = 'name'): void {
+  if (!(typeof value === 'string' && value.length <= 120 && TITLE_OK.test(value))) {
+    throw new HttpError(400, `The ${label} is not valid: it can have only letters, numbers and spaces (and . ' -). Symbols like @ # $ % ^ & * ! are not allowed.`);
   }
 }

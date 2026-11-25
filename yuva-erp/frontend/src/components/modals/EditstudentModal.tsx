@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import { DateInput, Select } from '../ui/Pickers';
 import React, { useState, useRef } from 'react';
 import { useEscape } from '../ui/useEscape';
@@ -212,10 +212,10 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 <label className="block text-xs font-medium text-slate-700 mb-1">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <NameInput
                   type="text"
                   value={form.name}
-                  onChange={e => setForm({ ...form, name: cleanName(e.target.value) })}
+                  onChange={e => setForm({ ...form, name: e.target.value })}
                   className={inputClass(!!errors.name)}
                 />
                 {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
@@ -283,10 +283,10 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                 <label className="block text-xs font-medium text-slate-700 mb-1">
                   Parent / Guardian Name <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <NameInput
                   type="text"
                   value={form.parentName}
-                  onChange={e => setForm({ ...form, parentName: cleanName(e.target.value) })}
+                  onChange={e => setForm({ ...form, parentName: e.target.value })}
                   className={inputClass(!!errors.parentName)}
                 />
                 {errors.parentName && <p className="text-xs text-rose-600 mt-1">{errors.parentName}</p>}

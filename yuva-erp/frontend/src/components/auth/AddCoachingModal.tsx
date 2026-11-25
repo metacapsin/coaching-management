@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, ChevronDown, Eye, EyeOff, Loader2, Lock, Mail, MapPin, Phone, User, X } from 'lucide-react';
-import { cleanName } from '../utils/names';
+import { useNameFilter } from '../ui/NameInput';
+import type { NameKind } from '../utils/names';
 import { ApiError, registerCoaching } from '../utils/api';
 import { useEscape } from '../ui/useEscape';
 import { useLang } from '../../i18n/LangContext';
@@ -47,7 +48,9 @@ const Box: React.FC<{
   prefix?: string;
   required?: boolean;
   autoFocus?: boolean;
-}> = ({ label, icon: Icon, value, onChange, error, hint, type = 'text', placeholder, autoComplete, inputMode, prefix, required, autoFocus }) => {
+  nameKind?: NameKind; // a name box: numbers / symbols are not written and a red line says why
+}> = ({ label, icon: Icon, value, onChange, error, hint, type = 'text', placeholder, autoComplete, inputMode, prefix, required, autoFocus, nameKind }) => {
+  const name = useNameFilter(nameKind);
   const [show, setShow] = useState(false);
   const isPassword = type === 'password';
   return (
@@ -60,7 +63,7 @@ const Box: React.FC<{
         {prefix && <span className="absolute left-10 top-1/2 -translate-y-1/2 text-sm text-slate-400 pointer-events-none">{prefix}</span>}
         <input
           value={value}
-          onChange={e => onChange(e.target.value)}
+          onChange={e => onChange(nameKind ? name.filter(e.target.value) : e.target.value)}
           type={isPassword && show ? 'text' : type}
           placeholder={placeholder}
           autoComplete={autoComplete}
@@ -79,6 +82,7 @@ const Box: React.FC<{
           </button>
         )}
       </div>
+      {name.warning}
       {error ? <p className="text-[11px] text-rose-400 mt-1.5">{error}</p> : hint ? <p className="text-[11px] text-slate-500 mt-1.5">{hint}</p> : null}
     </div>
   );
@@ -95,7 +99,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
   const [gmailOpen, setGmailOpen] = useState(false);
   const [f, setF] = useState({ coachingName: '', city: '', adminName: '', phone: '', email: '', password: '', confirm: '', appPassword: '' });
   const set = (k: keyof typeof f) => (v: string) => {
-    setF(prev => ({ ...prev, [k]: k === 'coachingName' || k === 'adminName' || k === 'city' ? cleanName(v) : k === 'phone' ? v.replace(/\D/g, '').slice(0, 10) : v }));
+    setF(prev => ({ ...prev, [k]: k === 'phone' ? v.replace(/\D/g, '').slice(0, 10) : v }));
     setErrors(prev => ({ ...prev, [k]: '' }));
     setError('');
   };
@@ -296,14 +300,14 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
 
                   {step === 0 && (
                     <>
-                      <Box label={t('Name of your coaching')} icon={Building2} value={f.coachingName} onChange={set('coachingName')} error={errors.coachingName && t(errors.coachingName)} placeholder="e.g. Sunrise Classes" required autoFocus />
-                      <Box label={t('City / area')} icon={MapPin} value={f.city} onChange={set('city')} error={errors.city && t(errors.city)} hint={t('It helps teachers and parents to find you.')} placeholder="e.g. Kota" required />
+                      <Box nameKind="title" label={t('Name of your coaching')} icon={Building2} value={f.coachingName} onChange={set('coachingName')} error={errors.coachingName && t(errors.coachingName)} placeholder="e.g. Sunrise Classes" required autoFocus />
+                      <Box nameKind="title" label={t('City / area')} icon={MapPin} value={f.city} onChange={set('city')} error={errors.city && t(errors.city)} hint={t('It helps teachers and parents to find you.')} placeholder="e.g. Kota" required />
                     </>
                   )}
 
                   {step === 1 && (
                     <>
-                      <Box label={t('Your name (principal)')} icon={User} value={f.adminName} onChange={set('adminName')} error={errors.adminName && t(errors.adminName)} placeholder="e.g. Rakesh Sharma" required autoFocus />
+                      <Box nameKind="person" label={t('Your name (principal)')} icon={User} value={f.adminName} onChange={set('adminName')} error={errors.adminName && t(errors.adminName)} placeholder="e.g. Rakesh Sharma" required autoFocus />
                       <Box
                         label={t('Mobile number')}
                         icon={Phone}

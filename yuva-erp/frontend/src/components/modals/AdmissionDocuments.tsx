@@ -1,3 +1,4 @@
+import { NameInput } from '../ui/NameInput';
 import React, { useEffect, useRef, useState } from 'react';
 import { FileText, Check, Plus, Trash2, Loader2, ExternalLink } from 'lucide-react';
 import { smallImage } from '../utils/smallImage';
@@ -159,12 +160,15 @@ export const AdmissionDocuments: React.FC<{ value: AdmissionDocumentsValue; onCh
 
         {value.others.map(o => (
           <div key={o.id} className="flex items-center justify-between gap-3 text-xs">
-            <input
-              value={o.label}
-              onChange={e => onChange({ ...value, others: value.others.map(x => (x.id === o.id ? { ...x, label: e.target.value.slice(0, 60) } : x)) })}
-              placeholder="Name of the document"
-              className="w-44 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div>
+              <NameInput
+                kind="title"
+                value={o.label}
+                onChange={e => onChange({ ...value, others: value.others.map(x => (x.id === o.id ? { ...x, label: e.target.value.slice(0, 60) } : x)) })}
+                placeholder="Name of the document"
+                className="w-44 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
             <span className="flex items-center gap-2 min-w-0">
               {o.doc ? (
                 <Picked name={o.doc.fileName} />

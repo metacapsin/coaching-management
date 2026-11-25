@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import { DateInput, Select } from '../ui/Pickers';
 import React, { useState, useRef } from 'react';
 import { useEscape } from '../ui/useEscape';
@@ -488,11 +488,11 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                     <label className="block text-xs font-medium text-slate-700 mb-1">
                       {label} {required && <span className="text-rose-500">*</span>}
                     </label>
-                    <input
+                    <NameInput
                       type="text"
                       placeholder={placeholder}
                       value={formData[key]}
-                      onChange={e => setFormData({ ...formData, [key]: cleanName(e.target.value) })}
+                      onChange={e => setFormData({ ...formData, [key]: e.target.value })}
                       className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                         errors[key] ? 'border-rose-400 bg-rose-50/20' : 'border-slate-300'
                       }`}
@@ -589,11 +589,11 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                 <label className="block text-xs font-medium text-slate-700 mb-1">
                   Parent / Guardian Name <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <NameInput
                   type="text"
                   placeholder="e.g. Ramesh Gupta"
                   value={formData.parentName}
-                  onChange={e => setFormData({ ...formData, parentName: cleanName(e.target.value) })}
+                  onChange={e => setFormData({ ...formData, parentName: e.target.value })}
                   className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                     errors.parentName ? 'border-rose-400 bg-rose-50/20' : 'border-slate-300'
                   }`}
@@ -742,10 +742,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                 <div className="md:col-span-2 p-3.5 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                   <div className="sm:col-span-1">
                     <label className="block text-xs font-medium text-slate-700 mb-1">New program name</label>
-                    <input
+                    <NameInput kind="title"
                       autoFocus
                       value={newProgram.name}
-                      onChange={e => setNewProgram({ ...newProgram, name: cleanName(e.target.value) })}
+                      onChange={e => setNewProgram({ ...newProgram, name: e.target.value })}
                       placeholder="e.g. JEE 2 Year"
                       className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                     />
@@ -775,10 +775,10 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                 <div className="md:col-span-2 p-3.5 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1">New batch name</label>
-                    <input
+                    <NameInput kind="title"
                       autoFocus
                       value={newBatch.name}
-                      onChange={e => setNewBatch({ ...newBatch, name: cleanName(e.target.value) })}
+                      onChange={e => setNewBatch({ ...newBatch, name: e.target.value })}
                       placeholder="e.g. Morning Batch A"
                       className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                     />

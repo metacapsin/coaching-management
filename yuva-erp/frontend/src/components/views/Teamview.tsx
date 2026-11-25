@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import { Select, DateInput } from '../ui/Pickers';
 import { PasswordInput } from '../ui/PasswordInput';
 import { toLocalISODate } from '../utils/helpers';
@@ -277,7 +277,7 @@ const MyDetails: React.FC<{ onDone: (type: 'success' | 'error', text: string) =>
         {canName && (
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Name</label>
-            <input value={name} onChange={e => setName(cleanName(e.target.value))} className={cls} />
+            <NameInput value={name} onChange={e => setName(e.target.value)} className={cls} />
           </div>
         )}
         <div>
@@ -1115,21 +1115,21 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">First Name</label>
-                <input type="text" value={aDetails.firstName} onChange={e => setD('firstName', cleanName(e.target.value))} className={inputClass} />
+                <NameInput type="text" value={aDetails.firstName} onChange={e => setD('firstName', e.target.value)} className={inputClass} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Middle Name <span className="text-slate-400 font-normal">(optional)</span></label>
-                <input type="text" value={aDetails.middleName} onChange={e => setD('middleName', cleanName(e.target.value))} className={inputClass} />
+                <NameInput type="text" value={aDetails.middleName} onChange={e => setD('middleName', e.target.value)} className={inputClass} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Last Name</label>
-                <input type="text" value={aDetails.lastName} onChange={e => setD('lastName', cleanName(e.target.value))} className={inputClass} />
+                <NameInput type="text" value={aDetails.lastName} onChange={e => setD('lastName', e.target.value)} className={inputClass} />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Guardian / Family Name <span className="text-slate-400 font-normal">(optional)</span></label>
-                <input type="text" value={aDetails.guardianName} onChange={e => setD('guardianName', cleanName(e.target.value))} className={inputClass} />
+                <NameInput type="text" value={aDetails.guardianName} onChange={e => setD('guardianName', e.target.value)} className={inputClass} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Date of Birth</label>
@@ -1206,11 +1206,11 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">District / City</label>
-                <input type="text" value={aDetails.district} onChange={e => { placeFilled.current = false; setD('district', e.target.value); }} className={inputClass} />
+                <NameInput value={aDetails.district} onChange={e => { placeFilled.current = false; setD('district', e.target.value); }} className={inputClass} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">State / Region</label>
-                <input type="text" value={aDetails.state} onChange={e => { placeFilled.current = false; setD('state', e.target.value); }} className={inputClass} />
+                <NameInput value={aDetails.state} onChange={e => { placeFilled.current = false; setD('state', e.target.value); }} className={inputClass} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">{aDetails.country === 'India' ? 'PIN Code' : 'Postal / ZIP Code'}</label>

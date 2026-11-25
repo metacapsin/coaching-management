@@ -1,3 +1,4 @@
+import { NameInput } from '../ui/NameInput';
 import { Select } from '../ui/Pickers';
 import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -49,7 +50,7 @@ const BookModal: React.FC<{ book: Book | null; onClose: () => void }> = ({ book,
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Author</label>
-            <input value={form.author} onChange={e => setForm({ ...form, author: e.target.value })} className={inputCls} />
+            <NameInput value={form.author} onChange={e => setForm({ ...form, author: e.target.value })} className={inputCls} />
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Subject / category</label>

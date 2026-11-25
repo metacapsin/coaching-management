@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import { Select } from '../ui/Pickers';
 import React, { useState } from 'react';
 import { useEscape } from '../ui/useEscape';
@@ -153,22 +153,22 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Batch Title</label>
-            <input
+            <NameInput kind="title"
               type="text"
               placeholder="e.g. JEE Target 2026 Morning Super-Batch"
               value={formData.name}
-              onChange={e => setFormData({ ...formData, name: cleanName(e.target.value) })}
+              onChange={e => setFormData({ ...formData, name: e.target.value })}
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Assigned Faculty / Mentors</label>
-            <input
+            <NameInput
               type="text"
               placeholder="e.g. Dr. Arvind Mehta & Prof. Raman Iyer"
               value={formData.facultyName}
-              onChange={e => setFormData({ ...formData, facultyName: cleanName(e.target.value) })}
+              onChange={e => setFormData({ ...formData, facultyName: e.target.value })}
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>

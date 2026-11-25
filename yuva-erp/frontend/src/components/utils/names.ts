@@ -1,11 +1,24 @@
-// The name of a person, a coaching, a program or a batch has no symbols: letters of any language (with their marks, like the signs of Hindi),
-// digits, spaces, and only a dot, an apostrophe and a hyphen (Md. Sahil, D'Souza, Mary-Ann). The server refuses every other symbol too.
-// While somebody types, a symbol (@ # $ % ^ & * ! ...) is simply not accepted.
+// Names, in every form of the app. Two kinds:
+//   person: a student, a parent, a teacher, a principal, the Super Admin (and an author or a signature): letters of any language (with their
+//           marks, like the signs of Hindi), spaces, and only a dot, an apostrophe and a hyphen (Md. Sahil, D'Souza, Mary-Ann). NO numbers.
+//   title:  a coaching, a program, a batch, a city: the same, and numbers are fine too ("Class 10", "Batch A1").
+// Symbols (@ # $ % ^ & * ! ( ) ...) are in neither. A character that is not allowed is not written, and a red line says why. The server
+// refuses them too.
 
-const NOT_ALLOWED = /[^\p{L}\p{M}0-9 .'’-]/gu;
+export type NameKind = 'person' | 'title';
 
-/** The text without the symbols that a name cannot have. */
-export const cleanName = (value: string): string => value.replace(NOT_ALLOWED, '');
+const NOT_ALLOWED: Record<NameKind, RegExp> = {
+  person: /[^\p{L}\p{M} .'’-]/gu,
+  title: /[^\p{L}\p{M}0-9 .'’-]/gu
+};
 
-/** Is this a good name (no symbol)? */
-export const isGoodName = (value: string): boolean => value.trim() === '' || !NOT_ALLOWED.test(value) || ((NOT_ALLOWED.lastIndex = 0), false);
+export const NAME_WARNING: Record<NameKind, string> = {
+  person: 'Name not valid: numbers and symbols (like 1 2 3 @ # $ % & * ! ( )) cannot be used in a name.',
+  title: 'Name not valid: symbols (like @ # $ % & * ! ( )) cannot be used in a name.'
+};
+
+/** The text without the characters that this kind of name cannot have. */
+export const cleanName = (value: string, kind: NameKind = 'person'): string => value.replace(NOT_ALLOWED[kind], '');
+
+/** Is this a good name of this kind? (an empty box is not a bad name) */
+export const isGoodName = (value: string, kind: NameKind = 'person'): boolean => cleanName(value, kind) === value;

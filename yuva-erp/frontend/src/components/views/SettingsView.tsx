@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import { MailSettings } from './MailSettings';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -238,12 +238,21 @@ export const SettingsView: React.FC = () => {
               {PROFILE_FIELDS.map(f => (
                 <div key={f.key} className={f.wide ? 'md:col-span-2' : ''}>
                   <label className="block text-xs font-medium text-slate-700 mb-1">{f.label}</label>
-                  <input
-                    type={f.type || 'text'}
-                    value={(formData as unknown as Record<string, string>)[f.key] ?? ''}
-                    onChange={e => setFormData({ ...formData, [f.key]: f.key === 'name' ? cleanName(e.target.value) : e.target.value })}
-                    className={`${inputCls} ${f.mono ? 'font-mono' : ''}`}
-                  />
+                  {f.key === 'name' || f.key === 'signatoryName' ? (
+                    <NameInput
+                      kind={f.key === 'name' ? 'title' : 'person'}
+                      value={(formData as unknown as Record<string, string>)[f.key] ?? ''}
+                      onChange={e => setFormData({ ...formData, [f.key]: e.target.value })}
+                      className={inputCls}
+                    />
+                  ) : (
+                    <input
+                      type={f.type || 'text'}
+                      value={(formData as unknown as Record<string, string>)[f.key] ?? ''}
+                      onChange={e => setFormData({ ...formData, [f.key]: e.target.value })}
+                      className={`${inputCls} ${f.mono ? 'font-mono' : ''}`}
+                    />
+                  )}
                 </div>
               ))}
             </div>

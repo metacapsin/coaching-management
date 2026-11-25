@@ -11,6 +11,9 @@ import { Api, PASSWORD, SEED, STUDENTS, captureMail, dropDb, makeApi, newDb, sta
 before(startMongo);
 after(stopMongo);
 
+// names of people have no numbers: the digits of an id are written as letters
+const word = (id: string) => id.replace(/\d/g, (d) => 'abcdefghij'[Number(d)]);
+
 describe('Coachings', () => {
   let db: ReturnType<typeof newDb>;
   let api: Api;
@@ -376,7 +379,7 @@ describe('Coachings', () => {
   });
 
   it('02i the parents of a batch are emailed about a test that is coming', async () => {
-    const kid = (id: string, parentEmail: string) => ({ id, rollNo: id, name: 'Kid ' + id, email: '', phone: '9811122233', parentName: 'Parent ' + id, parentEmail, parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'bx', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 });
+    const kid = (id: string, parentEmail: string) => ({ id, rollNo: id, name: 'Kid ' + word(id), email: '', phone: '9811122233', parentName: 'Parent ' + word(id), parentEmail, parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'bx', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 });
     const exam = { id: 'ex9', code: 'EX9', title: 'Unit Test 9', batchId: 'bx', batchName: 'Batch X', subject: 'Physics', date: '2026-12-01', maxMarks: 100, passMarks: 35, status: 'scheduled', syllabusTopics: ['Motion', 'Force'], results: {} };
     await call('PUT', '/api/institute', { changes: { students: { upsert: [kid('k1', 'k1parent@x.com'), kid('k2', '')] }, exams: { upsert: [exam] } } }, adminA);
     const mail = captureMail();
@@ -396,7 +399,7 @@ describe('Coachings', () => {
   });
 
   it('02i2 a test notice and a notice of the Notice Board reach the students, the parents and the teachers (the principal and the teacher can send)', async () => {
-    const kid = (id: string, email: string, parentEmail: string) => ({ id, rollNo: id, name: 'Kid ' + id, email, phone: '9811122233', parentName: 'Parent ' + id, parentEmail, parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'bx', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 });
+    const kid = (id: string, email: string, parentEmail: string) => ({ id, rollNo: id, name: 'Kid ' + word(id), email, phone: '9811122233', parentName: 'Parent ' + word(id), parentEmail, parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'bx', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 });
     const exam = (id: string, subject: string, batchId = 'bx') => ({ id, code: id, title: 'Test ' + id, batchId, batchName: 'Batch X', subject, date: '2026-12-01', maxMarks: 100, passMarks: 35, status: 'scheduled', syllabusTopics: ['Motion'], results: {} });
     await call('PUT', '/api/institute', { changes: { students: { upsert: [kid('n1', 'n1s@x.com', 'n1p@x.com'), kid('n2', '', '')] }, exams: { upsert: [exam('exp', 'Physics'), exam('exm', 'Maths'), exam('exo', 'Physics', 'other')] } } }, adminA);
     const tinaId = (await call('GET', '/api/sync', null, adminA))[1].users.find((u: any) => u.email === 'tina@x.com').id;
@@ -418,7 +421,7 @@ describe('Coachings', () => {
     let r = await send('exp', tina);
     assert.equal(r.status, 200);
     assert.deepEqual(r.to, ['n1p@x.com', 'n1s@x.com']);
-    assert.equal(r.data.noEmail, 1); // Kid n2: nobody has an email
+    assert.equal(r.data.noEmail, 1); // Kid nc: nobody has an email
     // the principal sends it: the same, and the teacher of the batch too (not the principal)
     r = await send('exp', adminA);
     assert.deepEqual(r.to, ['n1p@x.com', 'n1s@x.com', 'tina@x.com']);
@@ -448,7 +451,7 @@ describe('Coachings', () => {
   });
 
   it('02i3 homework notice: the students, the parents and the batch teachers get it (the principal, or the teacher of the subject)', async () => {
-    const kid = { id: 'h1', rollNo: 'h1', name: 'Kid h1', email: 'h1s@x.com', phone: '9811122233', parentName: 'Parent h1', parentEmail: 'h1p@x.com', parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'bh', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 };
+    const kid = { id: 'h1', rollNo: 'h1', name: 'Kid hb', email: 'h1s@x.com', phone: '9811122233', parentName: 'Parent hb', parentEmail: 'h1p@x.com', parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'bh', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 };
     const work = (id: string, subject: string, batchId = 'bh') => ({ id, title: 'Chapter ' + id, description: 'Solve the sums.', type: 'homework', batchId, batchName: 'Batch H', subject, dueDate: '2026-12-05', confirmed: true, createdAt: '2026-11-12T10:00:00Z', authorId: 'x', authorName: 'x' });
     await call('PUT', '/api/institute', { changes: { students: { upsert: [kid] }, materials: { upsert: [work('hwp', 'Physics'), work('hwm', 'Maths'), work('hwo', 'Physics', 'other')] } } }, adminA);
     const tinaId = (await call('GET', '/api/sync', null, adminA))[1].users.find((u: any) => u.email === 'tina@x.com').id;
@@ -479,7 +482,7 @@ describe('Coachings', () => {
   });
 
   it('02i4 a new homework goes by email at once (the parent too); an edit does not; a homework that waits for its teacher goes when it is confirmed', async () => {
-    const kid = { id: 'h2', rollNo: 'h2', name: 'Kid h2', email: 'h2s@x.com', phone: '9811122234', parentName: 'Parent h2', parentEmail: 'h2p@x.com', parentPhone: '9811100001', grade: 'Class 12', courseId: 'c1', batchId: 'bh', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 };
+    const kid = { id: 'h2', rollNo: 'h2', name: 'Kid hc', email: 'h2s@x.com', phone: '9811122234', parentName: 'Parent hc', parentEmail: 'h2p@x.com', parentPhone: '9811100001', grade: 'Class 12', courseId: 'c1', batchId: 'bh', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 };
     const work = (extra: any = {}) => ({ id: 'hwa', title: 'Auto homework', description: 'Do it.', type: 'homework', batchId: 'bh', batchName: 'Batch H', subject: 'Physics', dueDate: '2026-12-05', confirmed: true, createdAt: '2026-11-12T10:00:00Z', authorId: 'x', authorName: 'x', ...extra });
     const put = async (changes: any) => {
       const mail = captureMail();
@@ -502,7 +505,7 @@ describe('Coachings', () => {
   });
 
   it('02i4 the result of a test and the attendance of a month go to the parent by email', async () => {
-    const kid = (id: string, parentEmail: string) => ({ id, rollNo: id, name: 'Kid ' + id, email: '', phone: '9811122233', parentName: 'Parent ' + id, parentEmail, parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'br', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 });
+    const kid = (id: string, parentEmail: string) => ({ id, rollNo: id, name: 'Kid ' + word(id), email: '', phone: '9811122233', parentName: 'Parent ' + word(id), parentEmail, parentPhone: '9811100000', grade: 'Class 12', courseId: 'c1', batchId: 'br', targetExam: 'JEE', dateOfAdmission: '2026-11-01', status: 'active', photoUrl: '/avatar.svg', address: '', totalFees: 1000, discount: 0, feePaid: 0 });
     const exam = (id: string, extra: any = {}) => ({ id, code: id, title: 'Test ' + id, batchId: 'br', batchName: 'Batch R', subject: 'Physics', date: '2026-10-05', maxMarks: 100, passMarks: 35, status: 'published', syllabusTopics: [], results: { r1: { marksObtained: 80 }, r2: { marksObtained: 0, absent: true }, r3: { marksObtained: 10 } }, ...extra });
     const att = (month: string, status: string[]) => ({ id: `att-${month}`, date: `${month}-10`, batchId: 'br', records: { r1: status[0], r2: status[1] }, markedBy: 'x', updatedAt: `${month}-10T10:00:00` });
     await call('PUT', '/api/institute', { changes: { students: { upsert: [kid('r1', 'r1p@x.com'), kid('r2', 'r2p@x.com'), kid('r3', '')] }, exams: { upsert: [exam('rx1'), exam('rx2', { teacherId: 'another' }), exam('rx3', { results: {} })] }, attendance: { upsert: [att('2026-10', ['present', 'late']), att('2026-09', ['present', 'absent'])] } } }, adminA);
@@ -522,9 +525,9 @@ describe('Coachings', () => {
     let r = await result('rx1', tina);
     assert.equal(r.status, 200);
     assert.deepEqual(r.mails.map((x) => x[0]).sort(), ['r1p@x.com', 'r2p@x.com']);
-    assert.equal(r.data.noEmail, 1); // Kid r3: no parent email
+    assert.equal(r.data.noEmail, 1); // Kid rd: no parent email
     const first = r.mails.find((x) => x[0] === 'r1p@x.com')!;
-    assert.ok(first[1].includes('80/100') && first[2].includes('Pass') && first[2].includes('Kid r1'));
+    assert.ok(first[1].includes('80/100') && first[2].includes('Pass') && first[2].includes('Kid rb'));
     assert.ok(r.mails.find((x) => x[0] === 'r2p@x.com')![2].includes('Absent'));
     // the principal can send it too; a teacher that does not take the test, and a test without marks, cannot
     assert.equal((await result('rx1', adminA)).status, 200);
@@ -544,7 +547,7 @@ describe('Coachings', () => {
     assert.equal((await month('2026-10', tina)).status, 403);
     assert.equal((await month('bad', adminA)).status, 400);
     let a = await month('2026-10', adminA);
-    assert.deepEqual([a.status, a.data.sent, a.data.noEmail], [200, 2, 0]); // (Kid r3 has no marks of attendance in the month)
+    assert.deepEqual([a.status, a.data.sent, a.data.noEmail], [200, 2, 0]); // (Kid rd has no marks of attendance in the month)
     assert.deepEqual(a.mails.map((x) => x[0]).sort(), ['r1p@x.com', 'r2p@x.com']);
     assert.ok(a.mails.find((x) => x[0] === 'r1p@x.com')![1].includes('100%'), 'present + late = 100%');
     assert.ok(a.mails.find((x) => x[0] === 'r2p@x.com')![2].includes('October 2026'));
@@ -626,7 +629,7 @@ describe('Coachings', () => {
     const [s2, err] = await login('b@x.com');
     assert.equal(s2, 403);
     assert.ok(err.error.includes('approval'));
-    assert.equal((await call('POST', '/api/super/orgs', coaching('Beta2', 'b@x.com'), sup))[0], 409);
+    assert.equal((await call('POST', '/api/super/orgs', coaching('Betax', 'b@x.com'), sup))[0], 409);
     // a principal cannot approve anything, only the Super Admin can
     assert.equal((await call('POST', `/api/super/orgs/${orgB}/approve`, {}, adminA))[0], 403);
     assert.equal((await call('POST', `/api/super/orgs/${orgB}/approve`, {}, sup))[0], 200);

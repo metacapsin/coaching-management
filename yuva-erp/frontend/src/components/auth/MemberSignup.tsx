@@ -1,4 +1,4 @@
-import { cleanName } from '../utils/names';
+import { NameInput } from '../ui/NameInput';
 import React, { useState } from 'react';
 import { PasswordInput } from '../ui/PasswordInput';
 import { AlertCircle, CheckCircle2, GraduationCap, BookOpen, UserCheck, Loader2 } from 'lucide-react';
@@ -27,7 +27,7 @@ export const MemberSignup: React.FC<{ onClose: () => void }> = ({ onClose }) => 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: ['coachingName', 'adminName', 'name'].includes(k as string) ? cleanName(e.target.value) : e.target.value });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,7 +108,7 @@ export const MemberSignup: React.FC<{ onClose: () => void }> = ({ onClose }) => 
           {kind === 'student-old' && (
             <p className="text-xs text-slate-500">Use the roll number and the mobile number (yours or your parent's) that were given at admission.</p>
           )}
-          {kind === 'teacher' && <input value={f.name} onChange={set('name')} placeholder="Full name" autoComplete="name" className={cls} />}
+          {kind === 'teacher' && <NameInput value={f.name} onChange={set('name')} placeholder="Full name" autoComplete="name" className={cls} />}
           {kind === 'student-old' && <input value={f.rollNo} onChange={set('rollNo')} placeholder="Roll number (for example 05)" className={cls} />}
           <input value={f.phone} onChange={set('phone')} placeholder="Mobile number (10 digits)" inputMode="tel" autoComplete="tel" className={cls} />
           {kind === 'teacher' && <input value={f.subject} onChange={set('subject')} placeholder="Subject you teach" className={cls} />}
