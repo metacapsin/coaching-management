@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./theme.css"; /* the design system: tokens and shared pieces */
 
 /* ---------- The colours of AcademiaOS: orange on a dark slate ----------
    The screens were written with the "blue" classes for the main colour. The blue scale is now the ORANGE scale (primary #F97316, hover #EA580C,
@@ -183,7 +184,8 @@
   color: #e2e8f0;
 }
 
-.dark [class*="bg-white"]:not([class*="hover:bg-white"]) {
+/* the white boxes of the screens are the dark surface (each class is named: "print:bg-white" is not one of them) */
+.dark :is(.bg-white, .bg-white\/5, .bg-white\/10, .bg-white\/15, .bg-white\/20, .bg-white\/25, .bg-white\/70, .bg-white\/80, .bg-white\/90, .bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\], .focus\:bg-white):not(.hover\:bg-white, .hover\:bg-white\/5, .hover\:bg-white\/10, .hover\:bg-white\/40) {
   background-color: #1e293b;
 }
 
@@ -191,7 +193,7 @@
   background-color: #263449;
 }
 
-/* dim overlay behind pop-ups (the :not() gives it the same weight as the bg-white rule above: a pop-up frame with "print:bg-white" in its class made the overlay one solid colour in dark mode, so the page behind was gone) */
+/* dim overlay behind pop-ups */
 .dark [class*="bg-slate-900/"]:not([class*="hover:bg-white"]) {
   background-color: rgb(2 6 23 / 0.7);
 }
@@ -407,58 +409,16 @@
 }
 
 
-/* ---------- Polish: cards and buttons ---------- */
-/* the big rounded cards of the home pages get a soft light from the top in dark mode (a little depth, like glass) */
-.dark .rounded-2xl[class*="bg-white"]:not([class*="hover:bg-white"]):not([data-kpi]) {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0) 60%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 8px 24px -14px rgb(0 0 0 / 0.65);
-}
-/* the main (orange) buttons glow a little */
-button.bg-blue-600, a.bg-blue-600 {
-  box-shadow: 0 8px 18px -8px rgb(37 99 235 / 0.65);
-}
-button.bg-blue-600:hover, a.bg-blue-600:hover {
-  box-shadow: 0 10px 22px -8px rgb(37 99 235 / 0.8);
-}
-button.bg-blue-600:disabled { box-shadow: none; }
-
-[data-kpi] > span.absolute { display: none; }
-
-/* light mode: the same idea, very soft: a faint light of the own colour from the corner on white, and a faint border of the colour */
-[data-kpi] {
-  background-image:
-    radial-gradient(120% 95% at 100% 0%, color-mix(in oklab, var(--tint) 26%, white), transparent 68%),
-    linear-gradient(180deg, color-mix(in oklab, var(--tint) 8%, white), color-mix(in oklab, var(--tint) 2%, white));
-  border-color: color-mix(in oklab, var(--tint) 34%, #e2e8f0);
-}
-
-/* ---------- The big number cards in dark mode: a clean dark base, a soft light of the own colour from the corner (no muddy grey glow) ---------- */
-.dark [data-kpi] {
-  background-color: #111a2c;
-  background-image:
-    radial-gradient(120% 95% at 100% 0%, color-mix(in oklab, var(--tint) 26%, transparent), transparent 62%),
-    linear-gradient(180deg, color-mix(in oklab, var(--tint) 6%, #141e32), #0f1729);
-  border-color: color-mix(in oklab, var(--tint) 28%, #1e293b);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 26px -14px color-mix(in oklab, var(--tint) 55%, #000);
-}
-
 /* the page never scrolls sideways (clip, not hidden: the sticky top bar keeps working) */
 html, body { overflow-x: clip; }
 
-/* ---------- The side panel of the long forms (student, teacher): like the cards, a clean base with a soft orange light from the corner ---------- */
+/* ---------- The side panel of the long forms (student, teacher): a plain surface ---------- */
 .side-tint {
-  background-color: #ffffff;
-  border-right: 1px solid #e2e8f0;
-}
-.dark .side-tint {
-  background-color: #111a2c;
-  background-image:
-    radial-gradient(120% 70% at 0% 0%, color-mix(in oklab, #2563eb 26%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in oklab, #2563eb 6%, #141e32), #0f1729);
-  border-right-color: #1e293b;
+  background-color: var(--ui-surface);
+  border-right: 1px solid var(--ui-border);
 }
 @media (max-width: 767px) {
-  .side-tint { border-right: 0; border-bottom: 1px solid #e2e8f0; }
+  .side-tint { border-right: 0; border-bottom: 1px solid var(--ui-border); }
 }
 
 /* the sign in card of the home page: the same clean dark base with a soft orange light from the corner as the cards */
@@ -494,13 +454,12 @@ html, body { overflow-x: clip; }
     background-color: transparent;
     border-bottom-color: #1e293b;
   }
-  /* the cards (sections) inside the long forms */
-  .dark .neon-card {
-    background-color: #131d31;
-    background-image: radial-gradient(110% 80% at 100% 0%, color-mix(in oklab, #2563eb 12%, transparent), transparent 60%);
-    border-color: color-mix(in oklab, #2563eb 34%, #1e293b);
-    box-shadow: 0 0 26px -12px rgb(37 99 235 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.04);
-  }
+}
+
+/* the cards (sections) inside the long forms: flat, like every card */
+.dark .neon-card {
+  background-color: var(--ui-surface-2);
+  border-color: var(--ui-border);
 }
 
 /* ---------- The home page in LIGHT mode: the page is written in dark colours, here they become light ones (dark mode is untouched) ---------- */
@@ -566,29 +525,3 @@ html:not(.dark) .ac-modal [class*="border-rose-400/"] { border-color: #fda4af; }
 /* what stays white: the text on an orange button or on a coloured circle */
 html:not(.dark) .ac-modal [class*="bg-[#2563eb]"].text-white, html:not(.dark) .ac-modal [class*="bg-[#1d4ed8]"].text-white,
 html:not(.dark) .ac-modal .bg-emerald-500.text-white { color: #ffffff; }
-
-/* ---------- A clean look: the cards are flat with one plain border, and nothing glows ---------- */
-[data-kpi="flat"] { background-image: none !important; box-shadow: none !important; border-color: #e2e8f0 !important; }
-.dark [data-kpi="flat"] { background-color: #1e293b !important; border-color: #334155 !important; }
-.dark .rounded-2xl[class*="bg-white"]:not([class*="hover:bg-white"]):not([data-kpi]) { background-image: none; box-shadow: none; }
-button.bg-blue-600, a.bg-blue-600, button.bg-blue-600:hover, a.bg-blue-600:hover { box-shadow: none; }
-
-/* ---------- Easy to read (the app in light mode) ----------
-   Darker second text, lines that can be seen, and no tiny letters. One place, so every page of every role follows.
-   (The website and the sign in page keep their own look; dark mode is not changed.) */
-html:not(.dark) .app-shell {
-  --color-slate-100: #e8edf4;
-  --color-slate-200: #cfd8e5;
-  --color-slate-300: #a9b7ca;
-  --color-slate-400: #5d6d85;
-  --color-slate-500: #475569;
-  --color-slate-600: #334155;
-  --color-slate-700: #1e293b;
-}
-/* a dark box inside a light page (the phone preview of a message) keeps its light letters */
-html:not(.dark) .app-shell .dark-box { --color-slate-400: #94a3b8; }
-.app-shell .text-\[10px\] { font-size: 11px; }
-.app-shell .text-\[11px\] { font-size: 12px; }
-/* on paper the page is white (written here: a class with "bg-white" in it would also match the dark mode rule for cards) */
-@media print { .app-shell { background: #ffffff !important; } }
-

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -24,6 +24,16 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   width = 'md',
   children
 }) => {
+  // the focus goes into the pop-up (a box that asks for it keeps it) and comes back to the button when the pop-up closes
+  const frame = useRef<HTMLDivElement>(null);
+  const [cameFrom] = useState(() => (typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null)));
+  useEffect(() => {
+    if (frame.current && !frame.current.contains(document.activeElement)) frame.current.focus();
+    return () => {
+      if (cameFrom?.isConnected) cameFrom.focus();
+    };
+  }, [cameFrom]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -34,7 +44,9 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto print:static print:bg-white print:p-0"
+      ref={frame}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto focus:outline-none print:static print:bg-white print:p-0"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -42,7 +54,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
       <div
         className={`relative w-full ${WIDTH[width]} bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900 print:shadow-none print:border-none print:my-0 print:max-w-none`}
       >
-        <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between bg-slate-50 print:hidden">
+        <div className="px-4 sm:px-6 py-4 border-b border-ui-border flex items-start justify-between gap-3 bg-ui-surface-2 print:hidden">
           <div className="flex items-center gap-2.5 min-w-0">
             {Icon && (
               <span className={`p-1.5 rounded-lg text-white shrink-0 ${iconClass}`}>
@@ -50,8 +62,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
               </span>
             )}
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-slate-900 truncate">{title}</h2>
-              {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+              <h2 className="text-lg font-semibold text-ui-text truncate">{title}</h2>
+              {subtitle && <p className="text-xs text-ui-text-2">{subtitle}</p>}
             </div>
           </div>
           <button

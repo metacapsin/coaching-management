@@ -1,0 +1,262 @@
+/* ================================================================================================================
+   AcademiaOS design system. ONE place for the colours, type, radius, shadows and the shared controls.
+   - The tokens (--ui-*) have an explicit value for light and for dark. Nothing is calculated by turning colours around.
+   - Inside the app (.app-shell) and its drop-down lists (.ui-layer) the grey "slate" names of the screens point at these tokens.
+   - The website and the sign in pages keep their own look.
+   Classes for new work: text-ui-text, bg-ui-surface, border-ui-border ... and .ui-btn, .ui-badge, .ui-card, .ui-table, .ui-tabs.
+   ================================================================================================================ */
+
+:root {
+  /* surfaces */
+  --ui-bg: #eef2f7;
+  --ui-sidebar: #ffffff;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f8fafc; /* a table head, a row under the mouse */
+  --ui-fill: #e8edf4; /* a soft box: a switch of tabs, an empty bar */
+  --ui-input: #ffffff;
+  /* text (darker than usual: the light pages were hard to read) */
+  --ui-text: #0f172a;
+  --ui-text-2: #475569;
+  --ui-muted: #586780;
+  --ui-disabled: #94a3b8;
+  /* lines */
+  --ui-border: #cfd8e5;
+  --ui-border-strong: #a9b7ca;
+  /* the one brand colour */
+  --ui-brand: #2563eb; /* links, the open page, the focus line */
+  --ui-brand-solid: #2563eb; /* a button with white text */
+  --ui-brand-hover: #1d4ed8;
+  --ui-brand-text: #1d4ed8;
+  --ui-brand-soft: #eff6ff;
+  --ui-nav-active: #dbeafe;
+  /* only for meaning: paid / present, pending / late, overdue / absent, information */
+  --ui-success: #047857;
+  --ui-success-soft: #ecfdf5;
+  --ui-warning: #a64b08;
+  --ui-warning-soft: #fffbeb;
+  --ui-danger: #b91c1c;
+  --ui-danger-soft: #fef2f2;
+  --ui-info: #1d4ed8;
+  --ui-info-soft: #eff6ff;
+  /* shape */
+  --ui-radius-control: 0.5rem;
+  --ui-radius-card: 0.75rem;
+  --ui-control-height: 2.5rem;
+  --ui-shadow-popup: 0 20px 45px -15px rgb(15 23 42 / 0.3);
+}
+
+:root.dark {
+  --ui-bg: #0f172a;
+  --ui-sidebar: #111827;
+  --ui-surface: #1e293b;
+  --ui-surface-2: #172033;
+  --ui-fill: #263449;
+  --ui-input: #1e293b;
+  --ui-text: #f8fafc;
+  --ui-text-2: #cbd5e1;
+  --ui-muted: #94a3b8;
+  --ui-disabled: #64748b;
+  --ui-border: #334155;
+  --ui-border-strong: #475569;
+  --ui-brand: #3b82f6;
+  --ui-brand-solid: #2563eb; /* (white text on the lighter blue would be too weak to read) */
+  --ui-brand-hover: #1d4ed8;
+  --ui-brand-text: #93c5fd;
+  --ui-brand-soft: rgb(59 130 246 / 0.14);
+  --ui-nav-active: #172554;
+  --ui-success: #34d399;
+  --ui-success-soft: rgb(16 185 129 / 0.14);
+  --ui-warning: #fbbf24;
+  --ui-warning-soft: rgb(245 158 11 / 0.14);
+  --ui-danger: #f87171;
+  --ui-danger-soft: rgb(239 68 68 / 0.14);
+  --ui-info: #60a5fa;
+  --ui-info-soft: rgb(59 130 246 / 0.14);
+  --ui-shadow-popup: 0 24px 50px -18px rgb(0 0 0 / 0.75);
+}
+
+@theme inline {
+  --color-ui-bg: var(--ui-bg);
+  --color-ui-sidebar: var(--ui-sidebar);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-surface-2: var(--ui-surface-2);
+  --color-ui-fill: var(--ui-fill);
+  --color-ui-input: var(--ui-input);
+  --color-ui-text: var(--ui-text);
+  --color-ui-text-2: var(--ui-text-2);
+  --color-ui-muted: var(--ui-muted);
+  --color-ui-disabled: var(--ui-disabled);
+  --color-ui-border: var(--ui-border);
+  --color-ui-border-strong: var(--ui-border-strong);
+  --color-ui-brand: var(--ui-brand);
+  --color-ui-brand-solid: var(--ui-brand-solid);
+  --color-ui-brand-hover: var(--ui-brand-hover);
+  --color-ui-brand-text: var(--ui-brand-text);
+  --color-ui-brand-soft: var(--ui-brand-soft);
+  --color-ui-success: var(--ui-success);
+  --color-ui-success-soft: var(--ui-success-soft);
+  --color-ui-warning: var(--ui-warning);
+  --color-ui-warning-soft: var(--ui-warning-soft);
+  --color-ui-danger: var(--ui-danger);
+  --color-ui-danger-soft: var(--ui-danger-soft);
+  --color-ui-info: var(--ui-info);
+  --color-ui-info-soft: var(--ui-info-soft);
+}
+
+/* ---------- The screens use the "slate" names: inside the app they are the tokens above ---------- */
+:root .app-shell,
+:root .ui-layer {
+  --color-slate-50: var(--ui-surface-2);
+  --color-slate-100: var(--ui-fill);
+  --color-slate-200: var(--ui-border);
+  --color-slate-300: var(--ui-border-strong);
+  --color-slate-400: var(--ui-muted);
+  --color-slate-500: var(--ui-text-2);
+  --color-slate-600: #334155;
+  --color-slate-700: #1e293b;
+  /* green with white text, and green text, strong enough to read */
+  --color-emerald-600: #047857;
+}
+:root:not(.dark) .app-shell,
+:root:not(.dark) .ui-layer {
+  --color-amber-600: var(--ui-warning);
+}
+:root.dark .app-shell,
+:root.dark .ui-layer {
+  --color-slate-500: #aebbce; /* between the muted and the second text */
+  --color-slate-600: var(--ui-text-2);
+  --color-slate-700: #e2e8f0;
+}
+
+/* a dark box (the phone preview of a message) is dark in both themes and keeps light letters */
+:root:not(.dark) .app-shell .dark-box {
+  --color-slate-400: #94a3b8;
+}
+:root.dark .app-shell .dark-box {
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+}
+
+/* words written in the pale grey or the light green (an empty value, "connected") are made readable; icons keep their pale colour */
+.app-shell :not(svg).text-slate-300,
+.ui-layer :not(svg).text-slate-300 {
+  color: var(--ui-muted);
+}
+.app-shell .dark-box :not(svg).text-slate-300 {
+  color: #cbd5e1;
+}
+.app-shell :not(svg).text-emerald-500 {
+  color: var(--ui-success);
+}
+/* faded coloured words on a coloured notice, in the dark */
+.dark .text-amber-900\/80, .dark .text-amber-900\/70 { color: var(--color-amber-300); }
+.dark .text-rose-700\/80 { color: var(--color-rose-300); }
+.dark .text-blue-800\/80 { color: var(--color-blue-300); }
+
+/* ---------- Type: no tiny letters, tables a step larger ---------- */
+.app-shell .text-\[10px\] { font-size: 11px; }
+.app-shell .text-\[11px\] { font-size: 12px; }
+.app-shell table.text-xs { font-size: 0.8125rem; line-height: 1.25rem; }
+.app-shell table.text-xs thead { font-size: 0.75rem; letter-spacing: 0.025em; } /* the column names stay a step smaller */
+
+/* ---------- Shape and shadow: one card radius; only pop-ups and drop-downs have a shadow ---------- */
+.app-shell .rounded-2xl { border-radius: var(--ui-radius-card); }
+.app-shell :is(.shadow-xs, .shadow-sm) { --tw-shadow: 0 0 #0000; }
+:root.dark .app-shell [class*="shadow-2xl"][class*="border-slate-200"] {
+  background-color: var(--ui-surface);
+  background-image: none;
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-shadow-popup);
+}
+
+/* ---------- Boxes to type in and to choose from: one height, one line, one focus ---------- */
+.app-shell :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, .ui-control) {
+  min-height: var(--ui-control-height);
+}
+.app-shell :is(input, textarea, select, .ui-control).text-xs { font-size: 0.8125rem; }
+:root.dark .app-shell.app-shell :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  background-color: var(--ui-input); /* (written twice to be a little stronger than the older dark rule of index.css) */
+}
+.app-shell :is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus-visible {
+  outline: 2px solid var(--ui-brand);
+  outline-offset: 0;
+}
+.app-shell :is(input, textarea, select, .ui-control):disabled {
+  color: var(--ui-disabled);
+  cursor: not-allowed;
+}
+/* the little picture and the "/" inside a search box stay in the middle of the taller box */
+.app-shell .relative > svg.absolute.top-2\.5 { top: 0.75rem; }
+.app-shell .relative > :is(kbd, button).absolute.top-2 { top: 0.625rem; }
+
+/* ---------- Keyboard: the thing that has the focus is always visible ---------- */
+:is(.app-shell, .ui-layer) :is(button, a, summary, [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible {
+  outline: 2px solid var(--ui-brand);
+  outline-offset: 2px;
+}
+
+/* ---------- Shared pieces for the pages ---------- */
+@layer components {
+  .ui-title { font-size: 1.5rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.015em; color: var(--ui-text); }
+  .ui-subtitle { font-size: 0.875rem; line-height: 1.25rem; color: var(--ui-text-2); }
+  .ui-section { font-size: 0.875rem; font-weight: 600; color: var(--ui-text); }
+  .ui-label { display: block; margin-bottom: 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--ui-text-2); }
+  .ui-hint { margin-top: 0.25rem; font-size: 0.75rem; color: var(--ui-muted); }
+  .ui-error { margin-top: 0.25rem; font-size: 0.75rem; color: var(--ui-danger); }
+
+  .ui-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+    min-height: var(--ui-control-height); padding: 0 1rem;
+    border: 1px solid transparent; border-radius: var(--ui-radius-control);
+    font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .ui-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .ui-btn-sm { min-height: 2rem; padding: 0 0.625rem; font-size: 0.75rem; }
+  .ui-btn-primary { background: var(--ui-brand-solid); color: #ffffff; }
+  .ui-btn-primary:hover:enabled { background: var(--ui-brand-hover); }
+  .ui-btn-secondary { background: var(--ui-surface); border-color: var(--ui-border); color: var(--ui-text); }
+  .ui-btn-secondary:hover:enabled { background: var(--ui-surface-2); border-color: var(--ui-border-strong); }
+  .ui-btn-danger { background: #b91c1c; color: #ffffff; }
+  .ui-btn-danger:hover:enabled { background: #991b1b; }
+  .ui-btn-ghost { color: var(--ui-text-2); }
+  .ui-btn-ghost:hover:enabled { background: var(--ui-fill); color: var(--ui-text); }
+
+  .ui-input {
+    width: 100%; min-height: var(--ui-control-height); padding: 0.5rem 0.75rem;
+    background: var(--ui-input); color: var(--ui-text);
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-control); font-size: 0.8125rem;
+  }
+
+  .ui-card { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); }
+  .ui-card-head { padding: 0.75rem 1rem; border-bottom: 1px solid var(--ui-border); }
+
+  /* a wide table scrolls inside its own box, never the whole page */
+  .ui-table-wrap { overflow-x: auto; }
+  .ui-table { width: 100%; text-align: left; font-size: 0.8125rem; color: var(--ui-text); }
+  .ui-table th {
+    padding: 0.75rem 1rem; background: var(--ui-surface-2); border-bottom: 1px solid var(--ui-border);
+    font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ui-muted);
+  }
+  .ui-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--ui-border); }
+  .ui-table tbody tr:hover { background: var(--ui-surface-2); }
+  .ui-table .ui-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .ui-tabs { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; max-width: 100%; padding: 0.25rem; background: var(--ui-fill); border-radius: var(--ui-radius-control); }
+  .ui-tab { padding: 0.375rem 0.875rem; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 600; color: var(--ui-text-2); }
+  .ui-tab:hover { color: var(--ui-text); }
+  .ui-tab[aria-selected="true"], .ui-tab[aria-pressed="true"] { background: var(--ui-surface); color: var(--ui-brand-text); }
+
+  .ui-badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.6875rem; font-weight: 600; background: var(--ui-fill); color: var(--ui-text-2); }
+  .ui-badge-success { background: var(--ui-success-soft); color: var(--ui-success); }
+  .ui-badge-warning { background: var(--ui-warning-soft); color: var(--ui-warning); }
+  .ui-badge-danger { background: var(--ui-danger-soft); color: var(--ui-danger); }
+  .ui-badge-info { background: var(--ui-info-soft); color: var(--ui-info); }
+}
+
+/* on paper the page is white (written here: a class with "bg-white" in it would also match the dark mode rule for cards) */
+@media print { .app-shell { background: #ffffff !important; } }

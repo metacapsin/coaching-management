@@ -67,7 +67,7 @@ const Layer = React.forwardRef<HTMLDivElement, { pos: Pos; className?: string; r
       role={role}
       aria-label={label}
       style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, zIndex: 80 }}
-      className={`bg-white border border-slate-200 rounded-xl shadow-xl ${className ?? ''}`}
+      className={`ui-layer bg-white border border-slate-200 rounded-xl shadow-xl ${className ?? ''}`}
     >
       {children}
     </div>,
@@ -87,7 +87,7 @@ const splitClass = (className?: string): [string, string] => {
 };
 
 const DEFAULT_BUTTON = 'px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white';
-const buttonBase = 'w-full text-left flex items-center justify-between gap-2 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors disabled:opacity-60 disabled:cursor-not-allowed';
+const buttonBase = 'ui-control w-full text-left flex items-center justify-between gap-2 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors disabled:opacity-60 disabled:cursor-not-allowed';
 
 // ---------- Select ----------
 

@@ -308,3 +308,28 @@ Work stays on branch `design/final` and is merged into `feature/node-backend` on
 
 Delete-confirmation pop-ups; the add-coaching steps, parent sign-up, forgot-password, forced password and rules screens; pop-ups of Teacher and Student; printed pages and the content of PDF / Excel files;
 switched-off or inactive coaching cards; a screen reader; real phones and other browsers. "Before" screenshots are not stored: commit `f1675f6` is the "before" and can be built again at any time.
+
+## 12. Progress
+
+### Phase 2: design system (25 November 2026)
+
+Added: `frontend/src/theme.css` (light and dark tokens `--ui-*`, type, radius, shadow, input height, focus line, and the classes `ui-btn`, `ui-input`, `ui-card`, `ui-table`,
+`ui-tabs`, `ui-badge`), `ui/Field.tsx`, `ui/EmptyState.tsx`, `test/designSystem.test.tsx`. Changed: `index.css` (old decoration removed, the dark rule for white boxes names its classes),
+`ModalShell` (takes and returns the keyboard focus), `PageHeader`, `StatStrip`, `Pickers`. No page was redesigned.
+
+Seen on every app page at once: typing and choosing boxes are 40 px high, table text is one step larger, a blue line shows the focused control, no glow on dark pop-ups.
+
+| Finding | Status |
+| --- | --- |
+| F4 dark "next test" card | fixed |
+| F5 dark message preview name | fixed |
+| F6 weak grey text in dark | fixed in the app |
+| F7 weak colours in light | fixed in the app; sign-in and payment page hints wait for Phase 9 |
+| F9 unlabelled fields | not yet: `Field` is ready, the forms use it in Phases 5-8 |
+| F1-F3, F8, F10, F11 | not yet (Phase 5) |
+
+Checked: type check, 113 frontend tests, build, 166 backend tests. Browser, all five experiences: no sideways scroll at the 8 widths; weak contrast in the app is down to one item
+(the small time inside the message preview, light and dark); the 19 measured pop-ups have none. Not re-checked: print preview on paper, and the website's own pages (their look was not meant to change).
+
+Change to a plan item: in dark mode buttons keep the blue `#2563EB` (white text on `#3B82F6` is too weak); `#3B82F6` is the dark accent for lines and the focus.
+The dark sidebar colour (`#111827`) is a token now and is applied in Phase 3.
