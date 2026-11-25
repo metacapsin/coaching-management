@@ -1,3 +1,4 @@
+import { PageHeader } from '../ui/PageHeader';
 import React, { useMemo, useState } from 'react';
 import { CalendarCheck, ChevronDown, Clock, Search, UserCheck, UserX, X } from 'lucide-react';
 import { AreaChart, DonutChart, KpiCard } from '../ui/HomeBlocks';
@@ -217,13 +218,7 @@ export const AttendanceHistoryView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Attendance</h1>
-          <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-            Every teacher marks the attendance of the own subject (online or offline). Here you see, for each class, who joined, who did not and who joined late.
-          </p>
-        </div>
+      <PageHeader title="Attendance" subtitle="For each class: who joined, who did not and who joined late. The teachers mark it.">
         <ExportMenu
           filename={`attendance_history_${period === 'day' ? day : period}`}
           addDate={false}
@@ -254,7 +249,7 @@ export const AttendanceHistoryView: React.FC = () => {
             };
           }}
         />
-      </div>
+      </PageHeader>
 
       {/* Filters */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3">
@@ -353,7 +348,6 @@ export const AttendanceHistoryView: React.FC = () => {
           accent="indigo"
           value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{marked > 0 ? `${overall}%` : '—'}</span>}
           footer={<>{sessions.length} classes · {periodText}</>}
-          spark={trend.map(t => t.value)}
         />
         <KpiCard label="Joined" icon={UserCheck} accent="emerald" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{totals.joined}</span>} footer={<>Students who joined</>} />
         <KpiCard label="Not joined" icon={UserX} accent="rose" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{totals.notJoined}</span>} footer={<>Students who did not join</>} />

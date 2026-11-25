@@ -1,3 +1,4 @@
+import { PageHeader } from '../ui/PageHeader';
 import { Select } from '../ui/Pickers';
 import React, { useState, useMemo } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -44,7 +45,7 @@ const Avatar: React.FC<{ name: string; src?: string; className: string }> = ({ n
   return src && !bad ? (
     <img src={src} alt={name} onError={() => setBad(true)} className={`${className} object-cover`} />
   ) : (
-    <div className={`${className} bg-gradient-to-br from-orange-500 to-amber-400 text-white font-bold flex items-center justify-center`}>{initials}</div>
+    <div className={`${className} bg-blue-100 text-blue-700 font-bold flex items-center justify-center`}>{initials}</div>
   );
 };
 
@@ -244,31 +245,16 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* View Header */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-blue-600 text-white">
-              <Users className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Student Directory & Admissions</h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Manage student registrations, academic enrollment dossiers, batch assignments, and fee status.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader title="Students" subtitle="Admissions, batches and fee status of every student.">
           <ExportMenu filename="student_directory" title="Student directory" subtitle="Admissions and students" coaching={profile.name} build={exportData} disabled={filteredStudents.length === 0} />
           <button
             onClick={onOpenAdmission}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
           >
             <UserPlus className="w-4 h-4" />
             New Student
           </button>
-        </div>
-      </div>
+      </PageHeader>
 
       {notice && (
         <div
@@ -299,7 +285,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
       )}
 
       {/* Filter and Search Bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <div className="flex flex-col md:flex-row items-center gap-3 w-full">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
@@ -341,9 +327,9 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
             {(
               [
-                { id: 'all', label: 'All', on: 'bg-orange-500/20 text-orange-600 ring-1 ring-orange-500/40', hover: 'hover:bg-orange-500/10 hover:text-orange-500' },
-                { id: 'due', label: 'Dues Pending', on: 'bg-rose-500/20 text-rose-600 ring-1 ring-rose-500/40', hover: 'hover:bg-rose-500/10 hover:text-rose-500' },
-                { id: 'paid', label: 'Clear', on: 'bg-emerald-500/20 text-emerald-600 ring-1 ring-emerald-500/40', hover: 'hover:bg-emerald-500/10 hover:text-emerald-500' }
+                { id: 'all', label: 'All', on: 'bg-white text-blue-700 border border-slate-200', hover: 'hover:text-slate-900' },
+                { id: 'due', label: 'Dues Pending', on: 'bg-white text-rose-700 border border-slate-200', hover: 'hover:text-slate-900' },
+                { id: 'paid', label: 'Clear', on: 'bg-white text-emerald-700 border border-slate-200', hover: 'hover:text-slate-900' }
               ] as const
             ).map(f => (
               <button

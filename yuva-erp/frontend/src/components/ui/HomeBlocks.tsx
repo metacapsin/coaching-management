@@ -72,14 +72,14 @@ export const KpiCard: React.FC<{
       style={{ '--tint': g.line } as React.CSSProperties}
       className="relative overflow-hidden bg-white rounded-xl border border-slate-200"
     >
-      <div className="relative p-5">
+      <div className="relative p-4">
         <div className="flex justify-between items-start gap-3">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 leading-snug">{label}</span>
-          <span className={`p-2.5 rounded-xl ${c.icon} `}>
+          <span className={`p-2 rounded-lg ${c.icon}`}>
             <Icon className="w-5 h-5" />
           </span>
         </div>
-        <div className="mt-3 flex items-end justify-between gap-3">
+        <div className="mt-1 flex items-end justify-between gap-3">
           <div className="flex items-baseline flex-wrap gap-x-2 gap-y-0.5 min-w-0">
             {value}
             {note}
@@ -87,7 +87,7 @@ export const KpiCard: React.FC<{
           {spark && <Sparkline values={spark} color={g.line} id={label.replace(/\W/g, '')} />}
         </div>
         {(footer || link) && (
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
             <span className="min-w-0">{footer}</span>
             {link && (
               <button onClick={link.onClick} className={`shrink-0 px-2 py-1 -mr-2 rounded-lg font-medium transition-colors ${c.link}`}>

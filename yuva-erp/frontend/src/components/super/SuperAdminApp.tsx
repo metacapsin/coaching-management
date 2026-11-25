@@ -613,7 +613,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
 
                   {/* the principal */}
                   <div className="mt-4 rounded-xl bg-slate-50 border border-slate-100 p-3 flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-white flex items-center justify-center text-xs font-bold shrink-0">{initials}</span>
+                    <span className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">{initials}</span>
                     <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wide text-slate-400">Principal</div>
                       <div className="text-sm font-semibold text-slate-900 truncate">{principal}</div>

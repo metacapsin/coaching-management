@@ -239,7 +239,7 @@ export const ExamsView: React.FC = () => {
                   {topStudents.map((t, i) => (
                     <li key={t.id} className="py-2.5 flex items-center gap-3">
                       <span className={`w-6 text-center text-xs font-bold ${i === 0 ? 'text-amber-500' : 'text-slate-400'}`}>{i + 1}</span>
-                      <div className="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-white text-[11px] font-bold flex items-center justify-center">
+                      <div className="w-8 h-8 shrink-0 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center">
                         {t.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                       </div>
                       <span className="text-xs font-semibold text-slate-900 truncate">{t.name}</span>

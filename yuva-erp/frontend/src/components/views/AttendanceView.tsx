@@ -16,7 +16,7 @@ const Avatar: React.FC<{ name: string; src?: string }> = ({ name, src }) => {
   return src && !bad ? (
     <img src={src} alt={name} onError={() => setBad(true)} className="w-8 h-8 rounded-full object-cover shrink-0" />
   ) : (
-    <div className="w-8 h-8 rounded-full shrink-0 bg-gradient-to-br from-orange-500 to-amber-400 text-white text-[11px] font-bold flex items-center justify-center">{initials}</div>
+    <div className="w-8 h-8 rounded-full shrink-0 bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center">{initials}</div>
   );
 };
 

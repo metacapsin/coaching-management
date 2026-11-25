@@ -202,11 +202,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-30 bg-[#ffffff]/90 dark:bg-[#0f172a]/90 backdrop-blur border-b border-slate-200 print:hidden">
       {/* (on a very narrow screen the bar makes a second row for the search, and the buttons wrap: nothing sits on top of another) */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:px-6 lg:px-8 py-2 min-h-16">
-        {/* Page title */}
-        <div className="hidden md:block min-w-0 mr-2 md:shrink-0 max-w-56">
-          <h2 className="text-sm font-bold text-slate-900 truncate leading-tight">{t(meta.title)}</h2>
-          <p className="hidden md:block text-[11px] text-slate-500 truncate">{t(meta.subtitle)}</p>
-        </div>
+        {/* Page title (not on the pages that write their own heading: the name of a page is shown once) */}
+        {!['dashboard', 'students', 'enquiries', 'attendance', 'fees'].includes(activeTab) && (
+          <div className="hidden md:block min-w-0 mr-2 md:shrink-0 max-w-56">
+            <h2 className="text-sm font-bold text-slate-900 truncate leading-tight">{t(meta.title)}</h2>
+            <p className="hidden md:block text-[11px] text-slate-500 truncate">{t(meta.subtitle)}</p>
+          </div>
+        )}
 
         {/* Global student search. It always fills the free space of the bar (so there is never a blank gap): with enough room it is the search box (as on a
             computer); with too little room to type in (a small phone) it is the same pill with only the magnifier, and pressed it opens the box in a row below. */}

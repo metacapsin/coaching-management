@@ -1,3 +1,6 @@
+import { PageHeader } from '../ui/PageHeader';
+import { KpiCard } from '../ui/HomeBlocks';
+import { TrendingUp } from 'lucide-react';
 import { Select } from '../ui/Pickers';
 import React, { useMemo, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -100,30 +103,16 @@ export const EnquiriesView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-amber-500 text-white">
-              <PhoneCall className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Enquiries & Admission Leads</h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Record everybody who asks about admission, follow up on time and turn the enquiry into an admission in one click.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageHeader title="Enquiries" subtitle="People who asked about admission: follow up on time and admit them.">
           <ExportMenu filename="enquiries" title="Enquiries" subtitle="Admission leads" coaching={profile.name} build={exportData} disabled={filtered.length === 0} />
           <button
             onClick={() => setEditing({ enquiry: null })}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             New Enquiry
           </button>
-        </div>
-      </div>
+      </PageHeader>
 
       {notice && (
         <div
@@ -140,35 +129,14 @@ export const EnquiriesView: React.FC = () => {
 
       {/* Numbers */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">All enquiries</span>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{total}</p>
-          <span className="text-[11px] text-slate-400">{openCount} still open</span>
-        </div>
-        <button
-          onClick={() => setStatusFilter('due')}
-          className={`text-left bg-white rounded-xl border p-4 shadow-xs transition-colors ${
-            dueCount > 0 ? 'border-amber-300 bg-amber-50/40 hover:bg-amber-50' : 'border-slate-200'
-          }`}
-        >
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-700">Follow-ups due</span>
-          <p className="text-2xl font-bold text-amber-800 mt-1">{dueCount}</p>
-          <span className="text-[11px] text-amber-600">Today or earlier. Click to see them</span>
-        </button>
-        <div className="bg-white rounded-xl border border-emerald-200 bg-emerald-50/20 p-4 shadow-xs">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Admitted</span>
-          <p className="text-2xl font-bold text-emerald-800 mt-1">{enrolledCount}</p>
-          <span className="text-[11px] text-emerald-600">Became students</span>
-        </div>
-        <div className="bg-white rounded-xl border border-blue-200 bg-blue-50/20 p-4 shadow-xs">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">Conversion</span>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{conversion}%</p>
-          <span className="text-[11px] text-blue-600">Enquiries that joined</span>
-        </div>
+        <KpiCard label="All enquiries" icon={PhoneCall} accent="blue" value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{total}</span>} footer={<>{openCount} still open</>} />
+        <KpiCard label="Follow-ups due" icon={AlertTriangle} accent={dueCount > 0 ? 'rose' : 'blue'} value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{dueCount}</span>} footer={<>Today or earlier</>} link={{ text: 'See →', onClick: () => setStatusFilter('due') }} />
+        <KpiCard label="Admitted" icon={CheckCircle2} accent="blue" value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{enrolledCount}</span>} footer={<>Became students</>} />
+        <KpiCard label="Conversion" icon={TrendingUp} accent="blue" value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{conversion}%</span>} footer={<>Enquiries that joined</>} />
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row items-center gap-3">
+      <div className="flex flex-col md:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input

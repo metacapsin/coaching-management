@@ -210,7 +210,6 @@ export const BatchesTimetableView: React.FC = () => {
                 key={batch.id}
                 className="relative overflow-hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between"
               >
-                <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-500 to-amber-400" />
                 <div>
                   <div className="flex justify-between items-start mb-2 gap-2">
                     <span className="font-mono text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded uppercase">

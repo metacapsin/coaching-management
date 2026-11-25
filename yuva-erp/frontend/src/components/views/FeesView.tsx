@@ -1,3 +1,4 @@
+import { PageHeader } from '../ui/PageHeader';
 import { Select } from '../ui/Pickers';
 import React, { useState, useMemo } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -259,23 +260,15 @@ export const FeesView: React.FC<FeesViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* View Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Fees & Payments</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Write how each parent paid (online or offline), make the receipt, and send it to the parent as a PDF.
-          </p>
-        </div>
-
+      <PageHeader title="Fees" subtitle="Record what a parent paid, make the receipt and send it as a PDF.">
         <button
           onClick={onOpenRecordPayment}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5 self-start md:self-auto"
+          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Fee Received from Parent
         </button>
-      </div>
+      </PageHeader>
 
       {notice && (
         <div
@@ -291,14 +284,13 @@ export const FeesView: React.FC<FeesViewProps> = ({
       )}
 
       {/* Financial Health Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiCard
           label="Total Collected"
           icon={Wallet}
           accent="emerald"
           value={<span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">{money(totalCollectedFees)}</span>}
           footer={<>{realizationPercentage}% of the fees realized</>}
-          spark={sparkCollected}
         />
         <KpiCard
           label="Pending Dues"
@@ -312,14 +304,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
           icon={CreditCard}
           accent="indigo"
           value={<span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">{money(totalAssessedFees)}</span>}
-          footer={<>Net after scholarships</>}
-        />
-        <KpiCard
-          label="Collection Rate"
-          icon={Percent}
-          accent="amber"
-          value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{realizationPercentage}%</span>}
-          footer={<>{receiptCount} receipts{transactions.length - receiptCount > 0 ? ` · ${transactions.length - receiptCount} cancelled` : ''}</>}
+          footer={<>Net after scholarships · {receiptCount} receipts{transactions.length - receiptCount > 0 ? ` · ${transactions.length - receiptCount} cancelled` : ''}</>}
         />
       </div>
 
@@ -351,7 +336,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
             <ul className="mt-3 mb-4 divide-y divide-slate-100">
               {defaultersList.slice(0, 5).map(d => (
                 <li key={d.student.id} className="py-2.5 flex items-center gap-3">
-                  <div className="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-white text-[11px] font-bold flex items-center justify-center">
+                  <div className="w-8 h-8 shrink-0 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center">
                     {d.student.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
