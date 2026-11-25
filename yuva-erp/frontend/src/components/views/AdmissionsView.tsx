@@ -38,7 +38,7 @@ interface AdmissionsViewProps {
 
 type StatusFilter = 'current' | 'pending' | 'archived' | 'all';
 
-// the photo of a student; with no photo (or a broken link) the initials are shown on an orange circle
+// the photo of a student; with no photo (or a broken link) the initials are shown on a blue circle
 const Avatar: React.FC<{ name: string; src?: string; className: string }> = ({ name, src, className }) => {
   const [bad, setBad] = useState(false);
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -352,7 +352,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
 
       {/* Students: the list on the left, the profile of the chosen student on the right */}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] items-start">
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           {filteredStudents.length === 0 ? (
             <div className="py-12 text-center text-slate-500">
               <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />
@@ -383,7 +383,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                         key={student.id}
                         onClick={() => setPickedId(student.id)}
                         className={`cursor-pointer transition-colors ${archived ? 'opacity-60' : ''} ${
-                          active ? 'bg-orange-500/10 shadow-[inset_3px_0_0_#2563eb]' : 'hover:bg-slate-50/70'
+                          active ? 'bg-blue-50 shadow-[inset_3px_0_0_#2563eb]' : 'hover:bg-slate-50/70'
                         }`}
                       >
                         <td className="px-4 py-3">
@@ -416,7 +416,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                             {balance > 0 ? `Due ${money(balance)}` : 'Paid'}
                           </span>
                           <div className="mt-1.5 h-1 w-24 rounded-full bg-slate-200 overflow-hidden">
-                            <div className={`h-full rounded-full ${balance > 0 ? 'bg-orange-500' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
+                            <div className={`h-full rounded-full ${balance > 0 ? 'bg-blue-600' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
                           </div>
                         </td>
                         <td className="px-4 py-3 hidden sm:table-cell">
@@ -448,7 +448,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
           const att = attendancePct[picked.id];
           const archived = picked.status === 'inactive';
           return (
-            <aside className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 xl:sticky xl:top-4">
+            <aside className="bg-white rounded-xl border border-slate-200 p-5 xl:sticky xl:top-4">
               <div className="flex items-start justify-between">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Student profile</p>
                 <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${archived ? 'bg-slate-200 text-slate-600' : picked.status === 'trial' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>
@@ -456,23 +456,23 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                 </span>
               </div>
               <div className="mt-3 flex flex-col items-center text-center">
-                <Avatar name={picked.name} src={picked.photoUrl} className="w-20 h-20 rounded-full text-xl ring-4 ring-orange-500/20" />
+                <Avatar name={picked.name} src={picked.photoUrl} className="w-20 h-20 rounded-full text-xl ring-4 ring-blue-50" />
                 <h3 className="mt-3 text-base font-bold text-slate-900">{picked.name}</h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   <span className="font-mono">{picked.rollNo}</span> · {picked.grade} · {batch?.name || 'No batch'}
                 </p>
               </div>
 
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-slate-50 py-2">
+              <div className="mt-4 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 text-center">
+                <div className="py-2.5">
                   <p className="text-[10px] text-slate-500">Attendance</p>
                   <p className="text-sm font-bold text-slate-900">{att == null ? '—' : `${att}%`}</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 py-2">
+                <div className="py-2.5">
                   <p className="text-[10px] text-slate-500">Paid</p>
                   <p className="text-sm font-bold text-slate-900">{pct}%</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 py-2">
+                <div className="py-2.5">
                   <p className="text-[10px] text-slate-500">Target</p>
                   <p className="text-sm font-bold text-slate-900 truncate px-1">{picked.targetExam || '—'}</p>
                 </div>
@@ -485,7 +485,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                 </div>
                 <p className={`mt-1 text-lg font-bold font-mono ${balance > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{balance > 0 ? money(balance) : 'Fully paid'}</p>
                 <div className="mt-2 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                  <div className={`h-full rounded-full ${balance > 0 ? 'bg-orange-500' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
+                  <div className={`h-full rounded-full ${balance > 0 ? 'bg-blue-600' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
                 </div>
                 {picked.nextDueDate && balance > 0 && <p className="mt-2 text-[11px] text-slate-500">Next due: {formatDate(picked.nextDueDate)}</p>}
               </div>

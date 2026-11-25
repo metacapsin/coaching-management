@@ -1,13 +1,14 @@
 import { PageHeader } from '../ui/PageHeader';
 import React, { useMemo, useState } from 'react';
-import { CalendarCheck, ChevronDown, Clock, Search, UserCheck, UserX, X } from 'lucide-react';
-import { AreaChart, DonutChart, KpiCard } from '../ui/HomeBlocks';
+import { ChevronDown, Search, X } from 'lucide-react';
+import { AreaChart, DonutChart } from '../ui/HomeBlocks';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import { DateInput, Select } from '../ui/Pickers';
 import { ExportMenu } from '../ui/ExportMenu';
 import { formatDate, toLocalISODate } from '../utils/helpers';
 import type { AttendanceRecord, AttendanceStatus } from '../../types';
+import { StatStrip } from '../ui/StatStrip';
 
 // The attendance HISTORY for the principal. The principal does not mark the attendance: every teacher marks the own subject (an online or an
 // offline class), and here the principal sees, for each day, class and student, who joined, who did not and who joined late.
@@ -252,7 +253,7 @@ export const AttendanceHistoryView: React.FC = () => {
       </PageHeader>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3">
+      <div className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="min-w-0">
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Period</label>
@@ -341,21 +342,17 @@ export const AttendanceHistoryView: React.FC = () => {
       </div>
 
       {/* Totals */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard
-          label="Overall attendance"
-          icon={CalendarCheck}
-          accent="indigo"
-          value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{marked > 0 ? `${overall}%` : '—'}</span>}
-          footer={<>{sessions.length} classes · {periodText}</>}
-        />
-        <KpiCard label="Joined" icon={UserCheck} accent="emerald" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{totals.joined}</span>} footer={<>Students who joined</>} />
-        <KpiCard label="Not joined" icon={UserX} accent="rose" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{totals.notJoined}</span>} footer={<>Students who did not join</>} />
-        <KpiCard label="Late join" icon={Clock} accent="amber" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{totals.late}</span>} footer={<>Students who joined late</>} />
-      </div>
+      <StatStrip
+        items={[
+          { label: 'Overall attendance', value: marked > 0 ? `${overall}%` : '—', note: `${sessions.length} classes · ${periodText}` },
+          { label: 'Joined', value: totals.joined, note: 'Students who joined', tone: 'good' },
+          { label: 'Not joined', value: totals.notJoined, note: 'Students who did not join', tone: 'bad' },
+          { label: 'Late join', value: totals.late, note: 'Students who joined late', tone: 'warn' }
+        ]}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+        <div className="bg-white rounded-xl border border-slate-200 p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900">Attendance trend</h2>
             <span className="text-[11px] text-slate-500">% who joined, by day</span>
@@ -368,7 +365,7 @@ export const AttendanceHistoryView: React.FC = () => {
             )}
           </div>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+        <div className="bg-white rounded-xl border border-slate-200 p-5">
           <h2 className="text-sm font-bold text-slate-900">Attendance overview</h2>
           <div className="mt-3">
             <DonutChart
@@ -392,7 +389,7 @@ export const AttendanceHistoryView: React.FC = () => {
 
       {/* The students of the chosen teacher / subject / batch */}
       {!q && filterActive && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 bg-slate-50/50">
             <h3 className="text-sm font-semibold text-slate-900">
               Students{teacher !== 'all' ? ` of ${teacherText(teacher)}` : ''}
@@ -445,7 +442,7 @@ export const AttendanceHistoryView: React.FC = () => {
 
       {q ? (
         /* One student: every class */
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 bg-slate-50/50">
             <h3 className="text-sm font-semibold text-slate-900">Classes of the student ({periodText})</h3>
           </div>
@@ -485,7 +482,7 @@ export const AttendanceHistoryView: React.FC = () => {
           )}
         </div>
       ) : sessions.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center text-slate-400 text-xs shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center text-slate-400 text-xs">
           No class is marked in this period. When a teacher marks the attendance of a class, it shows here.
         </div>
       ) : (
@@ -496,7 +493,7 @@ export const AttendanceHistoryView: React.FC = () => {
             const absent = nameList(r, 'absent');
             const late = nameList(r, 'late');
             return (
-              <div key={r.id} className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+              <div key={r.id} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setOpen(prev => ({ ...prev, [r.id]: !prev[r.id] }))}

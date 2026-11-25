@@ -1,6 +1,4 @@
 import { PageHeader } from '../ui/PageHeader';
-import { KpiCard } from '../ui/HomeBlocks';
-import { TrendingUp } from 'lucide-react';
 import { Select } from '../ui/Pickers';
 import React, { useMemo, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -22,6 +20,7 @@ import {
   AlertTriangle,
   CalendarClock
 } from 'lucide-react';
+import { StatStrip } from '../ui/StatStrip';
 
 const STATUS_STYLE: Record<EnquiryStatus, string> = {
   new: 'bg-blue-100 text-blue-700',
@@ -128,12 +127,14 @@ export const EnquiriesView: React.FC = () => {
       )}
 
       {/* Numbers */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard label="All enquiries" icon={PhoneCall} accent="blue" value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{total}</span>} footer={<>{openCount} still open</>} />
-        <KpiCard label="Follow-ups due" icon={AlertTriangle} accent={dueCount > 0 ? 'rose' : 'blue'} value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{dueCount}</span>} footer={<>Today or earlier</>} link={{ text: 'See →', onClick: () => setStatusFilter('due') }} />
-        <KpiCard label="Admitted" icon={CheckCircle2} accent="blue" value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{enrolledCount}</span>} footer={<>Became students</>} />
-        <KpiCard label="Conversion" icon={TrendingUp} accent="blue" value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{conversion}%</span>} footer={<>Enquiries that joined</>} />
-      </div>
+      <StatStrip
+        items={[
+          { label: 'All enquiries', value: total, note: `${openCount} still open` },
+          { label: 'Follow-ups due', value: dueCount, note: 'Today or earlier · see them', tone: dueCount > 0 ? 'bad' : 'plain', onClick: () => setStatusFilter('due') },
+          { label: 'Admitted', value: enrolledCount, note: 'Became students' },
+          { label: 'Conversion', value: `${conversion}%`, note: 'Enquiries that joined' }
+        ]}
+      />
 
       {/* Filters */}
       <div className="flex flex-col md:flex-row items-center gap-3">
@@ -159,7 +160,7 @@ export const EnquiriesView: React.FC = () => {
       </div>
 
       {/* List */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {filtered.length === 0 ? (
           <div className="py-14 text-center text-slate-500">
             <PhoneCall className="w-8 h-8 text-slate-300 mx-auto mb-2" />

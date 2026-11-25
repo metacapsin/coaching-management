@@ -1,11 +1,12 @@
 import { NameInput } from '../ui/NameInput';
 import React, { useState } from 'react';
-import { CalendarOff, GraduationCap, Send, ShieldCheck, Upload, UserRound, X } from 'lucide-react';
+import { GraduationCap, Send, ShieldCheck, Upload, UserRound, X } from 'lucide-react';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import { formatDateTime, toLocalISODate } from '../utils/helpers';
 import { Dropdown, DatePicker } from '../ui/Pickers';
 import { MIN_REASON, STATUS, errorText, leaveDates } from './LeaveSection';
+import { PageHeader } from '../ui/PageHeader';
 
 // The page "Apply for Leave": a leave application form for a STUDENT and for a TEACHER (nobody else asks for leave).
 //   student  the name, roll no, batch, parent and the phone of the parent are filled in from the admission record (read only);
@@ -79,7 +80,7 @@ export const LeavePage: React.FC = () => {
   // a parent only reads: it has no leave to ask
   if (user?.role === 'student' && user.isParent) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-xs">
+      <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
         <ShieldCheck className="w-10 h-10 text-slate-300 mx-auto mb-3" />
         <h2 className="text-base font-semibold text-slate-900">Leave is asked by the student</h2>
         <p className="text-xs text-slate-500 mt-1">You get a message in the bell and on the Notice Board when your child asks for leave and when the principal answers.</p>
@@ -142,17 +143,9 @@ export const LeavePage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <div className="flex items-center gap-2">
-          <span className="p-1.5 rounded-lg bg-indigo-600 text-white">
-            <CalendarOff className="w-5 h-5" />
-          </span>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Leave Application Form - {profile.name}</h1>
-        </div>
-        <p className="text-xs text-slate-500 mt-1">The notice goes to the principal only. It is a leave only after he approves it.</p>
-      </div>
+      <PageHeader title={`Leave Application Form - ${profile.name}`} subtitle="The notice goes to the principal only. It is a leave only after he approves it." />
 
-      <form onSubmit={submit} className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <form onSubmit={submit} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {/* who asks: filled in, nothing to type */}
         <div className="p-5 space-y-3 bg-slate-50/60 border-b border-slate-100">
           <div className="text-xs font-medium text-slate-700">
@@ -334,7 +327,7 @@ export const LeavePage: React.FC = () => {
               type="submit"
               disabled={busy || !declaration}
               title={declaration ? '' : 'Tick the declaration first'}
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm flex items-center gap-2"
+              className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg flex items-center gap-2"
             >
               <Send className="w-4 h-4" />
               {busy ? 'Sending...' : 'Submit Application'}
@@ -347,7 +340,7 @@ export const LeavePage: React.FC = () => {
         </div>
       </form>
 
-      <p className="text-xs text-slate-600 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-xs flex items-start gap-2">
+      <p className="text-xs text-slate-600 bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-start gap-2">
         {isTeacher ? <UserRound className="w-4 h-4 shrink-0 text-indigo-600" /> : <GraduationCap className="w-4 h-4 shrink-0 text-indigo-600" />}
         <span>
           <b>Note:</b> All leave requests are reviewed by the principal.
@@ -356,7 +349,7 @@ export const LeavePage: React.FC = () => {
       </p>
 
       {leaveRequests.length > 0 && (
-        <section className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-5 py-3 border-b border-slate-100 bg-slate-50/50 text-sm font-bold text-slate-900">My leave requests</div>
           <ul className="divide-y divide-slate-100">
             {leaveRequests.map(l => {

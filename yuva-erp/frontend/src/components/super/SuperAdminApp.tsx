@@ -1,7 +1,7 @@
 import { Select } from '../ui/Pickers';
 import React, { useEffect, useRef, useState } from 'react';
 import { PasswordInput } from '../ui/PasswordInput';
-import { KpiCard } from '../ui/HomeBlocks';
+import { StatStrip } from '../ui/StatStrip';
 import {
   Building2,
   Check,
@@ -16,16 +16,10 @@ import {
   Phone,
   Trash2,
   Search,
-  UserPlus,
   History,
-  Users,
   X,
   AlertTriangle,
-  Download,
-  GraduationCap,
-  ChevronDown,
-  FileText,
-  FileSpreadsheet
+  Download
 } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { ChangeEmailForm } from '../auth/ChangeEmailForm';
@@ -39,6 +33,7 @@ import type { AuthUser } from '../utils/api';
 import { useAuth } from '../../Context/AuthContext';
 import { superApi, useOrgs } from './superApi';
 import type { ActivityEntry, OrgStatus, OrgSummary } from './superApi';
+import { PageHeader } from '../ui/PageHeader';
 
 const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 
@@ -59,7 +54,7 @@ const Shell: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = 
     <header className="bg-white border-b border-slate-200">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+          <span className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
             <Crown className="w-5 h-5" />
           </span>
           <div>
@@ -213,7 +208,7 @@ const ActivityPanel: React.FC = () => {
   };
 
   return (
-    <section className="mt-8 bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+    <section className="mt-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
       <button
         onClick={() => {
           const next = !open;
@@ -379,14 +374,8 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
         </>
       }
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Coachings</h1>
-          <p className="text-xs text-slate-500">
-            Each coaching has its own principal and its own data. You see who runs it and how big it is, never the data inside.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2 self-start">
+      <div className="mb-5">
+      <PageHeader title="Coachings" subtitle="Each coaching has its own principal and its own data. You see who runs it and how big it is, never the data inside.">
           <DownloadMenu
             label="Download list"
             disabled={orgs.length === 0}
@@ -412,7 +401,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
               })
             }
           />
-        </div>
+      </PageHeader>
       </div>
 
       {notice && (
@@ -432,63 +421,45 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
       )}
       {error && !loaded && <p className="mb-4 text-xs text-rose-600">{error}</p>}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-        <KpiCard
-          label="Coachings"
-          icon={Building2}
-          accent="indigo"
-          value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{orgs.filter(o => o.status !== 'pending').length}</span>}
-          footer={<>{orgs.filter(isLive).length} active now</>}
-          link={{
-            text: 'View all →',
-            onClick: () => {
-              setFilter('all');
-              listRef.current?.scrollIntoView({ behavior: 'smooth' });
-            }
-          }}
-        />
-        <div className={pending.length > 0 ? 'rounded-2xl ring-2 ring-amber-300 animate-pulse' : ''}>
-          <KpiCard
-            label="Waiting for approval"
-            icon={Clock}
-            accent="amber"
-            value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{pending.length}</span>}
-            footer={<>{pending.length ? 'Answer the requests' : 'Nothing to answer'}</>}
-            link={{
-              text: 'Open →',
+      <div className={`mb-6 ${pending.length > 0 ? 'rounded-xl ring-2 ring-amber-300' : ''}`}>
+        <StatStrip
+          items={[
+            {
+              label: 'Coachings',
+              value: orgs.filter(o => o.status !== 'pending').length,
+              note: `${orgs.filter(isLive).length} active now · see all`,
+              onClick: () => {
+                setFilter('all');
+                listRef.current?.scrollIntoView({ behavior: 'smooth' });
+              }
+            },
+            {
+              label: 'Waiting for approval',
+              value: pending.length,
+              note: pending.length ? 'Answer the requests' : 'Nothing to answer',
+              tone: pending.length ? 'warn' : 'plain',
               onClick: () => {
                 setFilter('pending');
                 pendingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
               }
-            }}
-          />
-        </div>
-        <KpiCard
-          label="Active"
-          icon={CheckCircle2}
-          accent="emerald"
-          value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{orgs.filter(isLive).length}</span>}
-          footer={<>Principal signed in</>}
-          link={{
-            text: 'View →',
-            onClick: () => {
-              setFilter('active');
-              listRef.current?.scrollIntoView({ behavior: 'smooth' });
-            }
-          }}
-        />
-        <KpiCard
-          label="Students in all"
-          icon={Users}
-          accent="blue"
-          value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{orgs.reduce((n, o) => n + (o.students || 0), 0)}</span>}
-          footer={<>{orgs.reduce((n, o) => n + (o.teachers || 0), 0)} teachers</>}
+            },
+            {
+              label: 'Active',
+              value: orgs.filter(isLive).length,
+              note: 'Principal signed in · see them',
+              onClick: () => {
+                setFilter('active');
+                listRef.current?.scrollIntoView({ behavior: 'smooth' });
+              }
+            },
+            { label: 'Students in all', value: orgs.reduce((n, o) => n + (o.students || 0), 0), note: `${orgs.reduce((n, o) => n + (o.teachers || 0), 0)} teachers` }
+          ]}
         />
       </div>
 
       <div ref={pendingRef}>
       {pending.length === 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl mb-6 shadow-xs p-5 text-xs text-slate-500">
+        <section className="bg-white border border-slate-200 rounded-xl mb-6 p-5 text-xs text-slate-500">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-1">
             <Clock className="w-4 h-4 text-slate-400" />
             No coaching is waiting for approval
@@ -498,7 +469,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
         </section>
       )}
       {pending.length > 0 && (
-        <section className="bg-white border border-amber-300 rounded-xl overflow-hidden mb-6 shadow-xs">
+        <section className="bg-white border border-amber-300 rounded-xl overflow-hidden mb-6">
           <div className="px-5 py-3 bg-amber-50 border-b border-amber-200 text-sm font-semibold text-amber-900 flex items-center gap-2">
             <Clock className="w-4 h-4" />
             Requests waiting for your approval ({pending.length})
@@ -566,7 +537,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
       {!loaded ? (
         <p className="p-8 text-center text-xs text-slate-400">Loading...</p>
       ) : shown.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl py-14 text-center shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-xl py-14 text-center">
           <Building2 className="w-8 h-8 text-slate-300 mx-auto mb-2" />
           <p className="text-sm font-medium text-slate-700">No coaching yet</p>
           <p className="text-xs text-slate-400 mt-1">A coaching appears here when its owner registers on the login page.</p>
@@ -578,9 +549,8 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
             const initials = principal.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || '?';
             const needsAction = o.status === 'pending' || o.status === 'suspended';
             return (
-              <div key={o.id} className={`relative bg-white border border-slate-200 rounded-2xl shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all overflow-hidden self-start ${o.status === 'active' ? '' : 'opacity-80'}`}>
-                <span className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${isIdle(o) ? 'from-red-500 to-red-400' : o.status === 'active' ? 'from-emerald-500 to-teal-400' : o.status === 'pending' ? 'from-amber-500 to-amber-400' : 'from-slate-400 to-slate-300'}`} />
-                <div className="p-5 pt-6">
+              <div key={o.id} className={`relative bg-white border border-slate-200 rounded-xl transition-all overflow-hidden self-start ${o.status === 'active' ? '' : 'opacity-80'}`}>
+                <div className="p-5">
                   {/* the coaching: a letter, the name, where and since when; on the right the state and the delete */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
@@ -639,34 +609,17 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
                   )}
 
                   {/* how big it is */}
-                  <div className="mt-3 grid grid-cols-3 gap-2">
-                    <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-2.5 flex items-center gap-2">
-                      <span className="p-1.5 rounded-lg bg-orange-500/15 text-orange-600">
-                        <Users className="w-4 h-4" />
-                      </span>
-                      <div>
-                        <div className="text-base font-bold leading-none text-slate-900">{o.students}</div>
-                        <div className="text-[11px] text-slate-500 mt-1">Students</div>
+                  <div className="mt-3 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 text-center">
+                    {[
+                      { label: 'Students', value: o.students },
+                      { label: 'Teachers', value: o.teachers },
+                      { label: 'Accounts', value: o.principals }
+                    ].map(c => (
+                      <div key={c.label} className="py-2.5">
+                        <div className="text-base font-bold leading-none text-slate-900">{c.value}</div>
+                        <div className="text-[11px] text-slate-500 mt-1">{c.label}</div>
                       </div>
-                    </div>
-                    <div className="rounded-xl border border-[#3b82f6]/30 bg-[#3b82f6]/10 p-2.5 flex items-center gap-2">
-                      <span className="p-1.5 rounded-lg bg-[#3b82f6]/15 text-[#3b82f6]">
-                        <GraduationCap className="w-4 h-4" />
-                      </span>
-                      <div>
-                        <div className="text-base font-bold leading-none text-slate-900">{o.teachers}</div>
-                        <div className="text-[11px] text-slate-500 mt-1">Teachers</div>
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 flex items-center gap-2">
-                      <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-600">
-                        <KeyRound className="w-4 h-4" />
-                      </span>
-                      <div>
-                        <div className="text-base font-bold leading-none text-slate-900">{o.principals}</div>
-                        <div className="text-[11px] text-slate-500 mt-1">Accounts</div>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
 

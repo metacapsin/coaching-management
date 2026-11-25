@@ -4,7 +4,8 @@ import { emailMonthlyAttendance } from '../utils/api';
 import { useAuth } from '../../Context/AuthContext';
 import { ExportMenu } from '../ui/ExportMenu';
 import { formatINR, toLocalISODate } from '../utils/helpers';
-import { BarChart3, Download, Printer } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 type ReportId = 'fees' | 'profit' | 'attendance' | 'exams' | 'admissions' | 'batches' | 'ledger' | 'studentAtt';
 
@@ -312,17 +313,7 @@ export const ReportsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-violet-600 text-white">
-              <BarChart3 className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Reports</h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">Month-wise fees, attendance by batch, exam results and admissions. Export or print any report.</p>
-        </div>
-        <div className="flex gap-2">
+      <PageHeader title="Reports" subtitle="Month-wise fees, attendance by batch, exam results and admissions. Export or print any report.">
           <ExportMenu
             filename={`report_${report}`}
             title={`${REPORTS.find(r => r.id === report)?.label ?? 'Report'} report`}
@@ -339,8 +330,7 @@ export const ReportsView: React.FC = () => {
             <Printer className="w-4 h-4" />
             Print
           </button>
-        </div>
-      </div>
+      </PageHeader>
 
       <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit flex-wrap print:hidden">
         {reports.map(r => (
@@ -348,7 +338,7 @@ export const ReportsView: React.FC = () => {
             key={r.id}
             onClick={() => setReport(r.id)}
             className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-              report === r.id ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              report === r.id ? 'bg-white text-blue-700' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {r.label}
@@ -356,7 +346,7 @@ export const ReportsView: React.FC = () => {
         ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100">
           <h2 className="text-sm font-bold text-slate-900">
             {REPORTS.find(r => r.id === report)?.label} report

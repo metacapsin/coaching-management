@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollText, CheckCircle2, Loader2 } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { request } from '../utils/api';
 import { useAuth } from '../../Context/AuthContext';
 import { formatDate } from '../utils/helpers';
+import { PageHeader } from '../ui/PageHeader';
 
 export interface RulesData {
   coaching: string;
@@ -72,28 +73,24 @@ export const RulesView: React.FC = () => {
   const [audience, setAudience] = useState<'teacher' | 'student'>('teacher');
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="p-1.5 rounded-lg bg-indigo-600 text-white">
-            <ScrollText className="w-5 h-5" />
-          </span>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Rules &amp; Regulations</h1>
-        </div>
-        <p className="text-xs text-slate-500 mt-1">
-          {user?.role === 'admin'
+      <PageHeader
+        title="Rules & Regulations"
+        subtitle={
+          user?.role === 'admin'
             ? audience === 'student'
               ? 'The rules for the students and parents of your coaching. Tick the box in the New Admission form and the student and the parent get them by email and agree to them at the first sign in.'
               : 'The rules for the teachers of your coaching. Every new teacher gets them by email when you add the teacher, and agrees to them at the first sign in.'
-            : 'The rules and regulations of your coaching. You agreed to them at your first sign in.'}
-        </p>
+            : 'The rules and regulations of your coaching. You agreed to them at your first sign in.'
+        }
+      >
         {user?.role === 'admin' && (
-          <div className="mt-3 inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+          <div className="inline-flex rounded-lg p-1 bg-slate-100">
             {(['teacher', 'student'] as const).map(a => (
               <button
                 key={a}
                 type="button"
                 onClick={() => setAudience(a)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${audience === a ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-white'}`}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${audience === a ? 'bg-white text-blue-700' : 'text-slate-600 hover:text-slate-900'}`}
               >
                 {a === 'teacher' ? 'For teachers' : 'For students & parents'}
               </button>
@@ -101,13 +98,13 @@ export const RulesView: React.FC = () => {
           </div>
         )}
         {user?.role !== 'admin' && data?.acceptedAt && (
-          <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" />
             You agreed on {formatDate(data.acceptedAt)}
           </p>
         )}
-      </div>
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs max-w-4xl">
+      </PageHeader>
+      <div className="bg-white rounded-xl border border-slate-200 p-6 max-w-4xl">
         <RulesText onLoaded={setData} audience={audience} />
       </div>
     </div>

@@ -8,6 +8,7 @@ import { PrintableIdCardModal } from './PrintableIdCardModal';
 import { StudentLoginCard } from './StudentLoginCard';
 import { StudentDocumentsList } from './AdmissionDocuments';
 import { useAuth } from '../../Context/AuthContext';
+import { StudentAvatar } from '../ui/StudentAvatar';
 
 interface StudentDetailModalProps {
   student: Student | null;
@@ -135,11 +136,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
         {/* Top Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-3">
-            <img
-              src={student.photoUrl}
-              alt={student.name}
-              className="w-12 h-12 rounded-full object-cover border border-slate-300"
-            />
+            <StudentAvatar name={student.name} src={student.photoUrl} className="w-12 h-12 rounded-full text-sm shrink-0" />
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-900">{student.name}</h2>

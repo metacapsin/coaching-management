@@ -7,6 +7,7 @@ import { Pager } from '../ui/Pager';
 import { ApiError, emailBroadcast } from '../utils/api';
 import { usePaged } from '../utils/usePaged';
 import { AlertCircle, Bell, MessageSquare, Send, CheckCircle2, Edit3, Trash2 } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 export const NotificationsView: React.FC = () => {
   const {
@@ -202,25 +203,12 @@ export const NotificationsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* View Header */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-amber-500 text-white">
-              <Bell className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Parent Notifications & Broadcast Center</h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Automated attendance alerts, fee reminders, exam scorecards, and general broadcast notifications with WhatsApp/SMS integration.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader title="Parent Notifications & Broadcast Center" subtitle="Attendance alerts, fee reminders, exam results and messages to parents on WhatsApp / SMS.">
+        <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg">
           <button
             onClick={() => setActiveTab('composer')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              activeTab === 'composer' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              activeTab === 'composer' ? 'bg-white text-blue-700' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Dispatch Composer
@@ -228,7 +216,7 @@ export const NotificationsView: React.FC = () => {
           <button
             onClick={() => setActiveTab('templates')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              activeTab === 'templates' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              activeTab === 'templates' ? 'bg-white text-blue-700' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Templates ({templates.length})
@@ -236,19 +224,19 @@ export const NotificationsView: React.FC = () => {
           <button
             onClick={() => setActiveTab('logs')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              activeTab === 'logs' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              activeTab === 'logs' ? 'bg-white text-blue-700' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Audit Logs ({parentLogs.length})
           </button>
         </div>
-      </div>
+      </PageHeader>
 
       {/* Tab 1: Dispatch Composer */}
       {activeTab === 'composer' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left: Message Configuration Form */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
             <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider text-xs border-b border-slate-100 pb-2">
               1. Broadcast Configuration
             </h3>
@@ -407,7 +395,7 @@ export const NotificationsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleDirectWhatsApp}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   Launch WhatsApp to Parent
@@ -418,7 +406,7 @@ export const NotificationsView: React.FC = () => {
                 type="button"
                 onClick={handleDispatchBroadcast}
                 disabled={dispatching}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
+                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-lg transition-colors flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
                 {dispatching ? 'Sending...' : 'Send to Parent'}
@@ -433,17 +421,17 @@ export const NotificationsView: React.FC = () => {
               2. Live Recipient Device Preview
             </h3>
 
-            <div className="bg-slate-900 rounded-2xl p-4 shadow-xl max-w-sm mx-auto text-slate-100 border-4 border-slate-800">
+            <div className="bg-slate-900 rounded-xl p-4 shadow-xl max-w-sm mx-auto text-slate-100 border-4 border-slate-800">
               {/* Fake Phone Header */}
               <div className="flex justify-between items-center text-[11px] text-slate-400 pb-2 border-b border-slate-800 mb-3">
-                <span className="font-semibold text-slate-200">Apex Academy Portal</span>
+                <span className="font-semibold text-slate-200">{profile.name}</span>
                 <span>WhatsApp Gateway</span>
               </div>
 
               {/* Chat Bubble Container */}
               <div className="bg-[#0b141a] rounded-xl p-3 min-h-64 flex flex-col justify-end space-y-3">
                 {/* Simulated Outgoing Message Bubble */}
-                <div className="bg-[#005c4b] text-[#e9edef] p-3 rounded-xl rounded-tr-none text-xs leading-relaxed shadow-sm relative ml-6">
+                <div className="bg-[#005c4b] text-[#e9edef] p-3 rounded-xl rounded-tr-none text-xs leading-relaxed relative ml-6">
                   <p className="whitespace-pre-wrap">{previewMessage}</p>
                   <div className="flex justify-end items-center gap-1 mt-2 text-[10px] text-[#8696a0]">
                     <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
@@ -465,7 +453,7 @@ export const NotificationsView: React.FC = () => {
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {templates.map(tpl => (
-              <div key={tpl.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div key={tpl.id} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
                 <div className="flex justify-between items-start">
                   <div>
                     <h4 className="text-sm font-bold text-slate-900">{tpl.title}</h4>
@@ -530,7 +518,7 @@ export const NotificationsView: React.FC = () => {
 
       {/* Tab 3: Notification Audit Logs */}
       {activeTab === 'logs' && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
             <h3 className="text-sm font-semibold text-slate-900">
               Notification Gateway Dispatch History ({parentLogs.length})

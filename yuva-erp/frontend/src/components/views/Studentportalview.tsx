@@ -62,7 +62,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
 
   if (!student) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-xs">
+      <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
         <AlertTriangle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
         <h2 className="text-base font-semibold text-slate-900">Student record not found</h2>
         <p className="text-xs text-slate-500 mt-1">
@@ -130,63 +130,11 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
   const payLink = payPageLink(profile, student.name, balance);
   const nextTest = upcoming[0];
   const daysToTest = nextTest ? Math.round((new Date(`${nextTest.date}T00:00:00`).getTime() - new Date(`${todayStr}T00:00:00`).getTime()) / 86400000) : 0;
-  const childWord = user?.isParent ? 'your child' : 'you';
+  const nextTestTitle = user?.isParent ? 'Next test of your child' : 'Your next test';
 
   return (
     <div className="space-y-6">
-      {student.status === 'trial' && (
-        <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-          <span>
-            Your registration has been received. The institute will confirm your admission, batch and fee
-            structure soon. Your roll number is <strong className="font-mono">{student.rollNo}</strong>.
-          </span>
-        </div>
-      )}
-
-      {(balance > 0 && !feeNotSet) || nextTest ? (
-        <div className="grid gap-3 md:grid-cols-2">
-          {balance > 0 && !feeNotSet && (
-            <div className={`p-4 rounded-2xl border border-rose-200 bg-rose-50 flex items-center gap-4 flex-wrap shadow-sm ${nextTest ? '' : 'md:col-span-2'}`}>
-              <span className="w-11 h-11 shrink-0 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
-                <CreditCard className="w-5 h-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-rose-700">Fee not fully paid</p>
-                <p className="text-2xl font-bold text-rose-800 mt-0.5 leading-tight">
-                  {profile.currencySymbol}
-                  {formatINR(balance)}
-                </p>
-                <p className="text-[11px] text-rose-700/80 mt-0.5">pending for {user?.isParent ? student.name : 'you'}</p>
-              </div>
-              {payLink ? (
-                <a href={payLink} target="_blank" rel="noopener noreferrer" className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-emerald-900/20">
-                  Pay now
-                </a>
-              ) : (
-                <span className="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700">Please pay at the office</span>
-              )}
-            </div>
-          )}
-          {nextTest && (
-            <div className={`p-4 rounded-2xl border border-amber-200 bg-amber-50 flex items-start gap-4 shadow-sm ${balance > 0 && !feeNotSet ? '' : 'md:col-span-2'}`}>
-              <span className="w-11 h-11 shrink-0 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                <Award className="w-5 h-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Next test of {childWord}</p>
-                <p className="text-base font-bold text-amber-900 mt-0.5">{nextTest.title}</p>
-                <p className="text-xs text-amber-900/80 mt-0.5">
-                  {nextTest.subject} · {formatDate(nextTest.date)} · {daysToTest <= 0 ? 'today' : daysToTest === 1 ? 'tomorrow' : `in ${daysToTest} days`} · out of {nextTest.maxMarks}
-                </p>
-                {nextTest.syllabusTopics.length > 0 && <p className="text-[11px] text-amber-900/70 mt-1">Covers: {nextTest.syllabusTopics.join(', ')}</p>}
-              </div>
-            </div>
-          )}
-        </div>
-      ) : null}
-
-      {/* Profile banner */}
+      {/* Who: the greeting at the top */}
       <HomeBanner
         label={`${user?.isParent ? 'Parent Portal' : 'Student Portal'} · ${profile.academicYear}`}
         date={now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
@@ -200,9 +148,61 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         ]}
       />
 
+      {student.status === 'trial' && (
+        <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+          <span>
+            Your registration has been received. The institute will confirm your admission, batch and fee
+            structure soon. Your roll number is <strong className="font-mono">{student.rollNo}</strong>.
+          </span>
+        </div>
+      )}
+
+      {(balance > 0 && !feeNotSet) || nextTest ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          {balance > 0 && !feeNotSet && (
+            <div className={`p-4 rounded-xl border border-rose-200 bg-rose-50 flex items-center gap-4 flex-wrap ${nextTest ? '' : 'md:col-span-2'}`}>
+              <span className="w-11 h-11 shrink-0 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                <CreditCard className="w-5 h-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-rose-700">Fee not fully paid</p>
+                <p className="text-2xl font-bold text-rose-800 mt-0.5 leading-tight">
+                  {profile.currencySymbol}
+                  {formatINR(balance)}
+                </p>
+                <p className="text-[11px] text-rose-700/80 mt-0.5">pending for {user?.isParent ? student.name : 'you'}</p>
+              </div>
+              {payLink ? (
+                <a href={payLink} target="_blank" rel="noopener noreferrer" className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                  Pay now
+                </a>
+              ) : (
+                <span className="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700">Please pay at the office</span>
+              )}
+            </div>
+          )}
+          {nextTest && (
+            <div className={`p-4 rounded-xl border border-amber-200 bg-amber-50 flex items-start gap-4 ${balance > 0 && !feeNotSet ? '' : 'md:col-span-2'}`}>
+              <span className="w-11 h-11 shrink-0 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                <Award className="w-5 h-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">{nextTestTitle}</p>
+                <p className="text-base font-bold text-amber-900 mt-0.5">{nextTest.title}</p>
+                <p className="text-xs text-amber-900/80 mt-0.5">
+                  {nextTest.subject} · {formatDate(nextTest.date)} · {daysToTest <= 0 ? 'today' : daysToTest === 1 ? 'tomorrow' : `in ${daysToTest} days`} · out of {nextTest.maxMarks}
+                </p>
+                {nextTest.syllabusTopics.length > 0 && <p className="text-[11px] text-amber-900/70 mt-1">Covers: {nextTest.syllabusTopics.join(', ')}</p>}
+              </div>
+            </div>
+          )}
+        </div>
+      ) : null}
+
       {/* Leave: a student asks the principal (the form is on the Notice Board); a parent does not get it */}
       {!user?.isParent && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <span className="p-2 rounded-lg bg-indigo-50 text-indigo-600 shrink-0">
               <CalendarOff className="w-4 h-4" />
@@ -220,7 +220,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           </div>
           <button
             onClick={() => onNavigate('leave')}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm shrink-0"
+            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shrink-0"
           >
             Ask for leave
           </button>
@@ -232,7 +232,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         <KpiCard
           label="My Attendance"
           icon={CalendarCheck}
-          accent="emerald"
+          accent={stats.percentage < 75 ? 'rose' : 'blue'}
           value={<span className={`text-3xl font-bold tracking-tight ${stats.percentage < 75 ? 'text-rose-600' : 'text-slate-900'}`}>{stats.percentage}%</span>}
           footer={
             <>
@@ -243,7 +243,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         <KpiCard
           label="Fee Balance"
           icon={CreditCard}
-          accent="indigo"
+          accent={balance > 0 ? 'rose' : 'blue'}
           value={
             <span className={`text-2xl font-bold font-mono tracking-tight ${balance > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
               {profile.currencySymbol}
@@ -255,7 +255,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         <KpiCard
           label="Average Score"
           icon={Award}
-          accent="amber"
+          accent="blue"
           value={<span className="text-3xl font-bold text-slate-900 tracking-tight">{avgPercent !== null ? `${avgPercent}%` : '—'}</span>}
           footer={
             <>
@@ -278,7 +278,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         {/* (the last card, the timetable, grows to the bottom of the right column: both columns end together) */}
         <div className="lg:col-span-2 flex flex-col gap-6">
           {/* Today's classes */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <Clock className="w-4 h-4 text-slate-600" />
               <h3 className="text-sm font-semibold text-slate-900">My Classes Today</h3>
@@ -307,7 +307,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           </div>
 
           {/* Exam results */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <Award className="w-4 h-4 text-amber-600" />
               <h3 className="text-sm font-semibold text-slate-900">My Test Results</h3>
@@ -368,7 +368,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           </div>
 
           {/* Weekly timetable */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex-1 flex flex-col">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex-1 flex flex-col">
             <div className="p-4 border-b border-slate-200 bg-slate-50/50">
               <h3 className="text-sm font-semibold text-slate-900">My Weekly Timetable</h3>
             </div>
@@ -412,7 +412,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         {/* Right column */}
         <div className="space-y-6">
           {/* Fees */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <CreditCard className="w-4 h-4 text-emerald-600" />
               <h3 className="text-sm font-semibold text-slate-900">My Fees</h3>
@@ -490,7 +490,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           </div>
 
           {/* Attendance history */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <CalendarCheck className="w-4 h-4 text-emerald-600" />
               <h3 className="text-sm font-semibold text-slate-900">Recent Attendance</h3>
@@ -516,7 +516,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           </div>
 
           {/* Upcoming tests */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <GraduationCap className="w-4 h-4 text-blue-600" />
               <h3 className="text-sm font-semibold text-slate-900">Upcoming Tests</h3>
@@ -541,7 +541,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           </div>
 
           {/* Messages */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <Bell className="w-4 h-4 text-amber-600" />
               <h3 className="text-sm font-semibold text-slate-900">Messages from the Institute</h3>

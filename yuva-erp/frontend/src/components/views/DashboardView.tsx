@@ -485,7 +485,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* 3. Two charts: fees and attendance */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Monthly Fee Collection Chart */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50/50">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-indigo-600" />
@@ -498,7 +498,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onClick={() => setFeeRange(range)}
                   className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
                     feeRange === range
-                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                      ? 'bg-white text-slate-900 font-semibold'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -539,7 +539,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Attendance overview: today as a ring, the last 7 days as small bars */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-emerald-600" />
@@ -682,7 +682,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* This Month Summary: one card, three parts */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div className="bg-white rounded-xl border border-slate-200 p-5">
         <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
           <Activity className="w-4 h-4 text-blue-600" />
           This month · {monthName}
@@ -712,7 +712,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Attention Row: Absent Today, Low Attendance, Batch Capacity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Absent Today */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
             <div className="flex items-center gap-2">
               <UserX className="w-4 h-4 text-rose-500" />
@@ -799,7 +799,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Low Attendance */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
             <div className="flex items-center gap-2">
               <TrendingDown className="w-4 h-4 text-amber-600" />
@@ -857,7 +857,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Batch Capacity */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-indigo-600" />
@@ -895,7 +895,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Left 2 Cols (the last card grows to the bottom of the right column, so both columns end together) */}
         <div className="lg:col-span-2 flex flex-col gap-6">
           {/* Today's Class Schedule */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-slate-600" />
@@ -979,7 +979,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Pending Fee Reminders / Defaulters Alert */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-rose-500" />
@@ -1067,7 +1067,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Right 1 Col: Recent Admissions, Receipts, Upcoming Tests (the last card grows to the bottom of the left column) */}
         <div className="flex flex-col gap-6">
           {/* Recent Admissions */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
               <div className="flex items-center gap-2">
                 <UserPlus className="w-4 h-4 text-blue-600" />
@@ -1125,7 +1125,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Recent Fee Receipts */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
               <div className="flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-emerald-600" />
@@ -1175,7 +1175,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {/* Birthdays */}
           {birthdays.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
                 <Cake className="w-4 h-4 text-pink-600" />
                 <h3 className="text-sm font-semibold text-slate-900">Birthdays</h3>
@@ -1194,7 +1194,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           )}
 
           {/* Upcoming Tests */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs flex-1 flex flex-col">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex-1 flex flex-col">
             <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-amber-600" />

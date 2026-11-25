@@ -1,5 +1,4 @@
 import { Select } from '../ui/Pickers';
-import { KpiCard } from '../ui/HomeBlocks';
 import React, { useState, useMemo } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
@@ -23,6 +22,8 @@ import {
   UserCheck,
   Users
 } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
+import { StatStrip } from '../ui/StatStrip';
 
 const STATUS_STYLE: Record<Batch['status'], string> = {
   ongoing: 'text-emerald-700 bg-emerald-50',
@@ -120,20 +121,11 @@ export const BatchesTimetableView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Courses & Batches</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Organize batches, faculty, classrooms and the weekly lecture schedule.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader title="Courses & Batches" subtitle="Batches, teachers and the weekly class schedule.">
           {activeTab === 'batches' ? (
             <button
               onClick={() => setIsBatchModalOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               Create New Batch
@@ -141,14 +133,13 @@ export const BatchesTimetableView: React.FC = () => {
           ) : (
             <button
               onClick={() => setIsTimetableModalOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               Schedule Class Period
             </button>
           )}
-        </div>
-      </div>
+      </PageHeader>
 
       {notice && (
         <div className="p-3 rounded-lg text-xs flex items-center gap-2 border bg-emerald-50 border-emerald-200 text-emerald-800">
@@ -158,12 +149,14 @@ export const BatchesTimetableView: React.FC = () => {
       )}
 
       {/* Numbers of the batches */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard label="Batches" icon={Layers} accent="indigo" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{batches.length}</span>} footer={<>{batches.filter(b => b.status === 'ongoing').length} ongoing · {batches.filter(b => b.status === 'upcoming').length} upcoming</>} />
-        <KpiCard label="Enrolled students" icon={Users} accent="blue" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{enrolledTotal}</span>} footer={<>Across all batches</>} />
-        <KpiCard label="Teachers" icon={GraduationCap} accent="violet" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{teachersTotal}</span>} footer={<>Teacher logins of the coaching</>} />
-        <KpiCard label="Weekly slots" icon={Calendar} accent="emerald" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{timetable.length}</span>} footer={<>Classes in the weekly timetable</>} />
-      </div>
+      <StatStrip
+        items={[
+          { label: 'Batches', value: batches.length, note: `${batches.filter(b => b.status === 'ongoing').length} ongoing · ${batches.filter(b => b.status === 'upcoming').length} upcoming` },
+          { label: 'Enrolled students', value: enrolledTotal, note: 'Across all batches' },
+          { label: 'Teachers', value: teachersTotal, note: 'Teacher logins of the coaching' },
+          { label: 'Weekly slots', value: timetable.length, note: 'Classes in the weekly timetable' }
+        ]}
+      />
 
       {/* Tabs */}
       <div className="flex border-b border-slate-200 text-xs font-medium text-slate-600 gap-6">
@@ -208,7 +201,7 @@ export const BatchesTimetableView: React.FC = () => {
             return (
               <div
                 key={batch.id}
-                className="relative overflow-hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+                className="relative overflow-hidden bg-white rounded-xl border border-slate-200 p-5 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex justify-between items-start mb-2 gap-2">
@@ -308,7 +301,7 @@ export const BatchesTimetableView: React.FC = () => {
       {/* Tab: Master Weekly Timetable Matrix */}
       {activeTab === 'timetable' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="text-xs text-slate-500 font-medium">Filter by Batch:</span>
               <Select

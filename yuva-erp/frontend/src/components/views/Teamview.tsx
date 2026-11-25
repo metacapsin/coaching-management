@@ -13,30 +13,8 @@ import { ChangeEmailForm } from '../auth/ChangeEmailForm';
 import { useAuth, roleLabel } from '../../Context/AuthContext';
 import type { AuthUser, UserRole } from '../../Context/AuthContext';
 import { useInstitute } from '../../Context/InstituteContext';
-import {
-  Users,
-  UserPlus,
-  ShieldCheck,
-  KeyRound,
-  Trash2,
-  X,
-  Check,
-  AlertCircle,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  Lock,
-  Copy,
-  RefreshCw,
-  Clock,
-  Layers,
-  History,
-  Plus,
-  User,
-  GraduationCap,
-  FileText,
-  ChevronDown
-} from 'lucide-react';
+import { Users, UserPlus, KeyRound, Trash2, X, Check, AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Copy, RefreshCw, Clock, Layers, History, Plus, User, GraduationCap, FileText, ChevronDown } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 // ---------- Helpers ----------
 
@@ -106,10 +84,10 @@ const TeacherShell: React.FC<{
   const doneCount = steps.filter(x => x.done).length;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm">
-      <div className="relative w-full max-w-5xl bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl flex flex-col md:flex-row max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden text-slate-900">
+      <div className="relative w-full max-w-5xl bg-slate-50 border border-slate-200 rounded-xl shadow-2xl flex flex-col md:flex-row max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden text-slate-900">
         <aside className="md:w-64 shrink-0 p-5 md:p-6 side-tint text-slate-900 flex md:flex-col gap-4 items-center md:items-stretch">
           <div className="flex md:flex-col items-center md:items-start gap-3 min-w-0">
-            <div className="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-orange-500/15 text-orange-600 ring-1 ring-orange-500/30 flex items-center justify-center text-lg md:text-2xl font-bold shrink-0">
+            <div className="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-orange-500/15 text-orange-600 ring-1 ring-orange-500/30 flex items-center justify-center text-lg md:text-2xl font-bold shrink-0">
               {initials || <UserPlus className="w-6 h-6" />}
             </div>
             <div className="min-w-0">
@@ -183,7 +161,7 @@ const SectionHead: React.FC<{ icon: React.ElementType; title: string; hint?: str
   </div>
 );
 
-const sectionClass = 'neon-card rounded-2xl border border-slate-200 bg-white p-5 space-y-4 scroll-mt-2';
+const sectionClass = 'neon-card rounded-xl border border-slate-200 bg-white p-5 space-y-4 scroll-mt-2';
 
 const Modal: React.FC<{ title: string; subtitle?: string; onClose: () => void; children: React.ReactNode; wide?: boolean; aside?: React.ReactNode }> = ({
   title,
@@ -270,7 +248,7 @@ const MyDetails: React.FC<{ onDone: (type: 'success' | 'error', text: string) =>
 
   const cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-50 disabled:text-slate-500';
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+    <div className="bg-white rounded-xl border border-slate-200 p-5">
       <form onSubmit={save}>
       <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">My details</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -695,34 +673,17 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-blue-600 text-white">
-              <ShieldCheck className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-              {isAdmin ? 'Team & Access' : 'My Account'}
-            </h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            {isAdmin
-              ? 'Create accounts, approve teacher requests, assign batches and control who can sign in.'
-              : 'View your role and permissions, and change your password.'}
-          </p>
-        </div>
-
+      <PageHeader title={isAdmin ? 'Team & Access' : 'My Account'} subtitle={isAdmin ? 'Create accounts, approve teacher requests, assign batches and control who can sign in.' : 'Your role and permissions, and your password.'}>
         {isAdmin && (
           <button
             onClick={openAdd}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
           >
             <UserPlus className="w-4 h-4" />
             Add Teacher
           </button>
         )}
-      </div>
+      </PageHeader>
 
       {notice && (
         <div
@@ -746,7 +707,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
 
       {/* Password requests (admin only): the requests of the teachers and the students who forgot a password. The principal's own request is not listed: the principal is signed in and changes the password in the box below. */}
       {isAdmin && members.some(u => u.resetRequestedAt && u.id !== user?.id) && (
-        <div className="bg-white rounded-xl border border-blue-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-blue-200 overflow-hidden">
           <div className="p-4 border-b border-blue-200 bg-blue-50 text-sm font-semibold text-blue-900">
             Forgot-password requests ({members.filter(u => u.resetRequestedAt && u.id !== user?.id).length})
           </div>
@@ -775,7 +736,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
 
       {/* Pending requests (admin only) */}
       {isAdmin && pending.length > 0 && (
-        <div className="bg-white rounded-xl border border-amber-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-amber-200 overflow-hidden">
           <div className="p-4 border-b border-amber-200 flex items-center gap-2 bg-amber-50">
             <Clock className="w-4 h-4 text-amber-600" />
             <h3 className="text-sm font-semibold text-amber-900">Pending Requests ({pending.length})</h3>
@@ -822,7 +783,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
 
       {/* Accounts (admin only) */}
       {isAdmin && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50/50">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-slate-600" />
@@ -952,7 +913,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
 
       {/* Activity log (principal only) */}
       {isAdmin && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
             <div className="flex items-center gap-2">
               <History className="w-4 h-4 text-slate-600" />
@@ -991,7 +952,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Change own password */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 p-6">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2 flex items-center gap-2">
             <Lock className="w-4 h-4 text-blue-600" />
             Change My Password
@@ -1059,7 +1020,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
 
         {/* Role permissions: only the principal sees it (a teacher or a student was added by the principal) */}
         {isAdmin && (
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 bg-slate-50/50">
               <h3 className="text-sm font-semibold text-slate-900">What each role can do</h3>
             </div>

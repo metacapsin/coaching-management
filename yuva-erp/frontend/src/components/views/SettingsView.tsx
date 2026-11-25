@@ -15,6 +15,7 @@ import type { StoredBackup } from '../utils/api';
 import { formatDateTime } from '../utils/helpers';
 import { resizeLogoToDataUrl } from '../utils/Imageutils';
 import { Settings, Building2, Save, Download, Upload, RefreshCw, Check, Database, Trash2, History, AlertTriangle } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 
@@ -137,28 +138,15 @@ export const SettingsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-indigo-600 text-white">
-              <Settings className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Institute Settings & Data Management</h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Institute profile, receipt letterhead, academic session, currency and database backup / restore.
-          </p>
-        </div>
-
+      <PageHeader title="Institute Settings & Data Management" subtitle="Institute profile, receipt letterhead, session, currency and backup / restore.">
         <button
           onClick={handleSaveProfile}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
         >
           <Save className="w-4 h-4" />
           {saveSuccess ? 'Saved Changes!' : 'Save Configuration'}
         </button>
-      </div>
+      </PageHeader>
 
       {message && (
         <div
@@ -175,7 +163,7 @@ export const SettingsView: React.FC = () => {
         {/* Profile form */}
         {/* Left: the profile, and under it the sample data (so both columns end together) */}
         <div className="lg:col-span-2 space-y-6">
-          <form onSubmit={handleSaveProfile} className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-5">
+          <form onSubmit={handleSaveProfile} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2 flex items-center gap-2">
               <Building2 className="w-4 h-4 text-blue-600" />
               Institute Profile & Official Voucher Letterhead
@@ -268,7 +256,7 @@ export const SettingsView: React.FC = () => {
             </div>
           </form>
 
-            <div className="bg-white rounded-xl border border-rose-100 p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-rose-100 p-6 space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-rose-600 border-b border-slate-100 pb-2 flex items-center gap-2">
                 <RefreshCw className="w-4 h-4" />
                 Clean start
@@ -297,7 +285,7 @@ export const SettingsView: React.FC = () => {
         <div className="space-y-6">
           <MailSettings />
 
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2 flex items-center gap-2">
               <Database className="w-4 h-4 text-emerald-600" />
               Data Backup & Restore
@@ -324,7 +312,7 @@ export const SettingsView: React.FC = () => {
             </label>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-3">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                 <History className="w-4 h-4 text-indigo-600" />

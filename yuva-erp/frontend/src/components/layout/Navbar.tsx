@@ -14,11 +14,11 @@ import {
 } from 'lucide-react';
 import { useAuth, accountLabel } from '../../Context/AuthContext';
 import { ThemeToggle } from '../ui/ThemeToggle';
-import { useLang } from '../../i18n/LangContext';
 import { downloadFromServer } from '../utils/api';
 import { canManageInstitute } from '../../Context/Access';
 import { NoticeBell } from './NoticeBell';
 import type { TabId } from '../../Context/Access';
+import { StudentAvatar } from '../ui/StudentAvatar';
 
 export type { TabId };
 
@@ -30,28 +30,7 @@ interface NavbarProps {
   onSelectStudent: (studentId: string) => void;
 }
 
-const TAB_META: Record<TabId, { title: string; subtitle: string }> = {
-  dashboard: { title: 'Dashboard', subtitle: 'Live overview of your institute' },
-  students: { title: 'Admissions & Students', subtitle: 'Enroll, search and manage students' },
-  attendance: { title: 'Attendance', subtitle: 'Each teacher marks the own subject; the principal sees the history' },
-  fees: { title: 'Fees & Invoicing', subtitle: 'Fees received from parents, receipts and dues' },
-  exams: { title: 'Exams & Results', subtitle: 'Tests, marks, ranks and report cards' },
-  batches: { title: 'Batches & Timetable', subtitle: 'Batches, faculty and weekly schedule' },
-  notifications: { title: 'Parent Broadcasts', subtitle: 'WhatsApp / SMS alerts and logs' },
-  team: { title: 'Team & Access', subtitle: 'Teacher and student accounts, and your password' },
-  settings: { title: 'Institute Profile', subtitle: 'Profile, backup and data tools' },
-  enquiries: { title: 'Enquiries', subtitle: 'Admission leads and follow-ups' },
-  notices: { title: 'Notice Board', subtitle: 'Announcements for students and batches' },
-  material: { title: 'Study Material', subtitle: 'Notes, links and homework by batch' },
-  leave: { title: 'Apply for Leave', subtitle: 'Ask the principal for leave' },
-  reports: { title: 'Reports', subtitle: 'Fees, attendance, results and admissions' },
-  expenses: { title: 'Expenses & Profit', subtitle: 'What the coaching spends and what is left' },
-  library: { title: 'Library', subtitle: 'Books to read online' },
-  rules: { title: 'Rules & Regulations', subtitle: 'The rules of the coaching for the teachers' }
-};
-
 export const Navbar: React.FC<NavbarProps> = ({
-  activeTab,
   onNavigate,
   onOpenAdmission,
   onAddTeacher,
@@ -93,13 +72,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const searchRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  const { t } = useLang();
-  const meta =
-    activeTab === 'dashboard' && user?.role === 'student'
-      ? { title: 'My Portal', subtitle: 'Your attendance, fees, results and timetable' }
-      : activeTab === 'dashboard' && user?.role === 'teacher'
-      ? { title: 'My Dashboard', subtitle: 'Your batches, classes and students' }
-      : TAB_META[activeTab];
   // Clock tick
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
@@ -202,14 +174,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-30 bg-[#ffffff]/90 dark:bg-[#0f172a]/90 backdrop-blur border-b border-slate-200 print:hidden">
       {/* (on a very narrow screen the bar makes a second row for the search, and the buttons wrap: nothing sits on top of another) */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:px-6 lg:px-8 py-2 min-h-16">
-        {/* Page title (not on the pages that write their own heading: the name of a page is shown once) */}
-        {!['dashboard', 'students', 'enquiries', 'attendance', 'fees'].includes(activeTab) && (
-          <div className="hidden md:block min-w-0 mr-2 md:shrink-0 max-w-56">
-            <h2 className="text-sm font-bold text-slate-900 truncate leading-tight">{t(meta.title)}</h2>
-            <p className="hidden md:block text-[11px] text-slate-500 truncate">{t(meta.subtitle)}</p>
-          </div>
-        )}
-
         {/* Global student search. It always fills the free space of the bar (so there is never a blank gap): with enough room it is the search box (as on a
             computer); with too little room to type in (a small phone) it is the same pill with only the magnifier, and pressed it opens the box in a row below. */}
         <div ref={wrapRef} className={`min-w-0 flex justify-end ${!canManage ? 'hidden' : mobileSearch ? 'order-last basis-full w-full' : 'flex-1 max-w-xl'}`}>
@@ -285,11 +249,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           i === activeIndex ? 'bg-blue-50' : 'hover:bg-slate-50'
                         }`}
                       >
-                        <img
-                          src={s.photoUrl}
-                          alt={s.name}
-                          className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
-                        />
+                        <StudentAvatar name={s.name} src={s.photoUrl} className="w-8 h-8 rounded-full text-[11px] shrink-0" />
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-semibold text-slate-900 truncate">{s.name}</div>
                           <div className="text-[11px] text-slate-500 truncate">
