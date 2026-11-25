@@ -191,6 +191,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const transactions = allTransactions.filter(t => t.status !== 'cancelled');
 
   const [feeRange, setFeeRange] = useState<FeeRange>('ALL');
+  const [showMore, setShowMore] = useState(false); // the other cards of the dashboard (kept, one press away)
   const [alertedIds, setAlertedIds] = useState<string[]>([]);
   const sendFeeNotice = useFeeNotice();
   const [feeNotice, setFeeNotice] = useState<NoticeResult | null>(null);
@@ -355,15 +356,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   });
   const maxMonthTotal = Math.max(...feeMonths.map(m => m.total), 0);
 
-  // the small charts of the big cards (the last 6 months, the last 7 days)
-  const sparkMonths = Array.from({ length: 6 }, (_, i) => shiftMonth(currentMonthStart, -(5 - i)));
-  const sparkStudents = sparkMonths.map(m => {
-    const end = `${monthKeyOf(m)}-31`;
-    return students.filter(s => (s.dateOfAdmission || '') !== '' && (s.dateOfAdmission || '') <= end).length;
-  });
-  const sparkRevenue = sparkMonths.map(m => transactions.filter(t => (t.date || '').startsWith(monthKeyOf(m))).reduce((acc, t) => acc + t.amount, 0));
-  const sparkExams = sparkMonths.map(m => exams.filter(e => (e.date || '').startsWith(monthKeyOf(m))).length);
-  const sparkAttendance = last7Days.map(d => d.rate).filter((r): r is number => r !== null);
   const rangeTotal = feeMonths.reduce((acc, m) => acc + m.total, 0);
   const rangeAverage = feeMonths.length > 0 ? Math.round(rangeTotal / feeMonths.length) : 0;
 
@@ -426,147 +418,71 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return 'upcoming';
   };
 
+  // a student's row in the short lists under the charts
+  const rowCls = 'w-full text-left flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors';
+
   return (
     <div className="space-y-6">
       <GettingStarted onNavigate={onNavigate} onOpenAdmission={onOpenAdmission} />
 
-      {/* Header: the greeting, and the quick shortcuts (New Admission lives in the sidebar and top navbar) */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      {/* 1. Welcome: who, which day and session, and the two things done most */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             {greeting}
             {user?.name ? `, ${user.name.trim()}` : ''}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Here is what is happening at <span className="font-semibold text-slate-700">{profile.name}</span> today.
+            {now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Session {profile.academicYear}
           </p>
         </div>
-        {/* on a phone: the date on a line of its own, and the four shortcuts in a 2 x 2 grid of equal buttons; on a bigger screen: one wrapping row */}
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <span className="col-span-2 text-center sm:text-left text-xs font-medium text-slate-500 border border-slate-200 bg-white rounded-xl px-3 py-2.5">
-            {now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-          </span>
-          {[
-            { label: 'Attendance History', icon: CalendarCheck, onClick: () => onNavigate('attendance') },
-            { label: 'Fee Received', icon: CreditCard, onClick: onOpenRecordPayment },
-            { label: 'Broadcast Alert', icon: Bell, onClick: () => onNavigate('notifications') },
-            ...(onAddTeacher ? [{ label: 'Add Teacher', icon: UserPlus, onClick: onAddTeacher }] : [])
-          ].map(b => (
-            <button
-              key={b.label}
-              onClick={b.onClick}
-              className="px-2.5 sm:px-3.5 py-2.5 text-[11px] min-[400px]:text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0"
-            >
-              <b.icon className="w-4 h-4 text-blue-600 shrink-0" />
-              <span className="truncate">{b.label}</span>
-            </button>
-          ))}
+        <div className="flex gap-2">
+          <button onClick={onOpenRecordPayment} className="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors">
+            Collect fee
+          </button>
+          <button onClick={onOpenAdmission} className="px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+            New admission
+          </button>
         </div>
       </div>
 
-      {/* Today */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <TodayTile label="Collected today" value={`${profile.currencySymbol}${collectedToday.toLocaleString('en-IN')}`} icon={Wallet} accent="emerald" alert={collectedToday > 0} onClick={() => onNavigate('fees')} />
-        <TodayTile label="Not joined today" value={absentToday} icon={UserX} accent="rose" alert={absentToday > 0} onClick={() => onNavigate('attendance')} />
-        <TodayTile label="Follow-ups due" value={followUpsDue} icon={PhoneCall} accent="amber" alert={followUpsDue > 0} onClick={() => onNavigate('enquiries')} />
-        <TodayTile label="Overdue fee accounts" value={overdueFees} icon={AlertTriangle} accent="rose" alert={overdueFees > 0} onClick={() => onNavigate('fees')} />
-      </div>
-
-      {/* KPI Cards Grid */}
+      {/* 2. The four numbers that matter */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          label="Total Enrolled Students"
+          label="Students"
           icon={Users}
           accent="blue"
           value={<span className="text-3xl font-bold text-slate-900 tracking-tight">{totalEnrolled}</span>}
-          note={
-            totalEnrolled > 0 ? (
-              <span className="text-xs text-emerald-600 font-medium flex items-center">
-                <TrendingUp className="w-3.5 h-3.5 mr-0.5" />
-                {activePercent}% Active
-              </span>
-            ) : undefined
-          }
-          footer={<>Across {batches.length} Batches</>}
-          link={{ text: 'View Roster →', onClick: () => onNavigate('students') }}
-          spark={sparkStudents}
+          footer={<>{admissionsThisMonth} new in {monthName}</>}
+          link={{ text: 'View →', onClick: () => onNavigate('students') }}
         />
         <KpiCard
-          label="Attendance Today"
+          label="Attendance today"
           icon={CalendarCheck}
-          accent="emerald"
+          accent="blue"
           value={<span className="text-3xl font-bold text-slate-900 tracking-tight">{totalMarkedToday > 0 ? `${todayAttendanceRate}%` : '—'}</span>}
-          note={<span className="text-xs text-slate-500 font-medium">{totalMarkedToday > 0 ? `${presentToday} Joined` : 'Not marked yet'}</span>}
-          footer={
-            <>
-              {totalMarkedToday > 0 ? `${absentToday} not joined · ` : ''}
-              {markedBatchCount}/{batches.length} batches marked
-            </>
-          }
+          footer={<>{totalMarkedToday > 0 ? `${absentToday} not joined` : 'Not marked yet'}</>}
           link={{ text: 'History →', onClick: () => onNavigate('attendance') }}
-          spark={sparkAttendance}
         />
         <KpiCard
-          label="Total Revenue Collected"
-          icon={CreditCard}
-          accent="indigo"
-          value={
-            <span className="text-2xl font-bold font-mono text-slate-900 tracking-tight">
-              {profile.currencySymbol}
-              {formatINR(totalCollected)}
-            </span>
-          }
-          note={<span className="text-xs text-emerald-600 font-medium">{feeCollectionRate}% Realized</span>}
-          footer={
-            <>
-              Pending: {profile.currencySymbol}
-              {formatINR(totalDues)}
-            </>
-          }
+          label="Fees this month"
+          icon={Wallet}
+          accent="blue"
+          value={<span className="text-3xl font-bold text-slate-900 tracking-tight">{profile.currencySymbol}{formatINR(collectedThisMonth)}</span>}
+          footer={<>Today: {profile.currencySymbol}{formatINR(collectedToday)}</>}
           link={{ text: 'Ledger →', onClick: () => onNavigate('fees') }}
-          spark={sparkRevenue}
         />
         <KpiCard
-          label="Tests & Exams"
-          icon={Award}
-          accent="amber"
-          value={<span className="text-3xl font-bold text-slate-900 tracking-tight">{exams.length}</span>}
-          note={<span className="text-xs text-slate-500 font-medium">{publishedExams} Published</span>}
-          footer={<>{upcomingExamCount} Upcoming</>}
-          link={{ text: 'Leaderboard →', onClick: () => onNavigate('exams') }}
-          spark={sparkExams}
+          label="Pending fees"
+          icon={AlertTriangle}
+          accent={overdueFees > 0 ? 'rose' : 'blue'}
+          value={<span className="text-3xl font-bold text-slate-900 tracking-tight">{profile.currencySymbol}{formatINR(totalDues)}</span>}
+          footer={<>{overdueFees} {overdueFees === 1 ? 'account' : 'accounts'} overdue</>}
+          link={{ text: 'Open →', onClick: () => onNavigate('fees') }}
         />
       </div>
 
-      {/* This Month Summary: one card, three parts */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-          <Activity className="w-4 h-4 text-blue-600" />
-          This month · {monthName}
-        </h3>
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 sm:divide-x divide-slate-200 gap-y-5">
-          {[
-            { label: 'New admissions', icon: UserPlus, value: <span className="text-2xl font-bold text-slate-900">{admissionsThisMonth}</span>, trend: <TrendLabel current={admissionsThisMonth} previous={admissionsPrevMonth} /> },
-            { label: 'Fees collected', icon: Wallet, value: <span className="text-2xl font-bold font-mono text-slate-900">{profile.currencySymbol}{formatINR(collectedThisMonth)}</span>, trend: <TrendLabel current={collectedThisMonth} previous={collectedPrevMonth} /> },
-            { label: 'Receipts issued', icon: CreditCard, value: <span className="text-2xl font-bold text-slate-900">{txThisMonth.length}</span>, trend: <TrendLabel current={txThisMonth.length} previous={txPrevMonth.length} /> }
-          ].map(m => (
-            <div key={m.label} className="sm:px-6 first:sm:pl-0 last:sm:pr-0 flex items-center gap-3.5 min-w-0">
-              <span className="w-11 h-11 shrink-0 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                <m.icon className="w-5 h-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">{m.label}</span>
-                <div className="mt-1 flex items-center justify-between gap-2 flex-wrap">
-                  {m.value}
-                  {m.trend}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Charts Row: Fee Collection + Attendance Trend */}
+      {/* 3. Two charts: fees and attendance */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Monthly Fee Collection Chart */}
         <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -672,6 +588,124 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* 4. What is new and what comes next */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <h3 className="px-4 py-3 text-sm font-semibold text-slate-900 border-b border-slate-100">Recent admissions</h3>
+          {recentAdmissions.length === 0 ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-400">No student yet.</p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {recentAdmissions.slice(0, 4).map(st => (
+                <button key={st.id} onClick={() => onSelectStudent(st.id)} className={rowCls}>
+                  <Avatar name={st.name} photoUrl={st.photoUrl} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-slate-900 truncate">{st.name}</span>
+                    <span className="block text-xs text-slate-500 truncate">{batches.find(b => b.id === st.batchId)?.name || '-'}</span>
+                  </span>
+                  <span className="text-xs text-slate-400 shrink-0">{formatShortDate(st.dateOfAdmission)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <h3 className="px-4 py-3 text-sm font-semibold text-slate-900 border-b border-slate-100">Pending fees</h3>
+          {feeDefaulters.length === 0 ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-400">Nobody owes a fee.</p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {feeDefaulters.map(({ student, balance }) => (
+                <div key={student.id} className="flex items-center gap-3 px-4 py-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-slate-900 truncate">{student.name}</span>
+                    <span className="block text-xs text-rose-600">{profile.currencySymbol}{formatINR(balance)}</span>
+                  </span>
+                  <button
+                    onClick={() => (onCollectPayment ? onCollectPayment(student.id) : onOpenRecordPayment())}
+                    className="px-2.5 py-1 text-xs font-semibold text-blue-700 border border-slate-200 hover:bg-slate-50 rounded-md shrink-0"
+                  >
+                    Collect
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <h3 className="px-4 py-3 text-sm font-semibold text-slate-900 border-b border-slate-100">Coming up</h3>
+          <div className="divide-y divide-slate-100">
+            {upcomingExams.map(exam => (
+              <button key={exam.id} onClick={() => onNavigate('exams')} className={rowCls}>
+                <Award className="w-4 h-4 text-blue-600 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-slate-900 truncate">{exam.title}</span>
+                  <span className="block text-xs text-slate-500 truncate">{exam.batchName}</span>
+                </span>
+                <span className="text-xs text-slate-400 shrink-0">{formatShortDate(exam.date)}</span>
+              </button>
+            ))}
+            {upcomingExams.length === 0 && <p className="px-4 py-3 text-xs text-slate-400">No test is coming.</p>}
+            <button onClick={() => onNavigate('enquiries')} className={rowCls}>
+              <PhoneCall className="w-4 h-4 text-blue-600 shrink-0" />
+              <span className="flex-1 text-sm text-slate-700">Follow-up calls due</span>
+              <span className="text-sm font-semibold text-slate-900">{followUpsDue}</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* Everything else is one press away: nothing was taken out of the app */}
+      <div className="text-center">
+        <button
+          onClick={() => setShowMore(v => !v)}
+          aria-expanded={showMore}
+          className="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+        >
+          {showMore ? 'Hide details' : 'Show more details'}
+        </button>
+      </div>
+
+      {showMore && (
+        <>
+      {/* Today */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <TodayTile label="Collected today" value={`${profile.currencySymbol}${collectedToday.toLocaleString('en-IN')}`} icon={Wallet} accent="emerald" alert={collectedToday > 0} onClick={() => onNavigate('fees')} />
+        <TodayTile label="Not joined today" value={absentToday} icon={UserX} accent="rose" alert={absentToday > 0} onClick={() => onNavigate('attendance')} />
+        <TodayTile label="Follow-ups due" value={followUpsDue} icon={PhoneCall} accent="amber" alert={followUpsDue > 0} onClick={() => onNavigate('enquiries')} />
+        <TodayTile label="Overdue fee accounts" value={overdueFees} icon={AlertTriangle} accent="rose" alert={overdueFees > 0} onClick={() => onNavigate('fees')} />
+      </div>
+
+      {/* This Month Summary: one card, three parts */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+          <Activity className="w-4 h-4 text-blue-600" />
+          This month · {monthName}
+        </h3>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 sm:divide-x divide-slate-200 gap-y-5">
+          {[
+            { label: 'New admissions', icon: UserPlus, value: <span className="text-2xl font-bold text-slate-900">{admissionsThisMonth}</span>, trend: <TrendLabel current={admissionsThisMonth} previous={admissionsPrevMonth} /> },
+            { label: 'Fees collected', icon: Wallet, value: <span className="text-2xl font-bold font-mono text-slate-900">{profile.currencySymbol}{formatINR(collectedThisMonth)}</span>, trend: <TrendLabel current={collectedThisMonth} previous={collectedPrevMonth} /> },
+            { label: 'Receipts issued', icon: CreditCard, value: <span className="text-2xl font-bold text-slate-900">{txThisMonth.length}</span>, trend: <TrendLabel current={txThisMonth.length} previous={txPrevMonth.length} /> }
+          ].map(m => (
+            <div key={m.label} className="sm:px-6 first:sm:pl-0 last:sm:pr-0 flex items-center gap-3.5 min-w-0">
+              <span className="w-11 h-11 shrink-0 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <m.icon className="w-5 h-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">{m.label}</span>
+                <div className="mt-1 flex items-center justify-between gap-2 flex-wrap">
+                  {m.value}
+                  {m.trend}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -1213,6 +1247,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

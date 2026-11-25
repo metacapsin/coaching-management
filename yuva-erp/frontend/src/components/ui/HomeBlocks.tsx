@@ -68,16 +68,14 @@ export const KpiCard: React.FC<{
   const g = GLOW[accent];
   return (
     <div
-      data-kpi
+      data-kpi="flat"
       style={{ '--tint': g.line } as React.CSSProperties}
-      className="group relative overflow-hidden bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+      className="relative overflow-hidden bg-white rounded-xl border border-slate-200"
     >
-      <div className={`h-1 bg-gradient-to-r ${c.bar}`} />
-      <span className={`absolute -top-12 -right-12 w-36 h-36 rounded-full opacity-[0.14] blur-2xl pointer-events-none ${g.glow}`} />
       <div className="relative p-5">
         <div className="flex justify-between items-start gap-3">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 leading-snug">{label}</span>
-          <span className={`p-2.5 rounded-xl ${c.icon} group-hover:scale-110 transition-transform`}>
+          <span className={`p-2.5 rounded-xl ${c.icon} `}>
             <Icon className="w-5 h-5" />
           </span>
         </div>
