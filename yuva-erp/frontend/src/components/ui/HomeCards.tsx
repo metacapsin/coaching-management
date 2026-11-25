@@ -11,7 +11,7 @@ const Card: React.FC<{ title: string; icon: React.ReactNode; action?: { label: s
   action,
   children
 }) => (
-  <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+  <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
     <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
       <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
         {icon}
@@ -144,7 +144,7 @@ export const GettingStarted: React.FC<{ onNavigate: Go; onOpenAdmission: () => v
   if (steps.every(s => s.done)) return null;
 
   return (
-    <div className="bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5 shadow-xs">
+    <div className="bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
       <h3 className="text-sm font-bold text-blue-900 flex items-center gap-2">
         <Rocket className="w-4 h-4" />
         Getting started

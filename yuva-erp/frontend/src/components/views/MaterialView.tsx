@@ -8,6 +8,7 @@ import { MaterialModal, TYPE_LABEL } from '../modals/MaterialModal';
 import { formatDate, toLocalISODate } from '../utils/helpers';
 import { emailHomeworkNotice } from '../utils/api';
 import { BookOpen, Plus, Pencil, Trash2, ExternalLink, FileText, ClipboardList, Search, CheckCircle2, Circle, Send } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 const TYPE_STYLE = {
   link: 'bg-blue-100 text-blue-700',
@@ -64,30 +65,19 @@ export const MaterialView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-600 text-white">
-              <BookOpen className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Study Material & Homework</h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            {canWrite ? 'Share notes, links and homework with the students of a batch.' : 'Notes, links and homework from your teachers.'}
-          </p>
-        </div>
+      <PageHeader title="Study Material & Homework" subtitle={canWrite ? 'Share notes, links and homework with the students of a batch.' : 'Notes, links and homework from your teachers.'}>
         {canWrite && (
           <button
             onClick={() => setEditing({ material: null })}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm flex items-center gap-1.5 self-start"
+            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             Add Material
           </button>
         )}
-      </div>
+      </PageHeader>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 min-w-48">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
           <input
@@ -121,7 +111,7 @@ export const MaterialView: React.FC = () => {
       )}
 
       {list.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center">
           <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-2" />
           <p className="text-sm font-medium text-slate-700">Nothing here yet</p>
           <p className="text-xs text-slate-400 mt-1">{canWrite ? 'Add the first note, link or homework.' : 'New material will show here.'}</p>
@@ -132,7 +122,7 @@ export const MaterialView: React.FC = () => {
             const Icon = m.type === 'homework' ? ClipboardList : m.type === 'note' ? FileText : ExternalLink;
             const late = m.type === 'homework' && !!m.dueDate && m.dueDate < today;
             return (
-              <article key={m.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col">
+              <article key={m.id} className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ${TYPE_STYLE[m.type]}`}>

@@ -7,6 +7,7 @@ import { canManageInstitute } from '../../Context/Access';
 import type { Book } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
 import { Library, Plus, Pencil, Trash2, Check, Search, ExternalLink, BookOpen } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 
@@ -96,32 +97,23 @@ export const LibraryView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Library className="w-5 h-5 text-indigo-600" />
-            Library
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            {canManage ? 'Add books with a link; students and teachers can open and read them online.' : 'Books shared by your institute. Press Read to open one.'}
-          </p>
-        </div>
+      <PageHeader title="Library" subtitle={canManage ? 'Add books with a link; students and teachers can open and read them online.' : 'Books shared by your institute. Press Read to open one.'}>
         {canManage && (
           <button
             onClick={() => setEditing({ book: null })}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm flex items-center gap-1.5 self-start"
+            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             Add book
           </button>
         )}
-      </div>
+      </PageHeader>
 
       {books.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative sm:w-80">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, author, subject..." className={`${inputCls} pl-9`} />
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, author, subject..." className={`${inputCls} bg-white pl-9`} />
           </div>
           <Select value={category} onChange={e => setCategory(e.target.value)} className={`${inputCls} bg-white sm:w-56`}>
             <option value="">All subjects</option>
@@ -135,7 +127,7 @@ export const LibraryView: React.FC = () => {
       )}
 
       {shown.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center">
           <Library className="w-8 h-8 text-slate-300 mx-auto mb-2" />
           <p className="text-sm font-medium text-slate-700">{books.length === 0 ? 'No books yet' : 'No book matches the search'}</p>
           {books.length === 0 && (
@@ -145,7 +137,7 @@ export const LibraryView: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {shown.map(b => (
-            <div key={b.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col">
+            <div key={b.id} className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900">{b.title}</h3>

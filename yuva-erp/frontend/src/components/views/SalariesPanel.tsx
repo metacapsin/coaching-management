@@ -6,6 +6,8 @@ import type { Salary } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
 import { formatINR, toLocalISODate } from '../utils/helpers';
 import { Users, Plus, Pencil, Trash2, CheckCircle2, Check, Wallet } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
+import { StatStrip } from '../ui/StatStrip';
 
 const ROLE_LABEL: Record<Salary['role'], string> = { teacher: 'Teacher', staff: 'Staff', other: 'Other' };
 const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
@@ -74,7 +76,7 @@ const SalaryModal: React.FC<{ salary: Salary | null; onClose: () => void }> = ({
 };
 
 // Who is paid how much every month, and "Pay" for the month (it becomes an expense, so the profit stays right)
-export const SalariesPanel: React.FC = () => {
+export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) => {
   const { salaries, profile, paySalary, deleteSalary } = useInstitute();
   const cur = profile.currencySymbol;
   const month = toLocalISODate().slice(0, 7);
@@ -87,49 +89,24 @@ export const SalariesPanel: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Users className="w-5 h-5 text-indigo-600" />
-            Salaries
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Teachers with their monthly salary. Press <strong>Pay</strong> for the month: it is written as an expense, so the profit
-            changes with it.
-          </p>
-        </div>
-        <button onClick={() => setEditing({ salary: null })} className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm flex items-center gap-1.5 self-start">
+      <PageHeader title="Salaries" subtitle={<>Teachers with their monthly salary. Press <strong>Pay</strong> for the month: it is written as an expense.</>}>
+        <button onClick={() => setEditing({ salary: null })} className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5 self-start">
           <Plus className="w-4 h-4" />
           Add person
         </button>
-      </div>
+      </PageHeader>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Salary every month</div>
-          <div className="text-2xl font-bold font-mono mt-1">
-            {cur}
-            {formatINR(payroll)}
-          </div>
-          <div className="text-[11px] text-slate-400">{active.length} people</div>
-        </div>
-        <div className="bg-white rounded-xl border border-emerald-200 p-5 shadow-xs">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Paid for {monthLabel(month)}</div>
-          <div className="text-2xl font-bold font-mono text-emerald-800 mt-1">
-            {cur}
-            {formatINR(paid)}
-          </div>
-        </div>
-        <div className={`bg-white rounded-xl border p-5 shadow-xs ${payroll - paid > 0 ? 'border-amber-300' : 'border-slate-200'}`}>
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-700">Still to pay this month</div>
-          <div className="text-2xl font-bold font-mono text-amber-800 mt-1">
-            {cur}
-            {formatINR(Math.max(0, payroll - paid))}
-          </div>
-        </div>
-      </div>
+      {tabs}
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <StatStrip
+        items={[
+          { label: 'Salary every month', value: `${cur}${formatINR(payroll)}`, note: `${active.length} people` },
+          { label: `Paid for ${monthLabel(month)}`, value: `${cur}${formatINR(paid)}`, tone: 'good' },
+          { label: 'Still to pay this month', value: `${cur}${formatINR(Math.max(0, payroll - paid))}`, tone: payroll - paid > 0 ? 'warn' : 'plain' }
+        ]}
+      />
+
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {salaries.length === 0 ? (
           <div className="py-14 text-center">
             <Wallet className="w-8 h-8 text-slate-300 mx-auto mb-2" />

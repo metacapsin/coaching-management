@@ -5,6 +5,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import { CalendarCheck, Clock, Award, Users, Layers, AlertTriangle, CheckCircle2, CalendarX } from 'lucide-react';
 import { plural } from '../utils/helpers';
+import { StudentAvatar } from '../ui/StudentAvatar';
 
 interface TeacherHomeViewProps {
   onNavigate: (tab: string) => void;
@@ -39,7 +40,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
   // Data is already limited to this teacher's batches by RoleScope
   if (batches.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-xs">
+      <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
         <AlertTriangle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
         <h2 className="text-base font-semibold text-slate-900">No batches assigned yet</h2>
         <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
@@ -89,8 +90,8 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
           </>
         ]}
       >
-        <div className="grid grid-cols-2 gap-2.5 sm:min-w-[20rem]">
-          <BannerButton icon={CalendarCheck} onClick={() => onNavigate('attendance')}>
+        <div className="flex flex-wrap gap-2">
+          <BannerButton icon={CalendarCheck} primary onClick={() => onNavigate('attendance')}>
             Mark Attendance
           </BannerButton>
           <BannerButton icon={Award} onClick={() => onNavigate('exams')}>
@@ -104,7 +105,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
         <KpiCard
           label="My Batches"
           icon={Layers}
-          accent="indigo"
+          accent="blue"
           value={<span className="text-3xl font-bold text-slate-900 tracking-tight">{batches.length}</span>}
           footer={`${markedToday.size} of ${batches.length} marked today`}
         />
@@ -118,7 +119,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
         <KpiCard
           label="Tests"
           icon={Award}
-          accent="amber"
+          accent="blue"
           value={<span className="text-3xl font-bold text-slate-900 tracking-tight">{upcomingExams.length}</span>}
           note={<span className="text-xs text-slate-500 font-medium">upcoming</span>}
           footer={pendingMarks.length > 0 ? `${pendingMarks.length} waiting for marks` : 'Marks are up to date'}
@@ -145,7 +146,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
           const enrolled = students.filter(s => s.batchId === b.id).length;
           const marked = markedToday.has(b.id);
           return (
-            <div key={b.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div key={b.id} className="bg-white rounded-xl border border-slate-200 p-5">
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -177,7 +178,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Today's classes */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <Clock className="w-4 h-4 text-slate-600" />
               <h3 className="text-sm font-semibold text-slate-900">Today's Classes</h3>
@@ -214,7 +215,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
           </div>
 
           {/* My students */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <Users className="w-4 h-4 text-blue-600" />
               <h3 className="text-sm font-semibold text-slate-900">My Students ({studentRows.length})</h3>
@@ -237,11 +238,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
                       <tr key={student.id} className="hover:bg-slate-50/60">
                         <td className="p-3">
                           <div className="flex items-center gap-2.5">
-                            <img
-                              src={student.photoUrl}
-                              alt={student.name}
-                              className="w-8 h-8 rounded-full object-cover border border-slate-200"
-                            />
+                            <StudentAvatar name={student.name} src={student.photoUrl} className="w-8 h-8 rounded-full text-[11px] shrink-0" />
                             <div>
                               <span className="font-semibold text-slate-900 block">{student.name}</span>
                               <span className="font-mono text-[11px] text-slate-500">{student.rollNo}</span>
@@ -273,7 +270,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
         </div>
 
         {/* Upcoming tests (the card is as tall as the left column: no blank space under it) */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
           {/* green when there are tests coming, red when there is none (the icon says it too) */}
           <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
             <Award className={`w-4 h-4 ${upcomingExams.length === 0 ? 'text-rose-500' : 'text-emerald-600'}`} />

@@ -566,3 +566,9 @@ html:not(.dark) .ac-modal [class*="border-rose-400/"] { border-color: #fda4af; }
 /* what stays white: the text on an orange button or on a coloured circle */
 html:not(.dark) .ac-modal [class*="bg-[#2563eb]"].text-white, html:not(.dark) .ac-modal [class*="bg-[#1d4ed8]"].text-white,
 html:not(.dark) .ac-modal .bg-emerald-500.text-white { color: #ffffff; }
+
+/* ---------- A clean look: the cards are flat with one plain border, and nothing glows ---------- */
+[data-kpi="flat"] { background-image: none !important; box-shadow: none !important; border-color: #e2e8f0 !important; }
+.dark [data-kpi="flat"] { background-color: #1e293b !important; border-color: #334155 !important; }
+.dark .rounded-2xl[class*="bg-white"]:not([class*="hover:bg-white"]):not([data-kpi]) { background-image: none; box-shadow: none; }
+button.bg-blue-600, a.bg-blue-600, button.bg-blue-600:hover, a.bg-blue-600:hover { box-shadow: none; }

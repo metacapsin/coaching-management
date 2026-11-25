@@ -287,9 +287,9 @@ function MainApp() {
   };
 
   return (
-    <div className="min-h-screen bg-[#ffffff] dark:bg-[#0f172a] flex flex-col md:flex-row text-slate-900 font-sans antialiased">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0f172a] print:bg-white flex flex-col md:flex-row text-slate-900 font-sans antialiased">
       {/* Mobile Top Header (hidden on print) */}
-      <div className="md:hidden bg-[#f8fafc] dark:bg-[#080f1e] text-slate-900 px-4 py-3 flex items-center justify-between border-b border-slate-200 print:hidden">
+      <div className="md:hidden bg-white dark:bg-[#080f1e] text-slate-900 px-4 py-3 flex items-center justify-between border-b border-slate-200 print:hidden">
         <div className="flex items-center gap-2">
           <OrgLogo className="w-7 h-7 rounded-lg" fallbackClass="bg-blue-600 text-white font-bold text-xs" />
           <div>
@@ -308,7 +308,7 @@ function MainApp() {
 
       {/* Sidebar Navigation (hidden on print) */}
       <aside
-        className={`fixed md:sticky top-0 h-screen z-40 w-64 bg-[#f8fafc] dark:bg-[#080f1e] text-slate-700 border-r border-slate-200 flex flex-col justify-between shrink-0 transition-transform duration-200 print:hidden ${
+        className={`fixed md:sticky top-0 h-screen z-40 w-64 bg-white dark:bg-[#080f1e] text-slate-700 border-r border-slate-200 flex flex-col justify-between shrink-0 transition-transform duration-200 print:hidden ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
@@ -441,7 +441,7 @@ function MainApp() {
           onSelectStudent={handleSelectStudent}
         />
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 max-w-7xl mx-auto w-full">
           {/* Global Toast / Success Banner */}
           {recentEnrolledName && (
             <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex justify-between items-center shadow-xs">

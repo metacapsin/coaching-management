@@ -1,3 +1,4 @@
+import { PageHeader } from '../ui/PageHeader';
 import { Select } from '../ui/Pickers';
 import React, { useState, useMemo } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -5,29 +6,14 @@ import type { Course, FeeTransaction, Student } from '../../types';
 import { CourseModal } from '../modals/CourseModal';
 import { CancelReceiptModal } from '../modals/CancelReceiptModal';
 import { Pager } from '../ui/Pager';
-import { AreaChart, KpiCard } from '../ui/HomeBlocks';
+import { AreaChart } from '../ui/HomeBlocks';
 import { usePaged } from '../utils/usePaged';
 import { emailFeeNotice } from '../utils/api';
 import { ExportMenu, exportMoney } from '../ui/ExportMenu';
 import type { ExportData } from '../ui/ExportMenu';
 import { daysBetween, fillTemplate, formatDate, openWhatsApp, payPageLink, plural, toLocalISODate, withPayLink } from '../utils/helpers';
-import {
-  CreditCard,
-  Search,
-  Plus,
-  Printer,
-  MessageSquare,
-  Mail,
-  CheckCircle2,
-  Download,
-  Ban,
-  Pencil,
-  Trash2,
-  AlertTriangle,
-  Clock,
-  Wallet,
-  Percent
-} from 'lucide-react';
+import { Search, Plus, Printer, MessageSquare, Mail, CheckCircle2, Download, Ban, Pencil, Trash2, AlertTriangle, Clock, Percent } from 'lucide-react';
+import { StatStrip } from '../ui/StatStrip';
 
 interface FeesViewProps {
   onOpenRecordPayment: () => void;
@@ -259,23 +245,15 @@ export const FeesView: React.FC<FeesViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* View Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Fees & Payments</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Write how each parent paid (online or offline), make the receipt, and send it to the parent as a PDF.
-          </p>
-        </div>
-
+      <PageHeader title="Fees" subtitle="Record what a parent paid, make the receipt and send it as a PDF.">
         <button
           onClick={onOpenRecordPayment}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5 self-start md:self-auto"
+          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Fee Received from Parent
         </button>
-      </div>
+      </PageHeader>
 
       {notice && (
         <div
@@ -291,41 +269,21 @@ export const FeesView: React.FC<FeesViewProps> = ({
       )}
 
       {/* Financial Health Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard
-          label="Total Collected"
-          icon={Wallet}
-          accent="emerald"
-          value={<span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">{money(totalCollectedFees)}</span>}
-          footer={<>{realizationPercentage}% of the fees realized</>}
-          spark={sparkCollected}
-        />
-        <KpiCard
-          label="Pending Dues"
-          icon={AlertTriangle}
-          accent="rose"
-          value={<span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">{money(totalOutstanding)}</span>}
-          footer={<>{plural(defaultersList.length, 'student')}{overdueCount > 0 ? ` · ${overdueCount} overdue` : ''}</>}
-        />
-        <KpiCard
-          label="Total Fees"
-          icon={CreditCard}
-          accent="indigo"
-          value={<span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">{money(totalAssessedFees)}</span>}
-          footer={<>Net after scholarships</>}
-        />
-        <KpiCard
-          label="Collection Rate"
-          icon={Percent}
-          accent="amber"
-          value={<span className="text-2xl font-bold text-slate-900 tabular-nums">{realizationPercentage}%</span>}
-          footer={<>{receiptCount} receipts{transactions.length - receiptCount > 0 ? ` · ${transactions.length - receiptCount} cancelled` : ''}</>}
-        />
-      </div>
+      <StatStrip
+        items={[
+          { label: 'Total Collected', value: money(totalCollectedFees), note: `${realizationPercentage}% of the fees realized`, tone: 'good' },
+          { label: 'Pending Dues', value: money(totalOutstanding), note: `${plural(defaultersList.length, 'student')}${overdueCount > 0 ? ` · ${overdueCount} overdue` : ''}`, tone: 'bad' },
+          {
+            label: 'Total Fees',
+            value: money(totalAssessedFees),
+            note: `Net after scholarships · ${receiptCount} receipts${transactions.length - receiptCount > 0 ? ` · ${transactions.length - receiptCount} cancelled` : ''}`
+          }
+        ]}
+      />
 
       {/* Collection overview and the biggest dues */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+        <div className="bg-white rounded-xl border border-slate-200 p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900">Collection overview</h2>
             <span className="text-[11px] text-slate-500">Last 6 months · {money(sparkCollected.reduce((a, b) => a + b, 0))}</span>
@@ -340,7 +298,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900">Pending dues</h2>
             <button onClick={() => setActiveTab('defaulters')} className="text-[11px] font-medium text-blue-600 hover:underline">View all →</button>
@@ -351,7 +309,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
             <ul className="mt-3 mb-4 divide-y divide-slate-100">
               {defaultersList.slice(0, 5).map(d => (
                 <li key={d.student.id} className="py-2.5 flex items-center gap-3">
-                  <div className="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-white text-[11px] font-bold flex items-center justify-center">
+                  <div className="w-8 h-8 shrink-0 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center">
                     {d.student.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -419,7 +377,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
       {/* Tab: Payment Receipts */}
       {activeTab === 'transactions' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative flex-1 w-full">
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
@@ -427,7 +385,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
                 placeholder="Search by student name, roll number, receipt number or UTR reference..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
@@ -449,7 +407,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             {filteredTransactions.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-400">
                 {transactions.length === 0 ? 'No receipts yet. Record the first fee payment.' : 'No receipt matches your search.'}
@@ -551,7 +509,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
 
       {/* Tab: Overdue Accounts / Defaulters */}
       {activeTab === 'defaulters' && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/50">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
@@ -695,7 +653,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
             </p>
             <button
               onClick={() => setCourseModal({ course: null })}
-              className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               Add Program
@@ -713,7 +671,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
               {[...courses].reverse().map(course => {
                 const usage = courseUsage(course);
                 return (
-                  <div key={course.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+                  <div key={course.id} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
                     <div className="flex justify-between items-start gap-3">
                       <div className="min-w-0">
                         <span className="font-mono text-xs font-bold text-blue-600 uppercase">{course.code}</span>
@@ -731,7 +689,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
                     </div>
 
                     {course.description && (
-                      <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">
+                      <p className="text-xs text-slate-600 leading-relaxed">
                         {course.description}
                       </p>
                     )}

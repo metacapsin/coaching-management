@@ -6,6 +6,7 @@ import { ExportMenu } from '../ui/ExportMenu';
 import type { ExportData } from '../ui/ExportMenu';
 import { toLocalISODate } from '../utils/helpers';
 import { CalendarCheck, Check, Download, Save } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 const STATUSES: { id: StaffStatus; label: string; on: string }[] = [
   { id: 'present', label: 'Present', on: 'bg-emerald-600 text-white ring-2 ring-emerald-600/30' },
@@ -20,7 +21,7 @@ const monthLabel = (key: string) => {
 };
 
 // The daily attendance of the teachers on the salary list, and a count for the month
-export const StaffAttendancePanel: React.FC = () => {
+export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) => {
   const { salaries, staffAttendance, saveStaffAttendance } = useInstitute();
   const people = salaries.filter(s => s.active);
   const [date, setDate] = useState(toLocalISODate());
@@ -56,17 +57,7 @@ export const StaffAttendancePanel: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <CalendarCheck className="w-5 h-5 text-emerald-600" />
-            Teacher attendance
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Mark who came, who took a leave and who was absent. The people come from the <strong>Salaries</strong> tab.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
+      <PageHeader title="Teacher attendance" subtitle={<>Who came, who took a leave and who was absent. The people come from the <strong>Salaries</strong> tab.</>}>
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
             <DateInput value={date} onChange={e => setDate(e.target.value)} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
@@ -74,23 +65,24 @@ export const StaffAttendancePanel: React.FC = () => {
           <button
             onClick={save}
             disabled={people.length === 0}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 disabled:opacity-50 ${saved ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
+            className={`px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-1.5 disabled:opacity-50 ${saved ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
           >
             {saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
             {saved ? 'Saved' : 'Save attendance'}
           </button>
-        </div>
-      </div>
+      </PageHeader>
+
+      {tabs}
 
       {people.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center">
           <CalendarCheck className="w-8 h-8 text-slate-300 mx-auto mb-2" />
           <p className="text-sm font-medium text-slate-700">Nobody on the salary list yet</p>
           <p className="text-xs text-slate-400 mt-1">Add the teachers in the Salaries tab first, then mark their attendance here.</p>
         </div>
       ) : (
         <>
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <ul className="divide-y divide-slate-100">
               {people.map(p => (
                 <li key={p.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -115,7 +107,7 @@ export const StaffAttendancePanel: React.FC = () => {
             </ul>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <h3 className="text-sm font-semibold text-slate-900">{monthLabel(month)}: days of each person</h3>
               <ExportMenu filename={`staff_attendance_${month}`} addDate={false} title="Teacher attendance" subtitle={monthLabel(month)} build={monthData} disabled={people.length === 0} compact />

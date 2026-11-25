@@ -6,8 +6,9 @@ import type { AttendanceStatus } from '../../types';
 import { AttendanceAbsentAlertModal } from '../modals/AttendanceAbsentAlertModal';
 import { ExportMenu } from '../ui/ExportMenu';
 import { formatDate, toLocalISODate } from '../utils/helpers';
-import { KpiCard } from '../ui/HomeBlocks';
-import { CalendarCheck, Send, Save, Check, Clock, UserCheck, UserX } from 'lucide-react';
+import { Send, Save, Check } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
+import { StatStrip } from '../ui/StatStrip';
 
 // the photo of a student; with no photo (or a broken link) the initials are shown on an orange circle
 const Avatar: React.FC<{ name: string; src?: string }> = ({ name, src }) => {
@@ -16,7 +17,7 @@ const Avatar: React.FC<{ name: string; src?: string }> = ({ name, src }) => {
   return src && !bad ? (
     <img src={src} alt={name} onError={() => setBad(true)} className="w-8 h-8 rounded-full object-cover shrink-0" />
   ) : (
-    <div className="w-8 h-8 rounded-full shrink-0 bg-gradient-to-br from-orange-500 to-amber-400 text-white text-[11px] font-bold flex items-center justify-center">{initials}</div>
+    <div className="w-8 h-8 rounded-full shrink-0 bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center">{initials}</div>
   );
 };
 
@@ -114,21 +115,12 @@ export const AttendanceView: React.FC = () => {
         </div>
       )}
 
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Mark Attendance</h1>
-          <p className="text-xs text-slate-500 mt-1 max-w-xl">
-            Mark who joined your class (online or offline), who did not and who was late. Every subject has its own attendance; the principal sees it in the history.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader title="Mark Attendance" subtitle="Who joined your class, who did not and who was late. Each subject has its own attendance.">
           {/* absent and late students: told to the parents by the class teacher of the batch */}
           {toTell > 0 && (
             <button
               onClick={() => setIsAbsentModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
+              className="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors flex items-center gap-1.5"
             >
               <Send className="w-4 h-4" />
               Tell Parents: Absent / Late ({toTell})
@@ -162,7 +154,7 @@ export const AttendanceView: React.FC = () => {
 
           <button
             onClick={handleSave}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1.5 ${
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
               saveFeedback
                 ? 'bg-emerald-600 text-white'
                 : 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -171,11 +163,10 @@ export const AttendanceView: React.FC = () => {
             {saveFeedback ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
             {saveFeedback ? 'Saved Successfully' : 'Save Attendance'}
           </button>
-        </div>
-      </div>
+      </PageHeader>
 
       {/* Control Bar: Date Selector & Batch Selector */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 w-full md:max-w-2xl">
           {/* Batch Selector */}
           <div className="min-w-0">
@@ -215,7 +206,7 @@ export const AttendanceView: React.FC = () => {
                 ))}
               </Select>
             ) : (
-              <div className="px-3 py-2 text-xs border border-slate-200 bg-slate-50 rounded-lg font-medium text-slate-700 truncate">{subject || 'General'}</div>
+              <div className="px-3 py-2 text-xs border border-slate-200 bg-white rounded-lg font-medium text-slate-700 truncate">{subject || 'General'}</div>
             )}
           </div>
 
@@ -233,16 +224,17 @@ export const AttendanceView: React.FC = () => {
         </div>
       </div>
 
-      {/* Stats Summary Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard label="Turnout" icon={CalendarCheck} accent="indigo" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{attendanceRate}%</span>} footer={<>{presentCount} of {totalCount} students</>} />
-        <KpiCard label="Joined" icon={UserCheck} accent="emerald" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{presentCount - lateCount}</span>} footer={<>Joined on time</>} />
-        <KpiCard label="Not joined" icon={UserX} accent="rose" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{absentCount}</span>} footer={<>Did not join</>} />
-        <KpiCard label="Late join" icon={Clock} accent="amber" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{lateCount}</span>} footer={<>Joined after the start</>} />
-      </div>
+      <StatStrip
+        items={[
+          { label: 'Turnout', value: `${attendanceRate}%`, note: `${presentCount} of ${totalCount} students` },
+          { label: 'Joined', value: presentCount - lateCount, note: 'Joined on time', tone: 'good' },
+          { label: 'Not joined', value: absentCount, note: 'Did not join', tone: 'bad' },
+          { label: 'Late join', value: lateCount, note: 'Joined after the start', tone: 'warn' }
+        ]}
+      />
 
       {/* Attendance Roster Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="p-4 border-b border-slate-200 flex flex-wrap gap-2 justify-between items-center">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
@@ -316,7 +308,7 @@ export const AttendanceView: React.FC = () => {
                             onClick={() => setStatus(student.id, 'present')}
                             className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                               currentStatus === 'present'
-                                ? 'bg-emerald-600 text-white shadow-xs ring-2 ring-emerald-600/30'
+                                ? 'bg-emerald-600 text-white ring-2 ring-emerald-600/30'
                                 : 'text-slate-600 hover:bg-emerald-500/10 hover:text-emerald-600'
                             }`}
                           >
@@ -329,7 +321,7 @@ export const AttendanceView: React.FC = () => {
                             onClick={() => setStatus(student.id, 'absent')}
                             className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                               currentStatus === 'absent'
-                                ? 'bg-rose-600 text-white shadow-xs ring-2 ring-rose-600/30'
+                                ? 'bg-rose-600 text-white ring-2 ring-rose-600/30'
                                 : 'text-slate-600 hover:bg-rose-500/10 hover:text-rose-600'
                             }`}
                           >
@@ -342,7 +334,7 @@ export const AttendanceView: React.FC = () => {
                             onClick={() => setStatus(student.id, 'late')}
                             className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                               currentStatus === 'late'
-                                ? 'bg-amber-500 text-white shadow-xs ring-2 ring-amber-500/30'
+                                ? 'bg-amber-500 text-white ring-2 ring-amber-500/30'
                                 : 'text-slate-600 hover:bg-amber-500/10 hover:text-amber-600'
                             }`}
                           >
@@ -355,7 +347,7 @@ export const AttendanceView: React.FC = () => {
                             onClick={() => setStatus(student.id, 'excused')}
                             className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                               currentStatus === 'excused'
-                                ? 'bg-slate-700 text-white shadow-xs ring-2 ring-slate-700/30'
+                                ? 'bg-slate-700 text-white ring-2 ring-slate-700/30'
                                 : 'text-slate-600 hover:bg-slate-200'
                             }`}
                           >

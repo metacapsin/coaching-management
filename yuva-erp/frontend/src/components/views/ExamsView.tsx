@@ -9,9 +9,11 @@ import { PrintableReportCardModal } from '../modals/PrintableReportCardModal';
 import { EditExamModal } from '../modals/EditExamModal';
 import { PrintableAdmitCardModal } from '../modals/PrintableAdmitCardModal';
 import { useAuth } from '../../Context/AuthContext';
-import { DonutChart, KpiCard } from '../ui/HomeBlocks';
+import { DonutChart } from '../ui/HomeBlocks';
 import { canManageInstitute } from '../../Context/Access';
-import { Award, Plus, FileText, Printer, Send, Pencil, Trash2, Ticket } from 'lucide-react';
+import { Plus, FileText, Printer, Send, Pencil, Trash2, Ticket } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
+import { StatStrip } from '../ui/StatStrip';
 
 export const ExamsView: React.FC = () => {
   const { exams, students, sendNotification, templates, deleteExam, profile, notifyTest, mayTellAbout, confirmExam } = useInstitute();
@@ -188,37 +190,31 @@ export const ExamsView: React.FC = () => {
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Exams & Reports</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Conduct tests and mocks, record marks, see the ranks and print the report cards.
-          </p>
-        </div>
-
+      <PageHeader title="Exams & Reports" subtitle="Tests, marks, ranks and report cards.">
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Schedule New Exam
         </button>
-      </div>
+      </PageHeader>
 
       {/* All the tests together: numbers, subjects and the best students */}
       {exams.length > 0 && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <KpiCard label="Total exams" icon={Award} accent="violet" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{exams.length}</span>} footer={<>{exams.filter(e => e.status === 'published').length} published</>} />
-            <KpiCard label="Average score" icon={FileText} accent="indigo" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{overall.n ? `${overall.avg}%` : '—'}</span>} footer={<>{overall.n} marks recorded</>} />
-            <KpiCard label="Pass rate" icon={Send} accent="blue" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{overall.n ? `${overall.pass}%` : '—'}</span>} footer={<>Of the students who wrote</>} />
-            <KpiCard label="Topper score" icon={Ticket} accent="emerald" value={<span className="text-3xl font-bold text-slate-900 tabular-nums">{overall.n ? `${overall.top}%` : '—'}</span>} footer={<>{topStudents[0]?.name ?? 'No marks yet'}</>} />
-          </div>
+          <StatStrip
+            items={[
+              { label: 'Total exams', value: exams.length, note: `${exams.filter(e => e.status === 'published').length} published` },
+              { label: 'Average score', value: overall.n ? `${overall.avg}%` : '—', note: `${overall.n} marks recorded` },
+              { label: 'Pass rate', value: overall.n ? `${overall.pass}%` : '—', note: 'Of the students who wrote' },
+              { label: 'Topper score', value: overall.n ? `${overall.top}%` : '—', note: topStudents[0]?.name ?? 'No marks yet' }
+            ]}
+          />
 
           {overall.n > 0 && (
             <div className="grid gap-5 lg:grid-cols-2">
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+              <div className="bg-white rounded-xl border border-slate-200 p-5">
                 <h2 className="text-sm font-bold text-slate-900">Subject performance</h2>
                 <div className="mt-4 flex items-center gap-6 flex-wrap justify-center sm:justify-start">
                   <DonutChart segments={subjectStats.map((x, i) => ({ value: x.avg, color: SUBJECT_COLORS[i % SUBJECT_COLORS.length] }))} center={`${overall.avg}%`} sub="average" size={140} />
@@ -233,13 +229,13 @@ export const ExamsView: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+              <div className="bg-white rounded-xl border border-slate-200 p-5">
                 <h2 className="text-sm font-bold text-slate-900">Top students</h2>
                 <ul className="mt-3 divide-y divide-slate-100">
                   {topStudents.map((t, i) => (
                     <li key={t.id} className="py-2.5 flex items-center gap-3">
                       <span className={`w-6 text-center text-xs font-bold ${i === 0 ? 'text-amber-500' : 'text-slate-400'}`}>{i + 1}</span>
-                      <div className="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-white text-[11px] font-bold flex items-center justify-center">
+                      <div className="w-8 h-8 shrink-0 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center">
                         {t.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                       </div>
                       <span className="text-xs font-semibold text-slate-900 truncate">{t.name}</span>
@@ -259,7 +255,7 @@ export const ExamsView: React.FC = () => {
       {/* Main Grid: Left Column Exam List + Right Column Exam Gradebook/Leaderboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Exams Selector (one card as tall as the right column: no blank space under the list) */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col gap-3">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-3">
           <div className="flex justify-between items-center text-xs font-semibold text-slate-500 uppercase tracking-wider px-1">
             <span>Tests & Mock Exams ({exams.length})</span>
           </div>
@@ -283,7 +279,7 @@ export const ExamsView: React.FC = () => {
                   onClick={() => setSelectedExamId(exam.id)}
                   className={`p-4 rounded-xl border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-blue-50/60 border-blue-400 shadow-xs ring-1 ring-blue-500/20'
+                      ? 'bg-blue-50/60 border-blue-400 ring-1 ring-blue-500/20'
                       : 'bg-white border-slate-200 hover:border-slate-300'
                   }`}
                 >
@@ -316,7 +312,7 @@ export const ExamsView: React.FC = () => {
         {currentExam && (
           <div className="lg:col-span-2 space-y-6">
             {/* Exam Detail Card */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
+            <div className="bg-white rounded-xl border border-slate-200 p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
                 <div>
                   <div className="flex items-center gap-2">
@@ -451,7 +447,7 @@ export const ExamsView: React.FC = () => {
             </div>
 
             {/* Student Leaderboard & Report Cards */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
                 <h3 className="text-sm font-semibold text-slate-900">
                   Batch Rank Leaderboard & Scorecards

@@ -125,7 +125,7 @@ export const PrincipalLeave: React.FC<{ freshIds: string[]; flashId: string | nu
   const answered = leaveRequests.filter(l => l.status === 'approved' || l.status === 'rejected').slice(0, 15);
   if (!waiting.length && !answered.length) return null;
   return (
-    <section className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+    <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
       <div className="px-5 py-3 border-b border-slate-100 bg-slate-50/50">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <CalendarOff className="w-4 h-4 text-indigo-600" />

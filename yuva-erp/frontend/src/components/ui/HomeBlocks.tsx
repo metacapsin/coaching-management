@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
-// The building blocks of the home pages (the principal, the teacher, the student and the parent): a banner, big cards with a coloured strip on top,
-// small tiles and month cards. One look for all the roles.
+// The building blocks of the home pages (the principal, the teacher, the student and the parent): the top, flat number cards, small tiles and month cards.
+// One look for all the roles.
 
 // the colours of a card: the strip on top, the box of the icon, the link
 export const ACCENTS = {
@@ -53,7 +53,7 @@ export const Sparkline: React.FC<{ values: number[]; color: string; id: string }
   );
 };
 
-// A big number: a coloured strip on top, an icon, the number, a line under it and (when there is one) a link
+// A big number: an icon, the number, a line under it and (when there is one) a link
 export const KpiCard: React.FC<{
   label: string;
   icon: LucideIcon;
@@ -68,20 +68,18 @@ export const KpiCard: React.FC<{
   const g = GLOW[accent];
   return (
     <div
-      data-kpi
+      data-kpi="flat"
       style={{ '--tint': g.line } as React.CSSProperties}
-      className="group relative overflow-hidden bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+      className="relative overflow-hidden bg-white rounded-xl border border-slate-200"
     >
-      <div className={`h-1 bg-gradient-to-r ${c.bar}`} />
-      <span className={`absolute -top-12 -right-12 w-36 h-36 rounded-full opacity-[0.14] blur-2xl pointer-events-none ${g.glow}`} />
-      <div className="relative p-5">
+      <div className="relative p-4">
         <div className="flex justify-between items-start gap-3">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 leading-snug">{label}</span>
-          <span className={`p-2.5 rounded-xl ${c.icon} group-hover:scale-110 transition-transform`}>
+          <span className={`p-2 rounded-lg ${c.icon}`}>
             <Icon className="w-5 h-5" />
           </span>
         </div>
-        <div className="mt-3 flex items-end justify-between gap-3">
+        <div className="mt-1 flex items-end justify-between gap-3">
           <div className="flex items-baseline flex-wrap gap-x-2 gap-y-0.5 min-w-0">
             {value}
             {note}
@@ -89,7 +87,7 @@ export const KpiCard: React.FC<{
           {spark && <Sparkline values={spark} color={g.line} id={label.replace(/\W/g, '')} />}
         </div>
         {(footer || link) && (
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
             <span className="min-w-0">{footer}</span>
             {link && (
               <button onClick={link.onClick} className={`shrink-0 px-2 py-1 -mr-2 rounded-lg font-medium transition-colors ${c.link}`}>
@@ -109,7 +107,7 @@ export const TodayTile: React.FC<{ label: string; value: React.ReactNode; icon: 
   return (
     <button
       onClick={onClick}
-      className="text-left relative overflow-hidden bg-white rounded-2xl border border-slate-200 px-2.5 sm:px-4 py-2 sm:py-3.5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2 sm:gap-3"
+      className="text-left relative overflow-hidden bg-white hover:bg-slate-50 rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2 sm:py-3.5 transition-colors flex items-center gap-2 sm:gap-3"
     >
       {/* (on a phone the tile is small and low: a tiny icon on the left, the name (it may take two short lines) and the number) */}
       <span className={`w-7 h-7 sm:w-10 sm:h-10 shrink-0 rounded-lg sm:rounded-xl flex items-center justify-center ${alert ? c.icon : 'bg-slate-100 text-slate-500'}`}>
@@ -127,7 +125,7 @@ export const TodayTile: React.FC<{ label: string; value: React.ReactNode; icon: 
 export const MonthCard: React.FC<{ label: string; icon: LucideIcon; accent: Accent; value: React.ReactNode; trend: React.ReactNode }> = ({ label, icon: Icon, accent, value, trend }) => {
   const c = ACCENTS[accent];
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3.5">
       <span className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${c.icon}`}>
         <Icon className="w-5 h-5" />
       </span>
@@ -142,8 +140,8 @@ export const MonthCard: React.FC<{ label: string; icon: LucideIcon; accent: Acce
   );
 };
 
-// The banner at the top of a home page: a blue gradient, a small label and the date, the greeting, the big title, a line under it and, on the right, the
-// shortcuts (`children`). `photo`: a round picture at the left (the student).
+// The top of a home page (teacher, student, parent): the greeting, the day, a line or two and, on the right, the shortcuts (`children`).
+// No box and no colour: the same calm top as the principal's dashboard. `photo`: a round picture at the left (the student).
 export const HomeBanner: React.FC<{
   label: string;
   date?: string;
@@ -153,38 +151,35 @@ export const HomeBanner: React.FC<{
   photo?: string;
   children?: React.ReactNode;
 }> = ({ label, date, greeting, title, lines = [], photo, children }) => (
-  <div className="relative overflow-hidden rounded-2xl p-6 sm:p-7 text-white shadow-lg bg-gradient-to-br from-[#2563eb] via-[#1e40af] to-[#080f1e]">
-    <span className="absolute -top-20 -right-12 w-64 h-64 rounded-full bg-sky-300/20 blur-3xl pointer-events-none" />
-    <span className="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-indigo-400/15 blur-3xl pointer-events-none" />
-    <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-      <div className="flex items-center gap-5 min-w-0">
-        {photo && <img src={photo} alt="" className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-[rgb(255_255_255/0.35)] shadow-lg shrink-0" />}
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[rgb(255_255_255/0.16)] text-white">{label}</span>
-            {date && <span className="text-xs text-sky-100/85">{date}</span>}
-          </div>
-          {greeting && <p className="mt-4 text-sm text-sky-100/90">{greeting}</p>}
-          <h1 className={`text-2xl sm:text-3xl font-bold tracking-tight ${greeting ? 'mt-0.5' : 'mt-3'} break-words`}>{title}</h1>
-          {lines.map((l, i) => (
-            <p key={i} className="text-xs text-sky-100/80 mt-1.5">
-              {l}
-            </p>
-          ))}
-        </div>
+  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
+    <div className="flex items-center gap-4 min-w-0 sm:flex-1 sm:basis-72">
+      {photo && <img src={photo} alt="" className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border border-slate-200 shrink-0" />}
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold text-slate-900 tracking-tight break-words">{greeting ? `${greeting}, ${title}` : title}</h1>
+        <p className="text-sm text-slate-500 mt-1">
+          {date ? `${date} · ` : ''}
+          {label}
+        </p>
+        {lines.map((l, i) => (
+          <p key={i} className="text-xs text-slate-500 mt-1">
+            {l}
+          </p>
+        ))}
       </div>
-      {children && <div className="shrink-0">{children}</div>}
     </div>
+    {children && <div className="max-w-full">{children}</div>}
   </div>
 );
 
-// A button for the banner (glass look)
-export const BannerButton: React.FC<{ icon: LucideIcon; onClick: () => void; children: React.ReactNode }> = ({ icon: Icon, onClick, children }) => (
+// A shortcut at the top of a home page. `primary`: the thing done most (blue); the others are white.
+export const BannerButton: React.FC<{ icon: LucideIcon; onClick: () => void; primary?: boolean; children: React.ReactNode }> = ({ icon: Icon, onClick, primary, children }) => (
   <button
     onClick={onClick}
-    className="px-3.5 py-2.5 text-xs font-semibold text-white bg-[rgb(255_255_255/0.12)] hover:bg-[rgb(255_255_255/0.22)] border border-[rgb(255_255_255/0.22)] rounded-xl backdrop-blur-sm transition-colors flex items-center gap-2"
+    className={`px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2 ${
+      primary ? 'text-white bg-blue-600 hover:bg-blue-700' : 'text-slate-700 bg-white border border-slate-200 hover:bg-slate-50'
+    }`}
   >
-    <Icon className="w-4 h-4 text-sky-200" />
+    <Icon className="w-4 h-4" />
     {children}
   </button>
 );

@@ -9,6 +9,7 @@ import { formatDateTime } from '../utils/helpers';
 import { addIds, useBellMemory } from '../utils/bellMemory';
 import { FLASH_CLASS, useFocusFlash } from '../utils/focusItem';
 import { Megaphone, Plus, Pencil, Trash2, Pin, PinOff, Users, Search, UserPlus, GraduationCap, MessageSquare } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 export const NoticesView: React.FC = () => {
   const { announcements, updateAnnouncement, deleteAnnouncement, notificationLogs, leaveRequests } = useInstitute();
@@ -65,33 +66,20 @@ export const NoticesView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-indigo-600 text-white">
-              <Megaphone className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Notice Board</h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            {canWrite
-              ? 'Announcements appear on the student portal at once. Use "pin" for important ones.'
-              : 'Announcements from your institute and your teachers.'}
-          </p>
-        </div>
+      <PageHeader title="Notice Board" subtitle={canWrite ? 'Announcements appear on the student portal at once. Use "pin" for important ones.' : 'Announcements from your institute and your teachers.'}>
         {canWrite && (
           <button
             onClick={() => setEditing({ notice: null })}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5 self-start"
+            className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             New Notice
           </button>
         )}
-      </div>
+      </PageHeader>
 
       {announcements.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex">
+        <div className="flex">
         <div className="relative flex-1 min-w-48">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
           <input
@@ -108,7 +96,7 @@ export const NoticesView: React.FC = () => {
       {role === 'admin' && <PrincipalLeave freshIds={freshIds} flashId={flashId} />}
 
       {activity.length > 0 && (
-        <section className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-5 py-3 border-b border-slate-100 bg-slate-50/50">
             <h2 className="text-sm font-bold text-slate-900">{isParent || role === 'student' ? 'Messages from the coaching' : 'What happened'}</h2>
             <p className="text-[11px] text-slate-500">{isParent ? 'What the coaching sent about your child, newest first.' : role === 'student' ? 'Your homework and tests, newest first.' : 'New students and teachers, and the homework and tests that the teachers gave. Newest first.'}</p>
@@ -139,7 +127,7 @@ export const NoticesView: React.FC = () => {
       )}
 
       {sorted.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 py-14 text-center">
           <Megaphone className="w-8 h-8 text-slate-300 mx-auto mb-2" />
           <p className="text-sm font-medium text-slate-700">No notices yet</p>
           <p className="text-xs text-slate-400 mt-1">{canWrite ? 'Publish the first notice.' : 'New notices will show here.'}</p>
@@ -150,7 +138,7 @@ export const NoticesView: React.FC = () => {
             <article
               key={n.id}
               id={`focus-${n.id}`}
-              className={`bg-white rounded-xl border p-5 shadow-xs transition-shadow ${n.pinned ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200'} ${
+              className={`bg-white rounded-xl border p-5 transition-shadow ${n.pinned ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200'} ${
                 flashId === n.id ? FLASH_CLASS : ''
               }`}
             >
