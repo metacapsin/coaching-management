@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
-// The building blocks of the home pages (the principal, the teacher, the student and the parent): the top, flat number cards and month cards.
+// The building blocks of the home pages (the principal, the teacher, the student and the parent): the top, flat number cards, small tiles and month cards.
 // One look for all the roles.
 
 // the colours of a card: the strip on top, the box of the icon, the link
@@ -98,6 +98,26 @@ export const KpiCard: React.FC<{
         )}
       </div>
     </div>
+  );
+};
+
+// A small tile of "today": an icon, the name and the number; a press opens the page
+export const TodayTile: React.FC<{ label: string; value: React.ReactNode; icon: LucideIcon; accent: Accent; alert?: boolean; onClick: () => void }> = ({ label, value, icon: Icon, accent, alert, onClick }) => {
+  const c = ACCENTS[accent];
+  return (
+    <button
+      onClick={onClick}
+      className="text-left relative overflow-hidden bg-white hover:bg-slate-50 rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2 sm:py-3.5 transition-colors flex items-center gap-2 sm:gap-3"
+    >
+      {/* (on a phone the tile is small and low: a tiny icon on the left, the name (it may take two short lines) and the number) */}
+      <span className={`w-7 h-7 sm:w-10 sm:h-10 shrink-0 rounded-lg sm:rounded-xl flex items-center justify-center ${alert ? c.icon : 'bg-slate-100 text-slate-500'}`}>
+        <Icon className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 leading-tight">{label}</span>
+        <span className="block text-base sm:text-xl font-bold font-mono text-slate-900 leading-tight sm:mt-0.5">{value}</span>
+      </span>
+    </button>
   );
 };
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import { formatDate, toLocalISODate } from '../utils/helpers';
-import { Megaphone, BookOpen, CheckCircle2, Circle, Rocket } from 'lucide-react';
+import { Megaphone, BookOpen, PhoneCall, CheckCircle2, Circle, Rocket } from 'lucide-react';
 
 type Go = (tab: string) => void;
 
@@ -91,6 +91,38 @@ export const MaterialCard: React.FC<{ onNavigate: Go; limit?: number }> = ({ onN
               ) : (
                 <span className="text-[10px] text-slate-500 shrink-0 capitalize">{m.type}</span>
               )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+};
+
+// Enquiries to call back today (or earlier)
+export const FollowUpsCard: React.FC<{ onNavigate: Go }> = ({ onNavigate }) => {
+  const { enquiries } = useInstitute();
+  const today = toLocalISODate();
+  const due = enquiries
+    .filter(e => e.status !== 'enrolled' && e.status !== 'lost' && !!e.followUpDate && e.followUpDate <= today)
+    .sort((a, b) => (a.followUpDate || '').localeCompare(b.followUpDate || ''));
+
+  return (
+    <Card title={`Follow-ups due (${due.length})`} icon={<PhoneCall className="w-4 h-4 text-amber-600" />} action={{ label: 'Open enquiries', onClick: () => onNavigate('enquiries') }}>
+      {due.length === 0 ? (
+        <p className="p-5 text-xs text-slate-400">No call-backs are due. Good job!</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {due.slice(0, 5).map(e => (
+            <li key={e.id} className="px-5 py-3 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-slate-900 truncate">{e.name}</div>
+                <div className="text-[11px] text-slate-500 font-mono">{e.phone}</div>
+              </div>
+              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${e.followUpDate! < today ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>
+                {e.followUpDate! < today ? 'Overdue ' : 'Today '}
+                {formatDate(e.followUpDate)}
+              </span>
             </li>
           ))}
         </ul>

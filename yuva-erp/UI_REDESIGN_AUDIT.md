@@ -463,13 +463,12 @@ sideways scroll at the 8 widths. Not tried: sending a forgotten-password code, p
 
 For Phase 9: the main sign in still has its old look (the parent page now differs from it until then).
 
-### After Phase 8: "Show more details" removed from the Principal dashboard (26 November 2026, asked by the user)
+### After Phase 8: the Principal dashboard shows every card, without the "Show more details" button (26 November 2026, asked by the user)
 
-The button and every card that was only behind it are gone: the four "Today" tiles, the "This month" summary, Absent Today (with "Alert Parent"), Low Attendance, Students per Batch,
-Today's Class Schedule, the overdue accounts with "Send notice", Follow-ups due, the Notice Board card, Recent Enrollments, Recent Fee Receipts (with "View Receipt"), Birthdays and the
-second Upcoming Tests card. Birthdays and the dashboard's "Alert Parent" have no other place on the Principal screens. Changed: `views/DashboardView.tsx`, `ui/HomeCards.tsx`,
-`ui/HomeBlocks.tsx`, `App.tsx`. The commit before this one has all of it, if it is wanted back. Checked: type check, 134 frontend tests, build; the Principal's 30 actions with the same
-result; dashboard in light and dark at the 8 widths.
+The user asked to remove the button; the first change removed the cards behind it too, which was not what was meant, and it was taken back. Now only the button is gone and all cards are
+always on the dashboard. In `views/DashboardView.tsx` and `ui/HomeBlocks.tsx` two rows that were squeezed on a tablet were fixed and 9-10 px words are 11 px. Some numbers appear in more
+than one card (as they did when the details were opened). Checked: type check, 134 frontend tests, build; the Principal's 30 actions; dashboard contrast in light and dark and 7 widths
+from 360 to 1920 px.
 
 ### Found during Phase 7, older than this redesign, not changed (needs the user's decision)
 
