@@ -330,9 +330,9 @@ function MainApp() {
           mobileMenuOpen ? 'translate-x-0 shadow-2xl md:shadow-none' : '-translate-x-full invisible md:visible md:translate-x-0'
         }`}
       >
-        <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin]">
+        <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin] flex flex-col">
           {/* Brand Header */}
-          <div className="px-4 py-[clamp(6px,1.6vh,16px)] border-b border-ui-border">
+          <div className="shrink-0 px-4 py-[clamp(6px,1.6vh,16px)] border-b border-ui-border">
             <div className="flex items-center gap-2.5">
               <OrgLogo className="w-8 h-8 rounded-lg" fallbackClass="bg-blue-600 text-white font-bold text-sm" />
               <div className="overflow-hidden">
@@ -348,7 +348,7 @@ function MainApp() {
 
           {/* Quick Action Button (office only) */}
           {isManager && (
-            <div className="px-3 py-[clamp(5px,1vh,12px)] border-b border-ui-border">
+            <div className="shrink-0 px-3 py-[clamp(5px,1vh,12px)] border-b border-ui-border">
               <button
                 onClick={() => {
                   setIsAdmissionModalOpen(true);
@@ -362,8 +362,8 @@ function MainApp() {
             </div>
           )}
 
-          {/* Nav List */}
-          <nav aria-label="Pages" className="px-3 py-[clamp(3px,0.8vh,12px)] space-y-0.5 md:space-y-[clamp(0px,0.25vh,3px)]">
+          {/* Nav List: it takes the room that is left and the rows share it, so the menu is open on a tall screen and still fits a low one */}
+          <nav aria-label="Pages" className="grow shrink-0 flex flex-col gap-0.5 md:gap-[clamp(0px,0.25vh,3px)] px-3 py-[clamp(3px,0.8vh,12px)]">
             {visibleNavItems.map((item, index) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -373,7 +373,7 @@ function MainApp() {
 
               return (
                 <Fragment key={item.id}>
-                {heading && <p className={`px-3 pb-0.5 text-[11px] leading-4 font-semibold uppercase tracking-[0.08em] text-ui-muted ${index === 0 ? 'pt-0.5' : 'pt-[clamp(3px,1vh,10px)]'}`}>{heading}</p>}
+                {heading && <p className={`shrink-0 px-3 pb-0.5 text-[11px] leading-4 font-semibold uppercase tracking-[0.08em] text-ui-muted ${index === 0 ? 'pt-0.5' : 'pt-[clamp(3px,calc(3vh-16px),18px)]'}`}>{heading}</p>}
                 <a
                   href={tabPath(item.id)}
                   aria-current={isActive ? 'page' : undefined}
@@ -384,7 +384,7 @@ function MainApp() {
                     setActiveTab(item.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`relative w-full px-3 h-10 md:h-[clamp(24px,3.3vh,36px)] text-[13px] rounded-lg flex items-center justify-between gap-2 transition-colors ${
+                  className={`relative w-full px-3 grow shrink-0 basis-10 md:basis-6 max-h-11 text-[13px] rounded-lg flex items-center justify-between gap-2 transition-colors ${
                     isActive
                       ? 'bg-ui-nav-active text-ui-brand-text font-semibold'
                       : 'text-ui-text-2 font-medium hover:text-ui-text hover:bg-ui-fill'
