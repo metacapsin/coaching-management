@@ -169,8 +169,8 @@ export const LeavePage: React.FC = () => {
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div className="text-xs font-medium text-slate-700 sm:col-span-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="text-xs font-medium text-slate-700">
               <span id="leave-kind">Type of Leave</span>
               <div className="mt-1">
                 <Dropdown
@@ -186,6 +186,7 @@ export const LeavePage: React.FC = () => {
                   options={KINDS[role]}
                   placeholder="Choose..."
                   label="Type of Leave"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -196,13 +197,13 @@ export const LeavePage: React.FC = () => {
                     if (!v) return;
                     setFromDate(v);
                     if (toDate && toDate < v) setToDate(''); // the last day cannot be before the first day
-                  }} min={today} label="Start Date" />
+                  }} min={today} label="Start Date" className="w-full" />
               </div>
             </div>
             <div className="text-xs font-medium text-slate-700">
               <span>End Date (empty: one day)</span>
               <div className="mt-1">
-                <DatePicker value={toDate} onChange={setToDate} min={fromDate || today} clearable placeholder="One day" label="End Date" />
+                <DatePicker value={toDate} onChange={setToDate} min={fromDate || today} clearable placeholder="One day" label="End Date" className="w-full" />
               </div>
             </div>
             <label className="block text-xs font-medium text-slate-700">
@@ -275,10 +276,10 @@ export const LeavePage: React.FC = () => {
                         if (f) void pickPhoto(f);
                       }}
                       className={`flex flex-col items-center justify-center gap-1 text-center border-2 border-dashed rounded-xl px-4 py-5 cursor-pointer transition-colors ${
-                        dragging ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/30'
+                        dragging ? 'border-blue-500 bg-blue-50/50' : 'border-slate-300 hover:border-blue-400 hover:bg-blue-50/30'
                       }`}
                     >
-                      <Upload className="w-5 h-5 text-indigo-500" />
+                      <Upload className="w-5 h-5 text-blue-600" />
                       <span className="text-sm font-semibold text-slate-800">Upload the certificate (optional, you can skip it)</span>
                       <span className="text-[11px] text-slate-500">Click to choose a photo, or drop it here · JPG, PNG or WebP</span>
                       <input
@@ -332,7 +333,7 @@ export const LeavePage: React.FC = () => {
               <Send className="w-4 h-4" />
               {busy ? 'Sending...' : 'Submit Application'}
             </button>
-            <button type="button" onClick={reset} className="px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg">
+            <button type="button" onClick={reset} className="ui-btn ui-btn-secondary">
               Cancel
             </button>
           </div>
@@ -341,7 +342,7 @@ export const LeavePage: React.FC = () => {
       </form>
 
       <p className="text-xs text-slate-600 bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-start gap-2">
-        {isTeacher ? <UserRound className="w-4 h-4 shrink-0 text-indigo-600" /> : <GraduationCap className="w-4 h-4 shrink-0 text-indigo-600" />}
+        {isTeacher ? <UserRound className="w-4 h-4 shrink-0 text-blue-600" /> : <GraduationCap className="w-4 h-4 shrink-0 text-blue-600" />}
         <span>
           <b>Note:</b> All leave requests are reviewed by the principal.
           {!isTeacher && ' Your parent gets the same notice as a message, so please tell them before you send it.'}
@@ -368,10 +369,10 @@ export const LeavePage: React.FC = () => {
                     </a>
                   )}
                   {l.decisionNote && <p className="text-xs text-slate-700 mt-1">Principal: {l.decisionNote}</p>}
-                  <div className="flex items-center gap-3 mt-1">
-                    <span className="text-[11px] text-slate-400">Asked {formatDateTime(l.createdAt)}</span>
+                  <div className="flex items-center flex-wrap gap-3 mt-1">
+                    <span className="text-[11px] text-slate-500">Asked {formatDateTime(l.createdAt)}</span>
                     {l.status === 'pending' && (
-                      <button type="button" onClick={() => void cancelLeave(l.id).catch(() => undefined)} className="text-[11px] font-semibold text-rose-600 hover:underline">
+                      <button type="button" onClick={() => void cancelLeave(l.id).catch(() => undefined)} className="ui-btn ui-btn-secondary ui-btn-sm text-ui-danger">
                         Take back
                       </button>
                     )}

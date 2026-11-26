@@ -335,7 +335,7 @@ export const ExamsView: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => setAdmitExam(currentExam)}
-                    className="px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors flex items-center gap-1.5"
+                    className="ui-btn ui-btn-secondary"
                   >
                     <Ticket className="w-3.5 h-3.5" />
                     Admit Cards
@@ -360,7 +360,7 @@ export const ExamsView: React.FC = () => {
                   )}
                   <button
                     onClick={() => setGradingExam(currentExam)}
-                    className="px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors flex items-center gap-1.5"
+                    className="ui-btn ui-btn-secondary"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     Enter / Edit Scores
@@ -379,7 +379,7 @@ export const ExamsView: React.FC = () => {
                         setTimeout(() => setTestNotice(null), 6000);
                       }}
                       title="Yes, I take this test on this date"
-                      className="ui-btn ui-btn-primary"
+                      className="ui-btn ui-btn-primary !whitespace-normal py-1.5"
                     >
                       Confirm: I take this test on {formatDate(currentExam.date)}
                     </button>
@@ -388,7 +388,7 @@ export const ExamsView: React.FC = () => {
                     <button
                       onClick={() => void handleTestNotice(currentExam)}
                       title="Tell the parents of this batch the date of the test"
-                      className="px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors flex items-center gap-1.5"
+                      className="ui-btn ui-btn-secondary"
                     >
                       <Send className="w-3.5 h-3.5" />
                       Tell parents about this test
@@ -398,11 +398,7 @@ export const ExamsView: React.FC = () => {
                   {currentExam.status === 'published' && (
                     <button
                       onClick={() => void handleBroadcastResults(currentExam)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
-                        broadcastSentExamId === currentExam.id
-                          ? 'bg-emerald-600 text-white'
-                          : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200'
-                      }`}
+                      className={`ui-btn ${broadcastSentExamId === currentExam.id ? 'bg-emerald-600 text-white' : 'ui-btn-secondary text-ui-success'}`}
                     >
                       <Send className="w-3.5 h-3.5" />
                       {broadcastSentExamId === currentExam.id ? 'Dispatched to Parents!' : 'Dispatch to Parents (and email)'}
@@ -416,7 +412,7 @@ export const ExamsView: React.FC = () => {
               )}
 
               {/* Exam KPI Stats */}
-              <div className="grid grid-cols-4 gap-3 mt-4 text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-center">
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                   <span className="text-[10px] uppercase font-semibold text-slate-500 block">Graded Turnout</span>
                   <p className="text-xl font-bold font-mono text-slate-900 mt-0.5">
@@ -464,9 +460,11 @@ export const ExamsView: React.FC = () => {
               {rankedStudents.length === 0 ? (
                 <EmptyState icon={Award} title="No students in this batch yet." />
               ) : (
+                /* where the six columns have no room (a phone, a narrow window) a student is a small block: nothing to scroll sideways */
+                <div className="@container">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase">
+                  <table className="w-full text-xs text-left @max-2xl:block">
+                    <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase @max-2xl:hidden">
                       <tr>
                         <th className="p-3.5 w-16 text-center">Rank</th>
                         <th className="p-3.5">Student / Roll No</th>
@@ -476,14 +474,14 @@ export const ExamsView: React.FC = () => {
                         <th className="p-3.5 text-right">Report Card</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 @max-2xl:block">
                       {rankedStudents.map(item => {
                         const rankNum = item.rank;
                         const isTop3 = rankNum !== null && rankNum <= 3 && item.score > 0;
 
                         return (
-                          <tr key={item.student.id} className="hover:bg-slate-50/60 transition-colors">
-                            <td className="p-3.5 text-center">
+                          <tr key={item.student.id} className="hover:bg-slate-50/60 transition-colors @max-2xl:grid @max-2xl:grid-cols-[2rem_minmax(0,1fr)_auto] @max-2xl:items-center @max-2xl:gap-x-3 @max-2xl:gap-y-1 @max-2xl:p-3">
+                            <td className="p-3.5 text-center @max-2xl:p-0">
                               {isTop3 ? (
                                 <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
                                   rankNum === 1 ? 'bg-amber-100 text-amber-800' :
@@ -499,12 +497,12 @@ export const ExamsView: React.FC = () => {
                               )}
                             </td>
 
-                            <td className="p-3.5">
+                            <td className="p-3.5 @max-2xl:p-0">
                               <span className="font-semibold text-slate-900 block">{item.student.name}</span>
                               <span className="font-mono text-[11px] text-slate-500">{item.student.rollNo}</span>
                             </td>
 
-                            <td className="p-3.5 text-center font-mono font-bold text-slate-900">
+                            <td className="p-3.5 text-center font-mono font-bold text-slate-900 @max-2xl:p-0 @max-2xl:text-left @max-2xl:col-start-2 @max-2xl:row-start-2">
                               {item.isGraded ? (
                                 <>
                                   {item.score} <span className="text-slate-400 font-normal">/ {currentExam.maxMarks}</span>
@@ -516,19 +514,19 @@ export const ExamsView: React.FC = () => {
                               )}
                             </td>
 
-                            <td className="p-3.5 text-center font-mono font-semibold text-blue-700">
+                            <td className="p-3.5 text-center font-mono font-semibold text-blue-700 @max-2xl:p-0 @max-2xl:text-right @max-2xl:col-start-3 @max-2xl:row-start-2">
                               {item.isGraded ? `${item.percentage}%` : '—'}
                             </td>
 
-                            <td className="p-3.5 text-slate-600 max-w-xs truncate">
+                            <td className="p-3.5 text-slate-600 max-w-xs truncate @max-2xl:p-0 @max-2xl:max-w-none @max-2xl:whitespace-normal @max-2xl:col-start-2 @max-2xl:col-span-2 @max-2xl:row-start-3">
                               {item.remarks || <span className="text-slate-300 italic">No notes</span>}
                             </td>
 
-                            <td className="p-3.5 text-right">
+                            <td className="p-3.5 text-right @max-2xl:p-0 @max-2xl:col-start-3 @max-2xl:row-start-1">
                               <button
                                 disabled={!item.isGraded}
                                 onClick={() => setReportCardStudent(item.student)}
-                                className="px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 disabled:opacity-40 disabled:cursor-not-allowed rounded-md transition-colors inline-flex items-center gap-1"
+                                className="ui-btn ui-btn-secondary ui-btn-sm"
                               >
                                 <Printer className="w-3.5 h-3.5" />
                                 Official Card
@@ -539,6 +537,7 @@ export const ExamsView: React.FC = () => {
                       })}
                     </tbody>
                   </table>
+                </div>
                 </div>
               )}
             </div>

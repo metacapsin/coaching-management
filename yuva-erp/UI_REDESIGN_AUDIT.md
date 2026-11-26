@@ -393,6 +393,30 @@ add and delete notice, material, book, expense, teacher, teacher details, salary
 no sideways overflow at the 8 widths and no weak contrast in light or dark; 19 pop-ups measured (dialog, Esc, names, phone fit). PDF / Excel files were not downloaded, printing was not tried,
 backup restore and "delete all data" were not run.
 
+### Phase 6: Teacher screens (26 November 2026)
+
+Changed: `views/AttendanceView.tsx`, `views/Teacherhomeview.tsx`, `views/LeavePage.tsx`, `views/ExamsView.tsx`, `modals/PrintableReportCardModal.tsx`. Added: `test/teacherScreens.test.tsx`.
+(The exams page and the report card are also used by the principal and the student; the leave page also by the student.) Notice Board, Study Material, Library, Rules and My Account
+were looked at and not changed.
+
+| Found on the teacher screens | Status |
+| --- | --- |
+| Roll call on a phone or tablet: the four marks were off screen, the list had to be scrolled sideways | fixed: below 672 px of room each student is a block with the four buttons under the name |
+| Chosen "Late join" could not be read (2.1 : 1); chosen "Excused" would be white on pale grey in dark | fixed (both themes measured for all four marks) |
+| The chosen mark was shown by colour only to a screen reader | fixed: `aria-pressed`, each group is named after the student |
+| Exam ranks on a phone: the report card button was off screen | fixed the same way; the four test numbers are two by two on a phone |
+| Report card on a phone: "Print Report" did not fit; in dark the mentor's remark could not be read | fixed |
+| Home: students table 17 px too wide at 360 px; leave form: narrow date boxes on a phone | fixed |
+| Buttons, badges, empty lists, indigo icons that did not follow the design system | changed |
+
+Checked: type check, 127 frontend tests, build, 166 backend tests. Browser, temporary database, signed in as a teacher: **27 results recorded before the change and the same after it**
+(home shortcuts, mark and save attendance, tell parents about absent / late, confirm a test, tell parents about a test, schedule, publish marks, report card, post and delete an own
+notice, confirm homework, add material and homework, tell parents about homework, apply for leave and take it back, library read only, rules, own details, password change and back,
+bell; no principal-only button seen). The principal's 30 actions were run again. Teacher: no sideways page overflow at the 8 widths, no weak contrast in light or dark; 7 pop-ups
+measured (dialog, Esc, names, contrast, 360 px). Not tried: printing, downloaded PDF / Excel files, a real phone.
+
+For Phase 7: on the student and parent home page one line in a box about the coming test ("Covers: ...") is at 4.1 : 1 in light.
+
 ### Found during Phase 5, older than this redesign, not changed (needs the user's decision)
 
 **F17. A coaching without message templates cannot send parent messages.** A newly registered coaching has no templates and no screen to add one. Then, on Parent Broadcasts,

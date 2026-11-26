@@ -6,6 +6,7 @@ import { useAuth } from '../../Context/AuthContext';
 import { CalendarCheck, Clock, Award, Users, Layers, AlertTriangle, CheckCircle2, CalendarX } from 'lucide-react';
 import { plural } from '../utils/helpers';
 import { StudentAvatar } from '../ui/StudentAvatar';
+import { EmptyState } from '../ui/EmptyState';
 
 interface TeacherHomeViewProps {
   onNavigate: (tab: string) => void;
@@ -141,7 +142,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
       )}
 
       {/* My batches */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {batches.map(b => {
           const enrolled = students.filter(s => s.batchId === b.id).length;
           const marked = markedToday.has(b.id);
@@ -150,19 +151,15 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-indigo-600" />
+                    <Layers className="w-4 h-4 text-blue-600 shrink-0" />
                     <h3 className="text-sm font-bold text-slate-900 truncate">{b.name}</h3>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
                     {b.classroom} · {b.startTime} - {b.endTime}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{b.scheduleDays.join(', ')}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{b.scheduleDays.join(', ')}</p>
                 </div>
-                <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded shrink-0 ${
-                    marked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
-                  }`}
-                >
+                <span className={`ui-badge shrink-0 ${marked ? 'ui-badge-success' : 'ui-badge-warning'}`}>
                   {marked ? 'Attendance marked today' : 'Not marked today'}
                 </span>
               </div>
@@ -182,10 +179,10 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
               <Clock className="w-4 h-4 text-slate-600" />
               <h3 className="text-sm font-semibold text-slate-900">Today's Classes</h3>
-              <span className="text-xs text-slate-400">· {todayClasses.length} scheduled</span>
+              <span className="text-xs text-slate-500">· {todayClasses.length} scheduled</span>
             </div>
             {todayClasses.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-400">No classes scheduled for today.</div>
+              <EmptyState icon={Clock} title="No classes scheduled for today." />
             ) : (
               <div className="divide-y divide-slate-100">
                 {todayClasses.map(slot => (
@@ -204,7 +201,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
                     </div>
                     <button
                       onClick={() => onNavigate('attendance')}
-                      className="px-2.5 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50 border border-blue-200 rounded-md transition-colors"
+                      className="ui-btn ui-btn-secondary ui-btn-sm shrink-0"
                     >
                       Attendance
                     </button>
@@ -221,34 +218,34 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
               <h3 className="text-sm font-semibold text-slate-900">My Students ({studentRows.length})</h3>
             </div>
             {studentRows.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-400">No students in your batches yet.</div>
+              <EmptyState icon={Users} title="No students in your batches yet." />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase">
+                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase max-sm:!tracking-normal">
                     <tr>
-                      <th className="p-3">Student</th>
-                      <th className="p-3">Batch</th>
-                      <th className="p-3 text-center">Attendance</th>
-                      <th className="p-3 text-center">Last Test</th>
+                      <th className="p-2 sm:p-3">Student</th>
+                      <th className="p-2 sm:p-3">Batch</th>
+                      <th className="p-2 sm:p-3 text-center">Attendance</th>
+                      <th className="p-2 sm:p-3 text-center">Last Test</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {studentRows.map(({ student, attendance: att, classes, lastPercent }) => (
                       <tr key={student.id} className="hover:bg-slate-50/60">
-                        <td className="p-3">
+                        <td className="p-2 sm:p-3">
                           <div className="flex items-center gap-2.5">
-                            <StudentAvatar name={student.name} src={student.photoUrl} className="w-8 h-8 rounded-full text-[11px] shrink-0" />
+                            <StudentAvatar name={student.name} src={student.photoUrl} className="w-8 h-8 rounded-full text-[11px] shrink-0 max-sm:hidden" />
                             <div>
                               <span className="font-semibold text-slate-900 block">{student.name}</span>
                               <span className="font-mono text-[11px] text-slate-500">{student.rollNo}</span>
                             </div>
                           </div>
                         </td>
-                        <td className="p-3 text-slate-700">
+                        <td className="p-2 sm:p-3 text-slate-700">
                           {batches.find(b => b.id === student.batchId)?.name}
                         </td>
-                        <td className="p-3 text-center">
+                        <td className="p-2 sm:p-3 text-center">
                           <span
                             className={`font-mono font-semibold ${
                               classes > 0 && att < 75 ? 'text-rose-600' : 'text-slate-900'
@@ -257,7 +254,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
                             {classes > 0 ? `${att}%` : '—'}
                           </span>
                         </td>
-                        <td className="p-3 text-center font-mono text-slate-700">
+                        <td className="p-2 sm:p-3 text-center font-mono text-slate-700">
                           {lastPercent !== null ? `${lastPercent}%` : '—'}
                         </td>
                       </tr>

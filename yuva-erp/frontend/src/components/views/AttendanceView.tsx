@@ -6,13 +6,22 @@ import type { AttendanceStatus } from '../../types';
 import { AttendanceAbsentAlertModal } from '../modals/AttendanceAbsentAlertModal';
 import { ExportMenu } from '../ui/ExportMenu';
 import { formatDate, toLocalISODate } from '../utils/helpers';
-import { Send, Save, Check } from 'lucide-react';
+import { Send, Save, Check, Users } from 'lucide-react';
+import { EmptyState } from '../ui/EmptyState';
 import { PageHeader } from '../ui/PageHeader';
 import { StatStrip } from '../ui/StatStrip';
 import { StudentAvatar } from '../ui/StudentAvatar';
 
 // the photo of a student; with no photo (or a broken link) the initials are shown on an orange circle
 const Avatar: React.FC<{ name: string; src?: string }> = ({ name, src }) => <StudentAvatar name={name} src={src} className="w-8 h-8 rounded-full text-[11px] shrink-0" />;
+
+// the four answers of the roll call: the word on the button and its colours when it is chosen and when it is not
+const MARKS: { status: AttendanceStatus; label: string; on: string; off: string }[] = [
+  { status: 'present', label: 'Joined', on: 'bg-emerald-600 text-white ring-2 ring-emerald-600/30', off: 'hover:bg-emerald-500/10 hover:text-emerald-600' },
+  { status: 'absent', label: 'Not joined', on: 'bg-rose-600 text-white ring-2 ring-rose-600/30', off: 'hover:bg-rose-500/10 hover:text-rose-600' },
+  { status: 'late', label: 'Late join', on: 'bg-amber-700 text-white ring-2 ring-amber-700/30', off: 'hover:bg-amber-500/10 hover:text-amber-600' },
+  { status: 'excused', label: 'Excused', on: 'bg-ui-text text-ui-surface ring-2 ring-ui-text/30', off: 'hover:bg-slate-200' }
+];
 
 export const AttendanceView: React.FC = () => {
   const { 
@@ -113,7 +122,7 @@ export const AttendanceView: React.FC = () => {
           {toTell > 0 && (
             <button
               onClick={() => setIsAbsentModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors flex items-center gap-1.5"
+              className="ui-btn ui-btn-secondary text-ui-danger"
             >
               <Send className="w-4 h-4" />
               Tell Parents: Absent / Late ({toTell})
@@ -147,11 +156,7 @@ export const AttendanceView: React.FC = () => {
 
           <button
             onClick={handleSave}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
-              saveFeedback
-                ? 'bg-emerald-600 text-white'
-                : 'bg-blue-600 hover:bg-blue-700 text-white'
-            }`}
+            className={`ui-btn ${saveFeedback ? 'bg-emerald-600 text-white' : 'ui-btn-primary'}`}
           >
             {saveFeedback ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
             {saveFeedback ? 'Saved Successfully' : 'Save Attendance'}
@@ -163,7 +168,7 @@ export const AttendanceView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 w-full md:max-w-2xl">
           {/* Batch Selector */}
           <div className="min-w-0">
-            <label htmlFor="attendance-batch" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label htmlFor="attendance-batch" className="ui-label">
               Batch
             </label>
             <Select id="attendance-batch"
@@ -183,7 +188,7 @@ export const AttendanceView: React.FC = () => {
 
           {/* Subject: the teacher marks the attendance of the own subject */}
           <div className="min-w-0">
-            <label htmlFor="attendance-subject" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label htmlFor="attendance-subject" className="ui-label">
               Subject
             </label>
             {mySubjects.length > 1 ? (
@@ -199,13 +204,13 @@ export const AttendanceView: React.FC = () => {
                 ))}
               </Select>
             ) : (
-              <div className="px-3 py-2 text-xs border border-slate-200 bg-white rounded-lg font-medium text-slate-700 truncate">{subject || 'General'}</div>
+              <div className="min-h-10 flex items-center px-3 text-[13px] border border-slate-200 bg-slate-50 rounded-lg font-medium text-slate-700"><span className="truncate">{subject || 'General'}</span></div>
             )}
           </div>
 
           {/* Date Picker */}
           <div className="min-w-0">
-            <label htmlFor="attendance-date" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label htmlFor="attendance-date" className="ui-label">
               Date
             </label>
             <DateInput id="attendance-date"
@@ -242,117 +247,80 @@ export const AttendanceView: React.FC = () => {
           <button
             type="button"
             onClick={() => setLocalRecords(Object.fromEntries(batchStudents.map(st => [st.id, 'present' as AttendanceStatus])))}
-            className="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-lg transition-colors"
+            className="ui-btn ui-btn-secondary ui-btn-sm text-ui-success"
           >
+            <Check className="w-3.5 h-3.5" />
             Mark all joined
           </button>
         </div>
 
         {batchStudents.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 text-xs">
-            {showAll ? 'No student is enrolled yet.' : 'No students currently enrolled in this batch.'}
-          </div>
+          <EmptyState icon={Users} title={showAll ? 'No student is enrolled yet.' : 'No students currently enrolled in this batch.'} />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase">
-                <tr>
-                  <th className="p-3.5 w-12 text-center">#</th>
-                  <th className="p-3.5">Student Information</th>
-                  {showAll && <th className="p-3.5">Batch</th>}
-                  <th className="p-3.5">Guardian Contact</th>
-                  <th className="p-3.5 text-center">Attendance of {subjectLabel}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {batchStudents.map((student, idx) => {
-                  const currentStatus = localRecords[student.id] || 'present';
+          /* where the table has no room (a phone, a narrow window) every student is a small block with the four buttons under the name: nothing to scroll sideways */
+          <div className="@container">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left @max-2xl:block">
+                <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase @max-2xl:hidden">
+                  <tr>
+                    <th className="p-3.5 w-12 text-center">#</th>
+                    <th className="p-3.5">Student Information</th>
+                    {showAll && <th className="p-3.5">Batch</th>}
+                    <th className="p-3.5">Guardian Contact</th>
+                    <th className="p-3.5 text-center">Attendance of {subjectLabel}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 @max-2xl:block">
+                  {batchStudents.map((student, idx) => {
+                    const currentStatus = localRecords[student.id] || 'present';
 
-                  return (
-                    <tr key={student.id} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="p-3.5 text-center font-mono text-slate-400">
-                        {idx + 1}
-                      </td>
+                    return (
+                      <tr key={student.id} className="hover:bg-slate-50/50 transition-colors @max-2xl:flex @max-2xl:flex-col @max-2xl:gap-2 @max-2xl:p-3">
+                        <td className="p-3.5 text-center font-mono text-slate-400 @max-2xl:hidden">
+                          {idx + 1}
+                        </td>
 
-                      <td className="p-3.5">
-                        <div className="flex items-center gap-3">
-                          <Avatar name={student.name} src={student.photoUrl} />
-                          <div>
-                            <span className="font-semibold text-slate-900 block">{student.name}</span>
-                            <span className="font-mono text-[11px] text-slate-500">
-                              {student.rollNo} · {student.grade}
-                            </span>
+                        <td className="p-3.5 @max-2xl:p-0">
+                          <div className="flex items-center gap-3">
+                            <Avatar name={student.name} src={student.photoUrl} />
+                            <div>
+                              <span className="font-semibold text-slate-900 block">{student.name}</span>
+                              <span className="font-mono text-[11px] text-slate-500">
+                                {student.rollNo} · {student.grade}
+                              </span>
+                              {showAll && <span className="hidden @max-2xl:inline text-[11px] text-slate-500"> · {batches.find(b => b.id === student.batchId)?.name || '-'}</span>}
+                            </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {showAll && <td className="p-3.5 text-slate-600">{batches.find(b => b.id === student.batchId)?.name || '-'}</td>}
+                        {showAll && <td className="p-3.5 text-slate-600 @max-2xl:hidden">{batches.find(b => b.id === student.batchId)?.name || '-'}</td>}
 
-                      <td className="p-3.5">
-                        <span className="text-slate-800 font-medium block">{student.parentName}</span>
-                        <span className="font-mono text-[11px] text-slate-500">{student.parentPhone}</span>
-                      </td>
+                        <td className="p-3.5 @max-2xl:p-0 @max-2xl:flex @max-2xl:flex-wrap @max-2xl:gap-x-2">
+                          <span className="text-slate-800 font-medium block">{student.parentName}</span>
+                          <span className="font-mono text-[11px] text-slate-500">{student.parentPhone}</span>
+                        </td>
 
-                      <td className="p-3.5">
-                        <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-slate-100 w-fit mx-auto">
-                          {/* Present button */}
-                          <button
-                            type="button"
-                            onClick={() => setStatus(student.id, 'present')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-                              currentStatus === 'present'
-                                ? 'bg-emerald-600 text-white ring-2 ring-emerald-600/30'
-                                : 'text-slate-600 hover:bg-emerald-500/10 hover:text-emerald-600'
-                            }`}
-                          >
-                            Joined
-                          </button>
-
-                          {/* Absent button */}
-                          <button
-                            type="button"
-                            onClick={() => setStatus(student.id, 'absent')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-                              currentStatus === 'absent'
-                                ? 'bg-rose-600 text-white ring-2 ring-rose-600/30'
-                                : 'text-slate-600 hover:bg-rose-500/10 hover:text-rose-600'
-                            }`}
-                          >
-                            Not joined
-                          </button>
-
-                          {/* Late button */}
-                          <button
-                            type="button"
-                            onClick={() => setStatus(student.id, 'late')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-                              currentStatus === 'late'
-                                ? 'bg-amber-500 text-white ring-2 ring-amber-500/30'
-                                : 'text-slate-600 hover:bg-amber-500/10 hover:text-amber-600'
-                            }`}
-                          >
-                            Late join
-                          </button>
-
-                          {/* Excused button */}
-                          <button
-                            type="button"
-                            onClick={() => setStatus(student.id, 'excused')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-                              currentStatus === 'excused'
-                                ? 'bg-slate-700 text-white ring-2 ring-slate-700/30'
-                                : 'text-slate-600 hover:bg-slate-200'
-                            }`}
-                          >
-                            Excused
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        <td className="p-3.5 @max-2xl:p-0">
+                          <div role="group" aria-label={`Attendance of ${student.name}`} className="flex items-center justify-center gap-1 p-1 rounded-xl bg-slate-100 w-fit mx-auto @max-2xl:grid @max-2xl:grid-cols-4 @max-2xl:w-full">
+                            {MARKS.map(m => (
+                              <button
+                                key={m.status}
+                                type="button"
+                                aria-pressed={currentStatus === m.status}
+                                onClick={() => setStatus(student.id, m.status)}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all @max-2xl:min-h-10 @max-2xl:px-1 ${currentStatus === m.status ? m.on : `text-slate-600 ${m.off}`}`}
+                              >
+                                {m.label}
+                              </button>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>
