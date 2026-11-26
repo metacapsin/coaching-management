@@ -238,7 +238,6 @@ function MainApp() {
               setIsRecordPaymentModalOpen(true);
             }}
             onSelectStudent={handleSelectStudent}
-            onViewReceipt={handleViewReceipt}
             onCollectPayment={handleOpenPaymentForStudent}
             onAddTeacher={role === 'admin' ? openAddTeacher : undefined}
           />
