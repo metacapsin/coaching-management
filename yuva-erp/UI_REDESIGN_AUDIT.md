@@ -497,6 +497,29 @@ bad link). Creating the first Super Admin was tried on an empty database. 13 scr
 
 Older, not changed: on the Super Admin page, "Forgot your password?" opened a second time still shows "Password changed" until the page is loaded again.
 
+### Phase 10: light and dark, all screen widths, printing (26 November 2026)
+
+Checked in the browser, temporary database, all five roles in light and dark at 1920, 1600, 1440, 1366, 1024, 768, 390 and 360 px: every page, tabs, pop-ups and lists; empty states of
+a new coaching; the chosen look after reload, on every page, after sign out and sign in; ten print cases. Result after the fixes: nothing off the screen, no cut-off button, no weak
+contrast, no unnamed button; the only sideways scroll left is a wide table inside its own box (widest on a phone: Team, the message log, overdue fees, reports).
+
+| Found | Fixed in |
+| --- | --- |
+| Phone: the bell's box was 34 px off the left side; the "Download" menu was off the screen for a button at the left | `layout/NoticeBell.tsx`, `ui/ExportMenu.tsx` |
+| Small phone: the calendar ran past the bottom of the screen; day names 10 px | `ui/Pickers.tsx` |
+| Phone: tabs of the student file hidden at the side; photo buttons of two forms too wide | `modals/StudentDetailModal.tsx`, `AdmissionModal.tsx`, `EditstudentModal.tsx` |
+| Phone: percentage and remark cut off while entering marks; report card signature lines and the message log's controls too wide | `modals/ExamMarksModal.tsx`, `PrintableReportCardModal.tsx`, `views/NotificationsView.tsx` |
+| Three close buttons without a name | `views/AdmissionsView.tsx`, `BatchesTimetableView.tsx`, `Teamview.tsx` |
+| Print, same code before the redesign: the student file printed with the page behind it and the dim layer | `index.css`, `modals/StudentDetailModal.tsx` |
+| Print, same code before the redesign: the ID card came out as a narrow strip with only the coaching's name | `ui/ModalShell.tsx`, `modals/StudentDetailModal.tsx`, `PrintableIdCardModal.tsx` |
+| Print, same code before the redesign: admit cards and "My results" started far down, after empty paper | `ui/ModalShell.tsx` |
+
+Printing was checked by showing the print styles on screen (position, size, colours, nothing else visible), not on a real printer or a saved PDF. The pages behind a printed sheet are
+hidden but keep their height, so a printer may add empty pages **after** the sheet (older, not changed).
+
+Actions done again after the fixes: Principal (30, no error), Teacher (28), Student (30) and Parent (41) with the same results as before, and the 25 public and sign-in results.
+Checks: type check, 142 frontend tests (new: `test/printAndPhone.test.tsx`), build, 166 backend tests. Not tried: a real phone, tablet or printer.
+
 ### Found during Phase 7, older than this redesign, not changed (needs the user's decision)
 
 A test or homework that the principal wrote for a teacher and that the teacher **has not confirmed yet** is already shown to the student (home page, Study Material); the server sends it.

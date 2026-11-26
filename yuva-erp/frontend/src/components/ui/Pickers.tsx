@@ -28,6 +28,8 @@ const usePosition = (open: boolean, anchor: React.RefObject<HTMLElement | null>,
       const up = below < height + 12 && r.top > below;
       const width = Math.max(r.width, minWidth);
       const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+      // a short screen (a small phone) with room neither under nor over the box: the layer stays inside the screen and covers the box
+      if (below < height + 12 && r.top < height + 12) return setPos({ left, width, top: Math.max(8, window.innerHeight - height - 8), up: false });
       setPos(up ? { left, width, bottom: window.innerHeight - r.top + 6, up } : { left, width, top: r.bottom + 6, up });
     };
     update();
@@ -66,7 +68,7 @@ const Layer = React.forwardRef<HTMLDivElement, { pos: Pos; className?: string; r
       ref={ref}
       role={role}
       aria-label={label}
-      style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, zIndex: 80 }}
+      style={{ position: 'fixed', left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, zIndex: 80, maxHeight: 'calc(100dvh - 16px)', overflowY: 'auto' }}
       className={`ui-layer bg-white border border-slate-200 rounded-xl shadow-xl ${className ?? ''}`}
     >
       {children}
@@ -390,7 +392,7 @@ export const DatePicker: React.FC<{
 
           {mode === 'days' && (
             <>
-              <div className="grid grid-cols-7 text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
+              <div className="grid grid-cols-7 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
                 {WEEK.map(w => (
                   <div key={w} className="py-1">
                     {w}

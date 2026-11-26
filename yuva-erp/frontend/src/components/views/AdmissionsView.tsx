@@ -542,6 +542,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                 </div>
               </div>
               <button
+                aria-label="Close"
                 onClick={() => setDeleteTarget(null)}
                 className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
               >

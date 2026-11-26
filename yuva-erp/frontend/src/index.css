@@ -122,8 +122,15 @@
   /* Print only the receipt / report card, not the page behind the dialog */
   body:has(#printable-receipt) #root > *,
   body:has(#printable-report-card) #root > *,
-  body:has(#printable-sheet) #root > * {
+  body:has(#printable-sheet) #root > *,
+  body:has(#printable-dossier) #root > * {
     visibility: hidden;
+  }
+
+  /* The student file (dossier): only it is printed. Its own id, so the ID card that opens over it still prints alone */
+  #printable-dossier,
+  #printable-dossier * {
+    visibility: visible;
   }
 
   /* Admit cards / ID cards: may run over several pages */

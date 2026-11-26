@@ -17,7 +17,7 @@ export const PrintableIdCardModal: React.FC<PrintableIdCardModalProps> = ({ stud
   return (
     <ModalShell title="Student ID Card" subtitle={student.name} icon={IdCard} iconClass="bg-indigo-600" width="sm" onClose={onClose}>
       <div className="p-6 flex flex-col items-center gap-4">
-        <div id="printable-sheet" className="w-80 border-2 border-slate-800 rounded-xl overflow-hidden bg-white text-slate-900">
+        <div id="printable-sheet" className="w-80 print:w-80! border-2 border-slate-800 rounded-xl overflow-hidden bg-white text-slate-900">
           <div className="bg-blue-700 text-white px-4 py-2.5 text-center">
             <div className="text-sm font-bold uppercase tracking-tight">{profile.name}</div>
             <div className="text-[10px] opacity-80">{profile.tagline}</div>

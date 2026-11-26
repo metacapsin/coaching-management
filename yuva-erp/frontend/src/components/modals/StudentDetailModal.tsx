@@ -132,8 +132,9 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
   };
 
   return (
-    <Dialog label={`Student file of ${student.name}`} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900">
+    <Dialog label={`Student file of ${student.name}`} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto print:absolute print:bottom-auto print:block print:overflow-visible print:bg-white print:p-0 print:backdrop-blur-none">
+      {/* printed alone, on white paper; not while the ID card is open, which prints by itself */}
+      <div id={showIdCard ? undefined : 'printable-dossier'} className={`relative w-full max-w-3xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900 print:my-0 print:max-w-none print:border-none print:shadow-none print:overflow-visible ${showIdCard ? 'print:hidden' : ''}`}>
         {/* Top Header */}
         <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50">
           <div className="flex items-center gap-3 min-w-0 flex-1 basis-60">
@@ -156,7 +157,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2 ml-auto">
+          <div className="flex items-center gap-1 sm:gap-2 ml-auto print:hidden">
             <button
               onClick={handleOpenWhatsApp}
               className="px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1.5 transition-colors"
@@ -190,7 +191,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-4 sm:px-6 border-b border-slate-200 flex gap-4 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap text-xs font-medium text-slate-600 bg-white">
+        <div className="px-4 sm:px-6 border-b border-slate-200 flex gap-4 overflow-x-auto max-sm:flex-wrap max-sm:gap-y-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap text-xs font-medium text-slate-600 bg-white">
           <button
             onClick={() => setActiveTab('overview')}
             className={`py-3 border-b-2 transition-colors ${
@@ -237,7 +238,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
         </div>
 
         {/* Tab Contents */}
-        <div className="p-4 sm:p-6 max-h-[70vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible">
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* The student's own login (the principal makes it) */}

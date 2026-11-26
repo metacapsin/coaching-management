@@ -135,9 +135,9 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
             <div className="p-2.5 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">{error}</div>
           )}
 
-          <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold uppercase">
+          <div className="@container border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <table className="w-full text-xs text-left @max-xl:block">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold uppercase @max-xl:hidden">
                 <tr>
                   <th className="p-3">Student / Roll No</th>
                   <th className="p-3 w-32">Score (Max: {exam.maxMarks})</th>
@@ -146,7 +146,7 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
                   <th className="p-3">Faculty Remark / Feedback</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 @max-xl:block">
                 {batchStudents.map(student => {
                   const row = rows[student.id];
                   const score = scoreOf(row);
@@ -155,13 +155,13 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
                   const isPass = graded && score >= exam.passMarks;
 
                   return (
-                    <tr key={student.id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="p-3">
+                    <tr key={student.id} className="hover:bg-slate-50/60 transition-colors @max-xl:flex @max-xl:flex-wrap @max-xl:items-center @max-xl:gap-x-4 @max-xl:gap-y-2 @max-xl:p-3">
+                      <td className="p-3 @max-xl:p-0 @max-xl:w-full">
                         <div className="font-semibold text-slate-900">{student.name}</div>
                         <div className="font-mono text-[11px] text-slate-500">{student.rollNo}</div>
                       </td>
 
-                      <td className="p-3">
+                      <td className="p-3 @max-xl:p-0">
                         <input
                           aria-label={`Marks of ${student.name}`}
                           type="number"
@@ -188,7 +188,8 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
                         />
                       </td>
 
-                      <td className="p-3 text-center">
+                      <td className="p-3 text-center @max-xl:p-0">
+                        <label className="inline-flex items-center gap-1.5">
                         <input
                           type="checkbox"
                           checked={row.absent}
@@ -196,9 +197,11 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
                           aria-label={`${student.name} was absent`}
                           className="rounded border-slate-300 text-rose-600 focus:ring-rose-500 w-4 h-4"
                         />
+                        <span className="hidden @max-xl:inline text-slate-700">Absent</span>
+                        </label>
                       </td>
 
-                      <td className="p-3">
+                      <td className="p-3 @max-xl:p-0 @max-xl:ml-auto @max-xl:text-right">
                         {row.absent ? (
                           <span className="text-[11px] font-medium text-slate-500">Absent</span>
                         ) : percent === null ? (
@@ -213,7 +216,7 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
                         )}
                       </td>
 
-                      <td className="p-3">
+                      <td className="p-3 @max-xl:p-0 @max-xl:w-full">
                         <input
                           aria-label={`Remarks for ${student.name}`}
                           type="text"

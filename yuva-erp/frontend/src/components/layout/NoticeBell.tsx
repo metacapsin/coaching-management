@@ -202,7 +202,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
     item.kind === 'notice' ? <Megaphone className="w-3 h-3" /> : item.kind === 'leave' ? <CalendarOff className="w-3 h-3" /> : item.log?.type === 'new_student' ? <UserPlus className="w-3 h-3" /> : item.log?.type === 'new_teacher' ? <GraduationCap className="w-3 h-3" /> : <MessageSquare className="w-3 h-3" />;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative max-sm:static">
       <button
         type="button"
         onClick={toggle}
@@ -220,7 +220,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-[min(24rem,calc(100vw-2rem))] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-40">
+        <div className="absolute right-0 mt-2 w-[min(24rem,calc(100vw-2rem))] max-sm:left-3 max-sm:right-3 max-sm:top-full max-sm:mt-1 max-sm:w-auto bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-40">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">Notifications</h3>
             <div className="flex items-center gap-3">

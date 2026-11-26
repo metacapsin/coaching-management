@@ -436,7 +436,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                     <ImagePlus className="w-6 h-6" />
                   </div>
                 )}
-                <div>
+                <div className="min-w-0">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -444,7 +444,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
                     onChange={handlePhotoSelect}
                     className="hidden"
                   />
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}

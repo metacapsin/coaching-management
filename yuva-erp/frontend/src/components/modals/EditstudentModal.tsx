@@ -182,9 +182,9 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
                   alt="Student"
                   className="w-20 h-20 rounded-full object-cover border border-slate-300"
                 />
-                <div>
+                <div className="min-w-0">
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoSelect} className="hidden" />
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}

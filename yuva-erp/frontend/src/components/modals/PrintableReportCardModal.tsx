@@ -199,13 +199,13 @@ export const PrintableReportCardModal: React.FC<PrintableReportCardModalProps> =
           {/* Signatures */}
           <div className="pt-8 border-t border-slate-200 flex justify-between items-end gap-4 text-xs">
             <div className="space-y-3">
-              <div className="w-36 border-b border-slate-400 pb-1" />
+              <div className="w-28 sm:w-36 print:w-36 border-b border-slate-400 pb-1" />
               <p className="font-semibold text-slate-900">Parent / Guardian Signature</p>
               <p className="text-slate-400">Date of Review: ________________</p>
             </div>
 
             <div className="text-right space-y-3">
-              <div className="w-36 border-b border-slate-400 pb-1 mx-auto text-center font-serif italic text-slate-700">
+              <div className="w-28 sm:w-36 print:w-36 border-b border-slate-400 pb-1 mx-auto text-center font-serif italic text-slate-700">
                 &nbsp;
               </div>
               <p className="font-semibold text-slate-900">Academic Director</p>

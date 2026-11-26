@@ -517,11 +517,11 @@ export const NotificationsView: React.FC = () => {
       {/* Tab 3: Notification Audit Logs */}
       {activeTab === 'logs' && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+          <div className="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/50">
             <h3 className="text-sm font-semibold text-slate-900">
               Notification Gateway Dispatch History ({parentLogs.length})
             </h3>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input aria-label="Search messages..."
               value={logQuery}
               onChange={e => setLogQuery(e.target.value)}

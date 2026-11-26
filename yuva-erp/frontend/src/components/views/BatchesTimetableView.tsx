@@ -468,6 +468,7 @@ export const BatchesTimetableView: React.FC = () => {
                 </div>
               </div>
               <button
+                aria-label="Close"
                 onClick={() => setDeleteBatchTarget(null)}
                 className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
               >

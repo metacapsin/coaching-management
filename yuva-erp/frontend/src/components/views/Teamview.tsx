@@ -181,6 +181,7 @@ const Modal: React.FC<{ title: string; subtitle?: string; onClose: () => void; c
         </div>
         {aside && <div className="ml-auto mr-3 shrink-0">{aside}</div>}
         <button
+          aria-label="Close"
           onClick={onClose}
           className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
         >

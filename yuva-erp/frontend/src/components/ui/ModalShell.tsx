@@ -29,10 +29,10 @@ export const ModalShell: React.FC<ModalShellProps> = ({
     <Dialog
       label={title}
       onEscape={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto print:static print:bg-white print:p-0"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto print:static print:overflow-visible print:bg-white print:p-0 print:backdrop-blur-none"
     >
       <div
-        className={`relative w-full ${WIDTH[width]} bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900 print:shadow-none print:border-none print:my-0 print:max-w-none`}
+        className={`relative w-full ${WIDTH[width]} bg-white border border-slate-200 rounded-xl shadow-2xl my-8 overflow-hidden text-slate-900 print:static print:overflow-visible print:shadow-none print:border-none print:my-0 print:max-w-none`}
       >
         <div className="px-4 sm:px-6 py-4 border-b border-ui-border flex items-start justify-between gap-3 bg-ui-surface-2 print:hidden">
           <div className="flex items-center gap-2.5 min-w-0">

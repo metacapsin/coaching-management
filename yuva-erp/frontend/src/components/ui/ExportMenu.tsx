@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { downloadTablePdf } from '../utils/simplePdf';
 import { downloadXlsx } from '../utils/xlsx';
@@ -17,6 +17,13 @@ export const DownloadMenu: React.FC<{
 }> = ({ disabled = false, onPdf, onExcel, label = 'Download', compact = false }) => {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  // where the menu (256 px) starts, seen from the button: under its right end, but never past a side of the screen (a button at the left of a phone)
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    if (!open || !box.current) return;
+    const r = box.current.getBoundingClientRect();
+    setShift(Math.max(8, Math.min(r.right - 256, window.innerWidth - 264)) - r.left);
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const away = (e: MouseEvent) => {
@@ -51,7 +58,7 @@ export const DownloadMenu: React.FC<{
         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 mt-2 w-64 z-30 p-1.5 bg-white border border-slate-200 rounded-xl shadow-xl">
+        <div role="menu" style={{ left: shift }} className="absolute mt-2 w-64 z-30 p-1.5 bg-white border border-slate-200 rounded-xl shadow-xl">
           <button role="menuitem" type="button" onClick={() => choose(onPdf)} className={item}>
             <span className="p-2 rounded-lg bg-rose-50 text-rose-600">
               <FileText className="w-4 h-4" />
