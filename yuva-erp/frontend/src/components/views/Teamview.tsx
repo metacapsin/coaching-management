@@ -10,7 +10,7 @@ import { countryForPostalCode } from '../utils/countries';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { request, updateOwnDetails, refreshNow, ApiError } from '../utils/api';
 import { ChangeEmailForm } from '../auth/ChangeEmailForm';
-import { useAuth, roleLabel } from '../../Context/AuthContext';
+import { useAuth, roleLabel, accountLabel } from '../../Context/AuthContext';
 import type { AuthUser, UserRole } from '../../Context/AuthContext';
 import { useInstitute } from '../../Context/InstituteContext';
 import { Users, UserPlus, KeyRound, Trash2, X, Check, AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Copy, RefreshCw, Clock, Layers, History, Plus, User, GraduationCap, FileText, ChevronDown } from 'lucide-react';
@@ -720,7 +720,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-slate-900 truncate">{u.name}</div>
                     <div className="text-[11px] text-slate-500 truncate">
-                      {u.email} · {roleLabel(u.role)} · asked on {new Date(u.resetRequestedAt!).toLocaleString('en-IN')}
+                      {u.email} · {accountLabel(u)} · asked on {new Date(u.resetRequestedAt!).toLocaleString('en-IN')}
                     </div>
                   </div>
                   <button
@@ -966,7 +966,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             <div className="min-w-0">
               <div className="text-sm font-semibold text-slate-900 truncate">{user?.name}</div>
               <div className="text-[11px] text-slate-500 truncate">
-                {user?.email} · {roleLabel(user?.role)}
+                {user?.email} · {accountLabel(user)}
               </div>
             </div>
           </div>

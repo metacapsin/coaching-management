@@ -440,6 +440,29 @@ bell). Own data only: the server sent one student record and only the own marks;
 to the home page. No sideways scroll (page or inner box) at the 8 widths, no weak contrast in light or dark, receipt and results pop-ups fit 390 and 360 px. The principal's and teacher's
 pages were measured again (clean). Not tried: printing, the downloaded receipt PDF, a real payment, a real phone.
 
+### Phase 8: Parent screens and parent sign-in (26 November 2026)
+
+(Before it, asked by the user: the rows of the side menu now share the screen height, 24-44 px, in `App.tsx`.)
+
+Changed: `auth/ParentLoginPage.tsx`, `auth/AuthPage.tsx` (only the "Forgot your password?" box), `views/Teamview.tsx` (two role words). Added: `test/parentScreens.test.tsx`.
+The parent home, results sheet and receipt got their changes in Phase 7; Notice Board, Study Material, Rules, My Account and the `/leave` note were measured and not changed.
+
+| Found on the parent screens | Status |
+| --- | --- |
+| Sign-in page: the button faded from blue into orange (white words weak on the orange end), blurred blobs, very round card, heavy shadow | plain design system page, one blue button, a quiet left side in both themes |
+| Sign-in page: email and password boxes had no connected name, "Not a parent?" 2.6 : 1 (F7), the error was not announced | fixed; the forgotten-password boxes have names too |
+| Sign-in page scrolled on a low screen (620 px) | fits; the name is not written twice on a wide screen |
+| My Account called a parent "Student" (also in the principal's list of password requests) | says "Parent" |
+
+Checked: type check, 134 frontend tests, build, 166 backend tests. In one full run a test of the website's coaching list (`coachingsList`) failed on its 1 second wait; it passed alone and
+in the next full run. Browser, temporary database, signed in as a parent: **the same results before and after** (home numbers, pay link, receipt, results sheet, notices and material read
+only, rules, own details, password change and back, bell, sign out; sign-in page: wrong email, empty password, wrong password, a student account refused, forgotten-password box, show
+password, kept and not-kept sign in). Server, asked directly: a parent receives one child, no leave requests, no certificate address, no library, no teacher notice, and is refused (403)
+when trying to mark homework, ask for leave, write a notice or change the fee. No principal, teacher or student button and no other student's name on the 5 pages; no weak contrast and no
+sideways scroll at the 8 widths. Not tried: sending a forgotten-password code, printing, a real payment, a real phone.
+
+For Phase 9: the main sign in still has its old look (the parent page now differs from it until then).
+
 ### Found during Phase 7, older than this redesign, not changed (needs the user's decision)
 
 A test or homework that the principal wrote for a teacher and that the teacher **has not confirmed yet** is already shown to the student (home page, Study Material); the server sends it.

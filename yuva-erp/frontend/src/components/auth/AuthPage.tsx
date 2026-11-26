@@ -70,7 +70,7 @@ export const ForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmai
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-4 w-full text-xs font-medium text-blue-600 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full min-h-8 text-xs font-medium text-blue-600 hover:underline">
         {t('Forgot your password?')}
       </button>
     );
@@ -88,8 +88,8 @@ export const ForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmai
           <p className="text-xs text-slate-600">
             {t('If this email has an account, a 6-digit code was sent to it (it works for 15 minutes). The principal also got your request.')}
           </p>
-          <input inputMode="numeric" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder={t('6-digit code')} className={inputCls} />
-          <PasswordInput autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={t('At least 8 characters, letters and numbers')} className={inputCls} />
+          <input aria-label={t('6-digit code')} inputMode="numeric" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder={t('6-digit code')} className={inputCls} />
+          <PasswordInput aria-label={t('New password')} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={t('At least 8 characters, letters and numbers')} className={inputCls} />
           {error && <p className="text-xs text-rose-600">{t(error)}</p>}
           <div className="flex gap-2 justify-end">
             <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
@@ -103,7 +103,7 @@ export const ForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmai
       ) : (
         <>
           <p className="text-xs text-slate-600">{t('Enter your email. We send a code to set a new password, and the principal gets a request too.')}</p>
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} />
+          <input aria-label={t('Email for the code')} type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} />
           {error && <p className="text-xs text-rose-600">{t(error)}</p>}
           <div className="flex gap-2 justify-end">
             <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
