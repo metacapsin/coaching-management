@@ -64,7 +64,7 @@ const WHY_TABS: { id: string; label: string; title: string; text: string; points
     label: 'One platform',
     title: 'Every coaching of your area on one platform',
     text: 'A Super Admin approves coachings and sees who runs each one. Each coaching gets its own principal, its own teachers, students and fees.',
-    points: ['New coachings wait for the Super Admin’s approval', 'Each coaching signs in with its own principal login', 'Switch a coaching off or on at any time']
+    points: ['New coachings wait for the Super Admin’s approval', 'Each coaching signs in with its own principal login', 'The Super Admin sees the activity of the platform']
   },
   {
     id: 'private',
@@ -84,7 +84,7 @@ const WHY_TABS: { id: string; label: string; title: string; text: string; points
     id: 'daily',
     label: 'Daily work',
     title: 'The daily work takes minutes, not hours',
-    text: 'Admit a student, take the roll call, collect a fee and print the receipt, schedule a test and publish the ranks. Reports and CSV downloads are one click away.',
+    text: 'Admit a student, take the roll call, collect a fee and print the receipt, schedule a test and publish the ranks. Reports download as PDF or Excel in one click.',
     points: ['Receipts and report cards ready to print', 'Reminders for pending fees', 'Reports by batch, student and month']
   },
   {
@@ -110,16 +110,16 @@ const FEATURES: { icon: React.ElementType; title: string; text: string }[] = [
   { icon: Award, title: 'Exams and report cards', text: 'Schedule tests, enter marks, publish ranks, print admit cards and report cards.' },
   { icon: Megaphone, title: 'Notices and study material', text: 'Send a notice or homework to one batch or to everybody. Students tick the homework they finished.' },
   { icon: Library, title: 'Online library', text: 'Share books with a link (PDF, Drive, website). Students and teachers open them with one tap.' },
-  { icon: BarChart3, title: 'Reports and downloads', text: 'Fees, attendance, results, admissions and batch comparison. Download as CSV or print.' },
+  { icon: BarChart3, title: 'Reports and downloads', text: 'Fees, attendance, results, admissions and batch comparison. Download as PDF or Excel, or print.' },
   { icon: UserCog, title: 'Staff and salaries', text: 'Salary list, pay for the month (it becomes an expense), and the daily attendance of teachers and staff.' },
   { icon: Layers, title: 'Batches and timetable', text: 'Groups of students, class timings and a weekly timetable without clashes.' },
   { icon: Smartphone, title: 'Student and parent portal', text: 'Attendance, fee balance, results, notices and study material, read only, with a print of the results.' },
   { icon: DatabaseBackup, title: 'Backups', text: 'A daily automatic backup, and a download or restore of the whole coaching when you want.' },
-  { icon: Building2, title: 'Many coachings', text: 'The Super Admin approves coachings, records their subscription and sees the activity of the platform.' }
+  { icon: Building2, title: 'Many coachings', text: 'The Super Admin approves coachings and sees the activity of the platform.' }
 ];
 
 const ROLES: { who: string; sees: string[] }[] = [
-  { who: 'Super Admin', sees: ['Approves or rejects coachings', 'Subscription and payments of each coaching', 'Switch a coaching on or off', 'Never sees the students and fees inside'] },
+  { who: 'Super Admin', sees: ['Approves or rejects coachings', 'Sees who runs each coaching and how big it is', 'Reads the activity of the platform', 'Never sees the students and fees inside'] },
   { who: 'Principal', sees: ['Everything of the own coaching', 'Fees, expenses, salaries and profit', 'Adds teachers, students and parents', 'Backups and the institute profile'] },
   { who: 'Teacher', sees: ['Only the own batches', 'Attendance and marks of those batches', 'Notices and study material'] },
   { who: 'Student', sees: ['Own attendance, fees and results', 'Notices, study material, library', 'Marks homework as done'] },
@@ -142,7 +142,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: 'How are parents told about fees or absence?', a: 'The app prepares the message and opens it in WhatsApp for you to send. Automatic sending needs a paid service and is not included yet.' },
   { q: 'Does it work on a phone?', a: 'Yes, every page fits a phone screen and nothing has to be installed.' },
   { q: 'What if I forget my password?', a: 'The principal or the Super Admin sets a new one. The person chooses an own password at the next sign in.' },
-  { q: 'Can I take my data out?', a: 'Yes. Reports download as CSV, and the whole coaching can be downloaded as a backup file and restored later.' }
+  { q: 'Can I take my data out?', a: 'Yes. Reports download as PDF or Excel, and the whole coaching can be downloaded as a backup file and restored later.' }
 ];
 
 // The top of the page changes its message by itself (the first one is the main one)
@@ -162,7 +162,7 @@ const DAY: { title: string; text: string }[] = [
   { title: 'Noon: new admissions', text: 'The principal admits a student, takes the first fee and prints the receipt. The student’s login is made in the same step.' },
   { title: 'Afternoon: tests and marks', text: 'Schedule a test, enter the marks, and the ranks and report cards are ready to print.' },
   { title: 'Evening: fees and notices', text: 'See who still has to pay, remind them, and send a notice or homework to a batch.' },
-  { title: 'Month end: reports', text: 'Fees collected, expenses, salaries and profit. Download the reports as CSV.' }
+  { title: 'Month end: reports', text: 'Fees collected, expenses, salaries and profit. Download the reports as PDF or Excel.' }
 ];
 
 // One coaching on the website: its logo (or first letter), name and city, and its principal with the contact number.
@@ -174,7 +174,7 @@ const CoachingCard: React.FC<{ co: PublicCoaching; showRules: boolean }> = ({ co
     <div className="lp-lift relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-sky-400/40">
       {/* the sample coaching of the platform (id "default") is marked in the corner */}
       {co.id === 'default' && (
-        <span className="absolute top-3 right-3 text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">Dummy coaching</span>
+        <span className="absolute top-3 right-3 text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">Dummy coaching</span>
       )}
       <div className={`flex items-center gap-3 min-w-0 ${co.id === 'default' ? 'pt-4' : ''}`}>
         {co.logoUrl && !failed ? (
@@ -188,9 +188,9 @@ const CoachingCard: React.FC<{ co: PublicCoaching; showRules: boolean }> = ({ co
         </div>
       </div>
       <div className="mt-4 rounded-xl bg-black/20 border border-white/5 p-3 flex items-center gap-3">
-        <span className="w-10 h-10 rounded-full bg-slate-600/60 text-white flex items-center justify-center text-xs font-bold shrink-0">{initials}</span>
+        <span className="w-10 h-10 rounded-full bg-slate-600 text-white flex items-center justify-center text-xs font-bold shrink-0">{initials}</span>
         <div className="min-w-0">
-          <div className="text-[10px] uppercase tracking-wide text-slate-400">Owner</div>
+          <div className="text-[11px] uppercase tracking-wide text-slate-400">Owner</div>
           <div className="text-sm font-semibold text-white truncate">{co.principalName || '-'}</div>
           {co.phone && (
             <a href={`tel:${co.phone.replace(/[^+\d]/g, '')}`} className="text-[11px] text-slate-300 hover:text-sky-300 flex items-center gap-1">
@@ -238,6 +238,7 @@ const AllCoachingsWindow: React.FC<{ coachings: PublicCoaching[]; onClose: () =>
         <div className="relative mt-4 max-w-md">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
           <input
+            aria-label="Search by coaching, city or owner"
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search by coaching, city or owner..."
@@ -602,7 +603,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
       {/* Roles */}
       <section id="roles" className="scroll-mt-16 bg-[#111827] py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <SectionHead kicker="Who uses it" title={<>{tr('One sign in, ')}<span className="text-sky-400">{tr('six kinds of people')}</span></>} text="Everybody sees only what belongs to them." />
+          <SectionHead kicker="Who uses it" title={<>{tr('One sign in, ')}<span className="text-sky-400">{tr('five kinds of people')}</span></>} text="Everybody sees only what belongs to them." />
           <Reveal stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {ROLES.map(r => (
               <div key={r.who} className="lp-lift rounded-xl border border-white/10 bg-white/[0.04] p-6 hover:border-sky-400/40">
@@ -751,7 +752,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
         {PHONE_BAR.map(n => {
           const on = here === n.href;
           return (
-            <a key={n.href} href={n.href} aria-current={on ? 'true' : undefined} className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium ${on ? 'text-sky-400' : 'text-slate-400'}`}>
+            <a key={n.href} href={n.href} aria-current={on ? 'true' : undefined} className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium ${on ? 'text-sky-400' : 'text-slate-400'}`}>
               <n.icon className="w-5 h-5" />
               <span className="truncate max-w-full px-0.5">{tr(n.label)}</span>
             </a>

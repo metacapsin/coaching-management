@@ -470,6 +470,33 @@ always on the dashboard. In `views/DashboardView.tsx` and `ui/HomeBlocks.tsx` tw
 than one card (as they did when the details were opened). Checked: type check, 134 frontend tests, build; the Principal's 30 actions; dashboard contrast in light and dark and 7 widths
 from 360 to 1920 px.
 
+### Phase 9: sign in, registration, password, payment and public pages (26 November 2026)
+
+Decided by the user: the website **stays dark** for a first visit; website and sign-in texts must say what the app does.
+
+Changed: `auth/AuthPage.tsx`, `auth/AddCoachingModal.tsx`, `auth/ForcePasswordChange.tsx`, `auth/RulesGate.tsx`, `auth/SuperLoginPage.tsx` (comment), `landing/LandingPage.tsx`,
+`landing/PublicRulesPage.tsx`, `pay/PayPage.tsx`, `layout/ConnectionScreen.tsx`, `views/RulesView.tsx` (heading level on the public page), `data/siteInfo.ts`, `index.css` (two
+website rules). Added: `test/signinScreens.test.tsx`. The website keeps its own layout. The sign-up forms that no button opens (teacher, student, parent) were not touched (D2).
+
+| Finding | Status |
+| --- | --- |
+| F7 faint words: sign-in hints and links 2.5-3.1 : 1, payment page hint 2.6, website "Owner" and initials, dark hints in "Add your coaching" 3.8 | fixed |
+| F13 "CSV" downloads and Super Admin subscription records; also "switch a coaching on or off" and "six kinds of people" (five are listed) | texts say PDF / Excel and only what the Super Admin screen does |
+| F16 old comment about an email code | fixed |
+| Boxes without a connected name (sign in, Super Admin, forgot password, forced password, Add your coaching) | named; mistakes are announced and tied to their box |
+| Small things to press (show password 20 px, "Sign out" and "Forgot your password?" 16 px, 28 px buttons) | 28 px or more |
+| Super Admin sign-in page: dark gradient, blurred blobs, very round card | same plain page as the parent sign in |
+| "Cancel" and "Back" in "Add your coaching" looked like the main button | quiet buttons |
+| Public rules page had no main heading | has one |
+
+Checked: type check, 138 frontend tests, build, 166 backend tests. Browser, temporary database: **the same 25 results before and after** (website look and its memory, tabs and
+questions, sign-in checks, wrong password and wrong tab, kept and not-kept sign in, the signed-in note of an email link, forgot password with a wrong code, "Add your coaching" three
+steps sent and an email already in use, forced password change and its errors, rules agreement, Super Admin forgot password, sign in and out, public rules, payment link, QR and copy,
+bad link). Creating the first Super Admin was tried on an empty database. 13 screens in light and dark: no weak contrast, no box or button without a name, no sideways scroll at the
+8 widths, nothing smaller than 11 px. Not tried: a real email arriving, a correct emailed code, a real UPI app, a real phone.
+
+Older, not changed: on the Super Admin page, "Forgot your password?" opened a second time still shows "Password changed" until the page is loaded again.
+
 ### Found during Phase 7, older than this redesign, not changed (needs the user's decision)
 
 A test or homework that the principal wrote for a teacher and that the teacher **has not confirmed yet** is already shown to the student (home page, Study Material); the server sends it.

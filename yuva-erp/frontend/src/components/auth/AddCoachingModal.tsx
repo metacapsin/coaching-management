@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, ChevronDown, Eye, EyeOff, Loader2, Lock, Mail, MapPin, Phone, User, X } from 'lucide-react';
 import { useNameFilter } from '../ui/NameInput';
@@ -53,15 +53,19 @@ const Box: React.FC<{
   const name = useNameFilter(nameKind);
   const [show, setShow] = useState(false);
   const isPassword = type === 'password';
+  const id = useId();
   return (
     <div>
-      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+      <label htmlFor={id} className="block text-xs font-semibold text-slate-300 mb-1.5">
         {label} {required && <span className="text-sky-400">*</span>}
       </label>
       <div className="relative">
         <Icon className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         {prefix && <span className="absolute left-10 top-1/2 -translate-y-1/2 text-sm text-slate-400 pointer-events-none">{prefix}</span>}
         <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? `${id}-note` : undefined}
           value={value}
           onChange={e => onChange(nameKind ? name.filter(e.target.value) : e.target.value)}
           type={isPassword && show ? 'text' : type}
@@ -83,7 +87,7 @@ const Box: React.FC<{
         )}
       </div>
       {name.warning}
-      {error ? <p className="text-[11px] text-rose-400 mt-1.5">{error}</p> : hint ? <p className="text-[11px] text-slate-500 mt-1.5">{hint}</p> : null}
+      {error ? <p id={`${id}-note`} role="alert" className="text-[11px] text-rose-400 mt-1.5">{error}</p> : hint ? <p id={`${id}-note`} className="text-[11px] text-slate-400 mt-1.5">{hint}</p> : null}
     </div>
   );
 };
@@ -199,7 +203,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
             <span className="absolute -top-24 -left-20 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
             <span className="absolute -bottom-24 -right-16 w-56 h-56 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
             <div className="relative flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#2563eb] flex items-center justify-center font-extrabold">A</span>
+              <span className="w-9 h-9 rounded-xl bg-[#2563eb] text-white flex items-center justify-center font-extrabold">A</span>
               <span className="font-bold text-lg tracking-tight">AcademiaOS</span>
             </div>
             <h2 className="relative mt-8 text-2xl font-bold leading-tight tracking-tight">{t('Add your coaching')}</h2>
@@ -296,7 +300,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                 </div>
 
                 <div className="flex-1 px-6 sm:px-10 py-6 space-y-5">
-                  {error && <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-400/30 text-xs text-rose-200">{t(error)}</div>}
+                  {error && <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-400/30 text-xs text-rose-200">{t(error)}</div>}
 
                   {step === 0 && (
                     <>
@@ -370,12 +374,12 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
                 )}
                 <div className="px-6 sm:px-10 py-5 border-t border-white/10 bg-[#0b1220] flex items-center justify-between gap-3">
                   {step > 0 ? (
-                    <button type="button" onClick={() => setStep(s => s - 1)} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded-xl shadow-lg shadow-blue-900/30 flex items-center gap-2 transition-colors">
+                    <button type="button" onClick={() => setStep(s => s - 1)} className="px-6 py-2.5 text-sm font-semibold text-slate-200 border border-white/15 hover:bg-white/10 rounded-xl flex items-center gap-2 transition-colors">
                       <ArrowLeft className="w-4 h-4" />
                       {t('Back')}
                     </button>
                   ) : (
-                    <button type="button" onClick={onClose} className="px-6 py-2.5 text-sm font-semibold text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded-xl shadow-lg shadow-blue-900/30 transition-colors">
+                    <button type="button" onClick={onClose} className="px-6 py-2.5 text-sm font-semibold text-slate-200 border border-white/15 hover:bg-white/10 rounded-xl transition-colors">
                       {t('Cancel')}
                     </button>
                   )}

@@ -10,7 +10,7 @@ interface ConnectionScreenProps {
 
 // Full-page screen while the app connects to the server (or when it cannot)
 export const ConnectionScreen: React.FC<ConnectionScreenProps> = ({ error, onRetry, message = 'Connecting to the server...' }) => (
-  <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6 text-slate-900 font-sans antialiased">
+  <div className="ui-layer min-h-screen flex items-center justify-center bg-ui-bg p-6 text-slate-900 font-sans antialiased">
     <div className="max-w-sm w-full text-center">
       <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center mx-auto shadow-sm">
         <GraduationCap className="w-7 h-7" />
@@ -26,7 +26,7 @@ export const ConnectionScreen: React.FC<ConnectionScreenProps> = ({ error, onRet
           {onRetry && (
             <button
               onClick={onRetry}
-              className="mt-5 px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+              className="ui-btn ui-btn-primary mt-5"
             >
               Try again
             </button>

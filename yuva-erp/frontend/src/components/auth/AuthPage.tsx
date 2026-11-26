@@ -1,6 +1,6 @@
 import { useNameFilter } from '../ui/NameInput';
 import type { NameKind } from '../utils/names';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { PasswordInput } from '../ui/PasswordInput';
 import { useAuth } from '../../Context/AuthContext';
 import { useLang } from '../../i18n/LangContext';
@@ -76,13 +76,13 @@ export const ForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmai
     );
   }
 
-  const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
-  const primary = 'px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg';
+  const inputCls = 'ui-input';
+  const primary = 'ui-btn ui-btn-primary ui-btn-sm';
 
   return (
-    <form onSubmit={step === 'ask' ? send : setNew} className="mt-4 p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
+    <form onSubmit={step === 'ask' ? send : setNew} className="mt-4 p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2" aria-label={t('Forgot your password?')}>
       {step === 'done' ? (
-        <p className="text-xs text-emerald-700">{t('Your password is changed. Sign in with the new password.')}</p>
+        <p role="status" className="text-xs text-emerald-700">{t('Your password is changed. Sign in with the new password.')}</p>
       ) : step === 'code' ? (
         <>
           <p className="text-xs text-slate-600">
@@ -90,9 +90,9 @@ export const ForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmai
           </p>
           <input aria-label={t('6-digit code')} inputMode="numeric" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder={t('6-digit code')} className={inputCls} />
           <PasswordInput aria-label={t('New password')} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={t('At least 8 characters, letters and numbers')} className={inputCls} />
-          {error && <p className="text-xs text-rose-600">{t(error)}</p>}
+          {error && <p role="alert" className="text-xs text-rose-600">{t(error)}</p>}
           <div className="flex gap-2 justify-end">
-            <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+            <button type="button" onClick={() => setOpen(false)} className="ui-btn ui-btn-secondary ui-btn-sm">
               {t('Cancel')}
             </button>
             <button type="submit" disabled={busy || code.length !== 6 || !password} className={primary}>
@@ -104,9 +104,9 @@ export const ForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmai
         <>
           <p className="text-xs text-slate-600">{t('Enter your email. We send a code to set a new password, and the principal gets a request too.')}</p>
           <input aria-label={t('Email for the code')} type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} />
-          {error && <p className="text-xs text-rose-600">{t(error)}</p>}
+          {error && <p role="alert" className="text-xs text-rose-600">{t(error)}</p>}
           <div className="flex gap-2 justify-end">
-            <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+            <button type="button" onClick={() => setOpen(false)} className="ui-btn ui-btn-secondary ui-btn-sm">
               {t('Cancel')}
             </button>
             <button type="submit" disabled={busy} className={primary}>
@@ -152,19 +152,19 @@ const SuperForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmail 
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-4 w-full text-xs font-medium text-blue-600 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full min-h-8 text-xs font-medium text-blue-600 hover:underline">
         {t('Forgot your password?')}
       </button>
     );
   }
 
-  const cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
+  const cls = 'ui-input';
   return (
-    <form onSubmit={send} className="mt-4 p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
+    <form onSubmit={send} className="mt-4 p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2" aria-label={t('Forgot your password?')}>
       {state === 'done' ? (
         <>
-          <p className="text-xs text-emerald-700">Password changed. Sign in above with the new password.</p>
-          <button type="button" onClick={() => setOpen(false)} className="text-xs font-semibold text-blue-600 hover:underline">
+          <p role="status" className="text-xs text-emerald-700">Password changed. Sign in above with the new password.</p>
+          <button type="button" onClick={() => setOpen(false)} className="ui-btn ui-btn-secondary ui-btn-sm">
             Close
           </button>
         </>
@@ -173,15 +173,15 @@ const SuperForgotPassword: React.FC<{ initialEmail: string }> = ({ initialEmail 
           <p className="text-xs text-slate-600">
             Choose a new password for the Super Admin. This works only on the computer where the server runs.
           </p>
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Super Admin email" className={cls} />
-          <PasswordInput value={password} onChange={e => setPassword(e.target.value)} placeholder="New password" autoComplete="new-password" className={cls} />
-          <PasswordInput value={again} onChange={e => setAgain(e.target.value)} placeholder="New password again" autoComplete="new-password" className={cls} />
-          {error && <p className="text-xs text-rose-600">{error}</p>}
+          <input aria-label="Super Admin email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Super Admin email" className={cls} />
+          <PasswordInput aria-label="New password" value={password} onChange={e => setPassword(e.target.value)} placeholder="New password" autoComplete="new-password" className={cls} />
+          <PasswordInput aria-label="New password again" value={again} onChange={e => setAgain(e.target.value)} placeholder="New password again" autoComplete="new-password" className={cls} />
+          {error && <p role="alert" className="text-xs text-rose-600">{error}</p>}
           <div className="flex gap-2 justify-end">
-            <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">
+            <button type="button" onClick={() => setOpen(false)} className="ui-btn ui-btn-secondary ui-btn-sm">
               Cancel
             </button>
-            <button type="submit" disabled={state === 'sending'} className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg">
+            <button type="submit" disabled={state === 'sending'} className="ui-btn ui-btn-primary ui-btn-sm">
               {state === 'sending' ? 'Saving...' : 'Set new password'}
             </button>
           </div>
@@ -235,18 +235,22 @@ const Field: React.FC<{
 }> = ({ label, icon: Icon, value, onChange, error, type = 'text', placeholder, autoComplete, inputMode, right, nameKind }) => {
   const { t } = useLang();
   const name = useNameFilter(nameKind);
+  const id = useId();
   return (
   <div>
-    <label className="block text-xs font-medium text-slate-700 mb-1">{t(label)}</label>
+    <label htmlFor={id} className="block text-xs font-medium text-slate-700 mb-1">{t(label)}</label>
     <div className="relative">
       <Icon className="w-4 h-4 absolute left-3 top-3 text-slate-400 pointer-events-none" />
       <input
+        id={id}
         type={type}
         inputMode={inputMode}
         autoComplete={autoComplete}
         placeholder={placeholder ? t(placeholder) : placeholder}
         value={value}
         onChange={e => onChange(nameKind ? name.filter(e.target.value) : e.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={`w-full pl-9 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${
           right ? 'pr-10' : 'pr-3'
         } ${error ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 bg-white'}`}
@@ -254,7 +258,7 @@ const Field: React.FC<{
       {right}
     </div>
     {name.warning}
-    {error && <p className="text-xs text-rose-600 mt-1">{t(error)}</p>}
+    {error && <p id={`${id}-error`} role="alert" className="text-xs text-rose-600 mt-1">{t(error)}</p>}
   </div>
   );
 };
@@ -366,41 +370,36 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
     <button
       type="button"
       onClick={() => setShowPassword(prev => !prev)}
-      className="absolute right-2.5 top-2.5 p-0.5 text-slate-400 hover:text-slate-700 rounded"
+      className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-md"
       title={showPassword ? 'Hide password' : 'Show password'}
+      aria-label={showPassword ? 'Hide password' : 'Show password'}
     >
       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
     </button>
   );
 
   return (
-    <div className={embedded ? 'text-slate-900 font-sans' : 'min-h-screen grid lg:grid-cols-2 bg-slate-50 text-slate-900 font-sans antialiased'}>
+    <div className={embedded ? 'text-slate-900 font-sans' : 'ui-layer min-h-screen grid lg:grid-cols-2 bg-ui-bg text-slate-900 font-sans antialiased'}>
       {/* "Add coaching": the registration of a new coaching opens as a pop-up of three steps */}
       {registering && <AddCoachingModal onClose={() => setRegistering(false)} />}
       {/* Left: the panel of the Super Admin page (the same look as the page of the parents) */}
       {!embedded && only && (
-        <div className="theme-keep relative overflow-hidden hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#080f1e] via-[#0f172a] to-[#1e293b] text-white p-12">
-          <span className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-orange-500/15 blur-3xl pointer-events-none" />
-          <span className="absolute -bottom-28 -right-16 w-80 h-80 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
-          <div className="relative flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-900/40">
-              <Crown className="w-6 h-6" />
+        <div className="hidden lg:flex flex-col justify-between gap-8 bg-ui-surface border-r border-ui-border text-ui-text p-10 xl:p-12">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+              <Crown className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-lg font-bold tracking-tight leading-tight">AcademiaOS</div>
-              <div className="text-xs text-slate-400">Super Admin</div>
+              <div className="text-base font-bold tracking-tight leading-tight">AcademiaOS</div>
+              <div className="text-xs text-ui-muted">Super Admin</div>
             </div>
           </div>
-          <div className="relative">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-orange-500/15 text-orange-200 border border-orange-400/30">
-              <Crown className="w-3.5 h-3.5" />
-              For the platform owner
-            </span>
-            <h2 className="mt-5 text-4xl font-bold leading-tight tracking-tight max-w-md">Look after every coaching of the platform.</h2>
-            <ul className="mt-9 space-y-3 max-w-md">
-              {['Approve or reject the new coachings', 'See who runs each coaching and how big it is', 'Record the subscription of every coaching', 'You never see the data inside a coaching'].map(point => (
-                <li key={point} className="flex items-center gap-3.5 text-sm text-slate-200 rounded-xl border border-white/10 bg-[#080f1e]/50 px-4 py-3">
-                  <span className="w-9 h-9 shrink-0 rounded-lg bg-sky-400/10 text-sky-300 flex items-center justify-center">
+          <div className="max-w-md">
+            <h2 className="text-3xl font-bold leading-tight tracking-tight">Look after every coaching of the platform.</h2>
+            <ul className="mt-6 space-y-4">
+              {['Approve or reject the new coachings', 'See who runs each coaching and how big it is', 'You never see the data inside a coaching'].map(point => (
+                <li key={point} className="flex items-center gap-3 text-sm text-ui-text-2">
+                  <span className="w-9 h-9 shrink-0 rounded-lg bg-ui-fill text-ui-brand-text flex items-center justify-center">
                     <ShieldCheck className="w-[18px] h-[18px]" />
                   </span>
                   <span>{point}</span>
@@ -408,7 +407,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
               ))}
             </ul>
           </div>
-          <div className="relative text-[11px] text-slate-500">© {new Date().getFullYear()} AcademiaOS</div>
+          <div className="text-xs text-ui-muted">© {new Date().getFullYear()} AcademiaOS</div>
         </div>
       )}
       {/* Left: brand panel */}
@@ -445,14 +444,14 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
       </div>
       )}
 
-      {!embedded && <ThemeToggle className="fixed top-3 right-3 z-30 bg-white/80 border border-slate-200" />}
+      {!embedded && <ThemeToggle className="fixed top-3 right-3 z-30 bg-ui-surface border border-ui-border" />}
 
       {/* Right: form */}
-      <div className={embedded ? '' : 'flex items-center justify-center p-5 sm:p-10'}>
-        <div className={only ? 'w-full max-w-md min-w-0 bg-white rounded-3xl border border-slate-200 shadow-xl p-7 sm:p-9' : 'w-full max-w-md min-w-0'}>
+      <div className={embedded ? '' : 'flex items-center justify-center px-4 py-14 sm:px-10 lg:py-8'}>
+        <div className={only ? 'ui-card w-full max-w-md min-w-0 p-6 sm:p-8' : 'w-full max-w-md min-w-0'}>
           {!embedded && (
-          <div className={`${only ? '' : 'lg:hidden '}flex items-center gap-2.5 mb-8`}>
-            <div className={`w-9 h-9 rounded-lg ${only ? 'bg-orange-500' : 'bg-blue-600'} text-white flex items-center justify-center`}>
+          <div className="lg:hidden flex items-center gap-2.5 mb-6">
+            <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
               {only ? <Crown className="w-5 h-5" /> : <GraduationCap className="w-5 h-5" />}
             </div>
             <div>
@@ -480,7 +479,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
 
           {/* The two logins */}
           {!only && (
-          <div className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-1 bg-slate-100 p-1 rounded-lg">
+          <div className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-1 bg-ui-fill p-1 rounded-lg">
             {shownPortals.map(p => {
               const Icon = p.icon;
               return (
@@ -488,9 +487,8 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
                   key={p.id}
                   type="button"
                   onClick={() => choosePortal(p.id)}
-                  className={`py-2 px-1 text-[11px] sm:text-xs leading-tight text-center font-medium rounded-md transition-colors flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
-                    portal === p.id ? 'bg-orange-500/25 text-orange-300 ring-1 ring-orange-400/50 font-semibold' : 'text-slate-600 hover:bg-orange-500/15 hover:text-orange-200'
-                  }`}
+                  aria-pressed={portal === p.id}
+                  className="ui-tab min-h-9 !px-1 text-[11px] sm:text-xs leading-tight text-center flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5"
                 >
                   <Icon className="w-3.5 h-3.5" />
                   {t(p.label)}
@@ -499,9 +497,9 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
             })}
           </div>
           )}
-          <p className="mt-2 text-[11px] text-slate-400 text-center">{t(activePortal.blurb)}</p>
+          <p className="mt-2 text-[11px] text-slate-500 text-center">{t(activePortal.blurb)}</p>
           {!only && !hasSuper && (
-            <p className="mt-2 text-[11px] text-amber-400 text-center">
+            <p className="mt-2 text-[11px] text-ui-warning text-center">
               There is no Super Admin yet. <a href="/super" className="underline font-semibold">Create it on the Super Admin page.</a>
             </p>
           )}
@@ -517,7 +515,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
           )}
 
           {formError && (
-            <div className="mt-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-start gap-2">
+            <div role="alert" className="mt-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -610,7 +608,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2"
+                className="ui-btn ui-btn-primary w-full"
               >
                 {submitting ? (
                   <>
@@ -629,7 +627,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
           {portal === 'admin' && (
             <div className="mt-3 text-sm text-slate-600 text-center">
               {t('New coaching?')}{' '}
-              <button type="button" onClick={() => setRegistering(true)} className="font-semibold text-blue-600 hover:underline">
+              <button type="button" onClick={() => setRegistering(true)} className="min-h-8 font-semibold text-blue-600 hover:underline">
                 {t('Register your coaching')}
               </button>
             </div>
@@ -637,14 +635,14 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
 
           {!registering && !memberSignup && !createSuper && !only && (
             <div className="mt-4">
-              <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-400">
+              <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-500">
                 <span className="h-px flex-1 bg-slate-200" />
                 Parent?
                 <span className="h-px flex-1 bg-slate-200" />
               </div>
               <a
                 href="/parent"
-                className="group mt-3 flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 hover:border-rose-300 rounded-lg shadow-xs transition-colors"
+                className="group ui-btn ui-btn-secondary w-full mt-3"
               >
                 <Heart className="w-4 h-4" />
                 Parent login
@@ -655,15 +653,15 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
 
           {portal === 'super' && !createSuper && <SuperForgotPassword initialEmail={email} />}
           {only && (
-            <div className="mt-6 text-center">
-              <a href="/" className="text-xs font-semibold text-orange-400 hover:underline">
+            <div className="mt-4 text-center">
+              <a href="/" className="inline-flex items-center min-h-8 text-xs font-semibold text-ui-brand-text hover:underline">
                 ← Back to the website
               </a>
             </div>
           )}
           {portal !== 'super' && !registering && !memberSignup && <ForgotPassword initialEmail={email} />}
 
-          <p className="mt-4 text-[11px] text-slate-400 text-center leading-relaxed">
+          <p className="mt-4 text-[11px] text-slate-500 text-center leading-relaxed">
             {t("Your account and data are stored on the institute's server.")}
           </p>
         </div>

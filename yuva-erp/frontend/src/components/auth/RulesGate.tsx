@@ -24,16 +24,16 @@ export const RulesGate: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased p-4 sm:p-8">
-      <ThemeToggle className="fixed top-3 right-3 z-30 bg-white/80 border border-slate-200" />
-      <form onSubmit={submit} className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div className="ui-layer min-h-screen bg-ui-bg text-slate-900 font-sans antialiased px-4 py-14 sm:px-8">
+      <ThemeToggle className="fixed top-3 right-3 z-30 bg-ui-surface border border-ui-border" />
+      <form onSubmit={submit} className="ui-card max-w-3xl mx-auto overflow-hidden">
         <div className="px-6 py-5 border-b border-slate-200 flex items-center gap-3 bg-slate-50">
-          <span className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+          <span className="w-10 h-10 shrink-0 rounded-lg bg-blue-600 text-white flex items-center justify-center">
             <ScrollText className="w-5 h-5" />
           </span>
           <div>
             <h1 className="text-lg font-bold leading-tight">Please read the rules and regulations</h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 break-words">
               {user?.name} · {user?.email}. You must agree before you open the app.
             </p>
           </div>
@@ -43,7 +43,7 @@ export const RulesGate: React.FC = () => {
         </div>
         <div className="px-6 py-5 border-t border-slate-200 bg-slate-50 space-y-3">
           {error && (
-            <div className="p-2.5 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-2">
+            <div role="alert" className="p-2.5 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -53,13 +53,13 @@ export const RulesGate: React.FC = () => {
             <span className="text-sm text-slate-800">I have read all the rules and regulations above and I agree to follow them.</span>
           </label>
           <div className="flex items-center justify-between gap-3">
-            <button type="button" onClick={() => void signOut()} className="text-xs text-slate-500 hover:underline">
+            <button type="button" onClick={() => void signOut()} className="min-h-8 text-xs text-slate-500 hover:underline">
               Sign out
             </button>
             <button
               type="submit"
               disabled={!agree || busy}
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors flex items-center gap-2"
+              className="ui-btn ui-btn-primary"
             >
               {busy && <Loader2 className="w-4 h-4 animate-spin" />}I agree
             </button>

@@ -48,7 +48,8 @@ export const RulesText: React.FC<{ onLoaded?: (data: RulesData) => void; publicO
   const r = data.rules;
   return (
     <article className="text-sm text-slate-700 leading-relaxed">
-      <h2 className="text-lg font-bold text-slate-900">{r.title}</h2>
+      {/* (on the public page it is the heading of the page itself) */}
+      {React.createElement(publicOrgId ? 'h1' : 'h2', { className: 'text-lg font-bold text-slate-900' }, r.title)}
       <p className="mt-2">{r.intro}</p>
       {r.sections.map(section => (
         <section key={section.title} className="mt-5">
