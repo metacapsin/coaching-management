@@ -4,6 +4,7 @@ import { ProgressCharts } from '../ui/ProgressCharts';
 import React, { useState } from 'react';
 import { NoticesCard, MaterialCard } from '../ui/HomeCards';
 import { HomeBanner, KpiCard } from '../ui/HomeBlocks';
+import { EmptyState } from '../ui/EmptyState';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import type { ScopedResult } from '../layout/Rolescope';
@@ -30,11 +31,11 @@ const formatDate = (iso?: string) => {
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
+// the colour of an attendance mark (an excused day has the plain grey badge)
 const STATUS_STYLE: Record<string, string> = {
-  present: 'bg-emerald-100 text-emerald-700',
-  late: 'bg-amber-100 text-amber-700',
-  absent: 'bg-rose-100 text-rose-700',
-  excused: 'bg-slate-100 text-slate-600'
+  present: 'ui-badge-success',
+  late: 'ui-badge-warning',
+  absent: 'ui-badge-danger'
 };
 
 export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }> = ({ onNavigate = () => undefined }) => {
@@ -171,7 +172,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
                   {profile.currencySymbol}
                   {formatINR(balance)}
                 </p>
-                <p className="text-[11px] text-rose-700/80 mt-0.5">pending for {user?.isParent ? student.name : 'you'}</p>
+                <p className="text-[11px] text-rose-700 mt-0.5">pending for {user?.isParent ? student.name : 'you'}</p>
               </div>
               {payLink ? (
                 <a href={payLink} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-primary">
@@ -193,7 +194,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
                 <p className="text-xs text-amber-900/80 mt-0.5">
                   {nextTest.subject} · {formatDate(nextTest.date)} · {daysToTest <= 0 ? 'today' : daysToTest === 1 ? 'tomorrow' : `in ${daysToTest} days`} · out of {nextTest.maxMarks}
                 </p>
-                {nextTest.syllabusTopics.length > 0 && <p className="text-[11px] text-amber-900/70 mt-1">Covers: {nextTest.syllabusTopics.join(', ')}</p>}
+                {nextTest.syllabusTopics.length > 0 && <p className="text-[11px] text-amber-900 mt-1">Covers: {nextTest.syllabusTopics.join(', ')}</p>}
               </div>
             </div>
           )}
@@ -204,7 +205,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
       {!user?.isParent && (
         <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
-            <span className="p-2 rounded-lg bg-indigo-50 text-indigo-600 shrink-0">
+            <span className="p-2 rounded-lg bg-blue-50 text-blue-600 shrink-0">
               <CalendarOff className="w-4 h-4" />
             </span>
             <div className="min-w-0">
@@ -275,17 +276,16 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
       <ProgressCharts tests={chartTests} months={chartMonths} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* (the last card, the timetable, grows to the bottom of the right column: both columns end together) */}
         <div className="lg:col-span-2 flex flex-col gap-6">
           {/* Today's classes */}
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <Clock className="w-4 h-4 text-slate-600" />
+              <Clock className="w-4 h-4 text-blue-600" />
               <h3 className="text-sm font-semibold text-slate-900">My Classes Today</h3>
-              <span className="text-xs text-slate-400">· {todayClasses.length} scheduled</span>
+              <span className="text-xs text-slate-500">· {todayClasses.length} scheduled</span>
             </div>
             {todayClasses.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-400">No classes today.</div>
+              <EmptyState icon={Clock} title="No classes today." />
             ) : (
               <div className="divide-y divide-slate-100">
                 {todayClasses.map(slot => (
@@ -309,7 +309,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           {/* Exam results */}
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <Award className="w-4 h-4 text-amber-600" />
+              <Award className="w-4 h-4 text-blue-600" />
               <h3 className="text-sm font-semibold text-slate-900">My Test Results</h3>
               {results.length > 0 && (
                 <button
@@ -322,11 +322,13 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
               )}
             </div>
             {results.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-400">No published results yet.</div>
+              <EmptyState icon={Award} title="No published results yet." />
             ) : (
+              /* where the five columns have no room (a phone) every test is a small block: nothing to scroll sideways */
+              <div className="@container">
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase">
+                <table className="w-full text-xs text-left @max-lg:block">
+                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase @max-lg:hidden">
                     <tr>
                       <th className="p-3">Test</th>
                       <th className="p-3 text-center">Score</th>
@@ -335,50 +337,52 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
                       <th className="p-3">Remarks</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 @max-lg:block">
                     {results.map(({ exam, result, percent }) => (
-                      <tr key={exam.id}>
-                        <td className="p-3">
+                      <tr key={exam.id} className="@max-lg:grid @max-lg:grid-cols-[minmax(0,1fr)_auto_auto] @max-lg:items-center @max-lg:gap-x-3 @max-lg:gap-y-1 @max-lg:p-3">
+                        <td className="p-3 @max-lg:p-0">
                           <div className="font-semibold text-slate-900">{exam.title}</div>
                           <div className="text-[11px] text-slate-500">{formatDate(exam.date)}</div>
                         </td>
-                        <td className="p-3 text-center font-mono font-bold text-slate-900">
-                          {result.marksObtained} <span className="text-slate-400 font-normal">/ {exam.maxMarks}</span>
+                        <td className="p-3 text-center font-mono font-bold text-slate-900 whitespace-nowrap @max-lg:p-0">
+                          {result.marksObtained} <span className="text-slate-500 font-normal">/ {exam.maxMarks}</span>
                         </td>
                         <td
-                          className={`p-3 text-center font-mono font-semibold ${
+                          className={`p-3 text-center font-mono font-semibold @max-lg:p-0 @max-lg:text-right ${
                             percent >= 70 ? 'text-emerald-600' : percent >= 40 ? 'text-amber-600' : 'text-rose-600'
                           }`}
                         >
                           {percent}%
                         </td>
-                        <td className="p-3 text-center font-mono text-slate-700">
+                        <td className="p-3 text-center font-mono text-slate-700 @max-lg:p-0 @max-lg:col-span-3 @max-lg:text-left">
+                          <span className="hidden @max-lg:inline font-sans text-slate-500">Rank </span>
                           {result.rank ? `#${result.rank} / ${result.totalGraded}` : '—'}
                           {result.average !== undefined && (
-                            <div className="text-[10px] text-slate-400 font-sans">Batch avg {result.average}</div>
+                            <div className="text-[10px] text-slate-500 font-sans @max-lg:inline @max-lg:ml-2">Batch avg {result.average}</div>
                           )}
                         </td>
-                        <td className="p-3 text-slate-600 max-w-xs">{result.remarks || '—'}</td>
+                        <td className={`p-3 text-slate-600 max-w-xs @max-lg:p-0 @max-lg:col-span-3 @max-lg:max-w-none ${result.remarks ? '' : '@max-lg:hidden'}`}>{result.remarks || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              </div>
             )}
           </div>
 
           {/* Weekly timetable */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex-1 flex flex-col">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 bg-slate-50/50">
               <h3 className="text-sm font-semibold text-slate-900">My Weekly Timetable</h3>
             </div>
-            <div className="divide-y divide-slate-100 flex-1 flex flex-col">
+            <div className="divide-y divide-slate-100">
               {DAYS.map(day => {
                 const slots = timetable
                   .filter(t => t.dayOfWeek === day)
                   .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
                 return (
-                  <div key={day} className="p-3 flex-1 flex items-center gap-4 text-xs">
+                  <div key={day} className="p-3 flex items-center gap-4 text-xs">
                     <div
                       className={`w-10 shrink-0 font-bold uppercase ${
                         day === dayName ? 'text-blue-600' : 'text-slate-500'
@@ -397,7 +401,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
                             </span>
                             <span className="mx-1.5 text-slate-300">·</span>
                             <span className="font-semibold text-slate-900">{slot.subject}</span>
-                            <span className="text-slate-400"> ({slot.classroom})</span>
+                            <span className="text-slate-500"> ({slot.classroom})</span>
                           </div>
                         ))}
                       </div>
@@ -407,6 +411,56 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
               })}
             </div>
           </div>
+
+          <div className="grid gap-6 md:grid-cols-2 items-start">
+            {/* Upcoming tests */}
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+                <GraduationCap className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-semibold text-slate-900">Upcoming Tests</h3>
+              </div>
+              {upcoming.length === 0 ? (
+                <EmptyState icon={GraduationCap} title="No upcoming tests." />
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {upcoming.map(exam => (
+                    <div key={exam.id} className="p-3 text-xs">
+                      <span className="font-semibold text-slate-900 block">{exam.title}</span>
+                      <span className="text-[11px] text-slate-500">
+                        {formatDate(exam.date)} · {exam.subject} · Max {exam.maxMarks}
+                      </span>
+                      {exam.syllabusTopics.length > 0 && <div className="text-[11px] text-slate-500 mt-0.5">Syllabus: {exam.syllabusTopics.join(', ')}</div>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Messages */}
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+                <Bell className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-semibold text-slate-900">Messages from the Institute</h3>
+              </div>
+              {notificationLogs.length === 0 ? (
+                <EmptyState icon={CheckCircle2} title="No messages." />
+              ) : (
+                <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                  {notificationLogs.slice(0, 6).map(log => (
+                    <div key={log.id} className="p-3 text-xs">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[10px] font-semibold uppercase text-slate-500">
+                          {log.type.replace(/_/g, ' ')}
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-500">{log.timestamp}</span>
+                      </div>
+                      <p className="text-slate-600 mt-1 line-clamp-3">{log.content}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Right column */}
@@ -414,7 +468,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           {/* Fees */}
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <CreditCard className="w-4 h-4 text-emerald-600" />
+              <CreditCard className="w-4 h-4 text-blue-600" />
               <h3 className="text-sm font-semibold text-slate-900">My Fees</h3>
             </div>
             <div className="p-4 space-y-2 text-xs border-b border-slate-100">
@@ -453,11 +507,11 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
               </div>
             </div>
             {myReceipts.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-400">No payments yet.</div>
+              <EmptyState icon={CreditCard} title="No payments yet." />
             ) : (
               <div className="divide-y divide-slate-100">
                 {myReceipts.map(tx => (
-                  <div key={tx.id} className="p-3 flex items-center justify-between text-xs">
+                  <div key={tx.id} className="p-3 flex items-center justify-between gap-2 text-xs">
                     <div>
                       <span className="font-mono font-semibold text-slate-900 block">{tx.receiptNo}</span>
                       <span className="text-[11px] text-slate-500">
@@ -472,7 +526,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
                       <button
                         onClick={() => setReceiptTx(tx)}
                         title="Open the receipt to print or save as PDF"
-                        className="px-2 py-1 text-[11px] font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md flex items-center gap-1"
+                        className="ui-btn ui-btn-secondary ui-btn-sm"
                       >
                         <Printer className="w-3 h-3" />
                         Receipt
@@ -492,76 +546,19 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
           {/* Attendance history */}
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <CalendarCheck className="w-4 h-4 text-emerald-600" />
+              <CalendarCheck className="w-4 h-4 text-blue-600" />
               <h3 className="text-sm font-semibold text-slate-900">Recent Attendance</h3>
             </div>
             {attendanceHistory.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-400">No attendance marked yet.</div>
+              <EmptyState icon={CalendarCheck} title="No attendance marked yet." />
             ) : (
               <div className="divide-y divide-slate-100">
                 {attendanceHistory.map(h => (
                   <div key={h.date} className="p-3 flex items-center justify-between text-xs">
                     <span className="text-slate-700">{formatDate(h.date)}</span>
-                    <span
-                      className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded ${
-                        STATUS_STYLE[h.status] || STATUS_STYLE.excused
-                      }`}
-                    >
+                    <span className={`ui-badge uppercase ${STATUS_STYLE[h.status] ?? ''}`}>
                       {h.status}
                     </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Upcoming tests */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <GraduationCap className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-semibold text-slate-900">Upcoming Tests</h3>
-            </div>
-            {upcoming.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-400">No upcoming tests.</div>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {upcoming.map(exam => (
-                  <div key={exam.id} className="p-3 text-xs">
-                    <span className="font-semibold text-slate-900 block">{exam.title}</span>
-                    <span className="text-[11px] text-slate-500">
-                      {formatDate(exam.date)} · {exam.subject} · Max {exam.maxMarks}
-                    </span>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      Syllabus: {exam.syllabusTopics.join(', ')}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Messages */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <Bell className="w-4 h-4 text-amber-600" />
-              <h3 className="text-sm font-semibold text-slate-900">Messages from the Institute</h3>
-            </div>
-            {notificationLogs.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-400">
-                <CheckCircle2 className="w-6 h-6 text-emerald-400 mx-auto mb-1" />
-                No messages.
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
-                {notificationLogs.slice(0, 6).map(log => (
-                  <div key={log.id} className="p-3 text-xs">
-                    <div className="flex justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase text-slate-500">
-                        {log.type.replace(/_/g, ' ')}
-                      </span>
-                      <span className="text-[10px] font-mono text-slate-400">{log.timestamp}</span>
-                    </div>
-                    <p className="text-slate-600 mt-1 line-clamp-3">{log.content}</p>
                   </div>
                 ))}
               </div>

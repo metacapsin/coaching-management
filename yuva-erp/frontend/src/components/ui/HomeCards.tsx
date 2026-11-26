@@ -12,13 +12,13 @@ const Card: React.FC<{ title: string; icon: React.ReactNode; action?: { label: s
   children
 }) => (
   <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-    <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+    <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
       <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
         {icon}
         {title}
       </h3>
       {action && (
-        <button onClick={action.onClick} className="text-[11px] font-semibold text-blue-600 hover:underline">
+        <button onClick={action.onClick} className="ui-btn ui-btn-ghost ui-btn-sm -my-1.5 -mr-2 text-blue-600">
           {action.label}
         </button>
       )}
@@ -35,19 +35,19 @@ export const NoticesCard: React.FC<{ onNavigate: Go; limit?: number }> = ({ onNa
     .slice(0, limit);
 
   return (
-    <Card title="Notice Board" icon={<Megaphone className="w-4 h-4 text-indigo-600" />} action={{ label: 'View all', onClick: () => onNavigate('notices') }}>
+    <Card title="Notice Board" icon={<Megaphone className="w-4 h-4 text-blue-600" />} action={{ label: 'View all', onClick: () => onNavigate('notices') }}>
       {list.length === 0 ? (
-        <p className="p-5 text-xs text-slate-400">No notices yet.</p>
+        <p className="p-5 text-xs text-slate-500">No notices yet.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {list.map(n => (
             <li key={n.id} className="px-5 py-3">
               <div className="text-xs font-semibold text-slate-900">
-                {n.pinned && <span className="text-indigo-600 mr-1">Pinned ·</span>}
+                {n.pinned && <span className="text-blue-600 mr-1">Pinned ·</span>}
                 {n.title}
               </div>
               <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{n.body}</p>
-              <p className="text-[10px] text-slate-400 mt-1">
+              <p className="text-[10px] text-slate-500 mt-1">
                 {n.audience === 'all' ? 'Everybody' : n.audience === 'teachers' ? 'Teachers' : n.batchName} · {formatDate(n.createdAt)}
               </p>
             </li>
@@ -71,9 +71,9 @@ export const MaterialCard: React.FC<{ onNavigate: Go; limit?: number }> = ({ onN
     .slice(0, limit);
 
   return (
-    <Card title="Study Material & Homework" icon={<BookOpen className="w-4 h-4 text-emerald-600" />} action={{ label: 'View all', onClick: () => onNavigate('material') }}>
+    <Card title="Study Material & Homework" icon={<BookOpen className="w-4 h-4 text-blue-600" />} action={{ label: 'View all', onClick: () => onNavigate('material') }}>
       {list.length === 0 ? (
-        <p className="p-5 text-xs text-slate-400">Nothing shared yet.</p>
+        <p className="p-5 text-xs text-slate-500">Nothing shared yet.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {list.map(m => (
@@ -89,7 +89,7 @@ export const MaterialCard: React.FC<{ onNavigate: Go; limit?: number }> = ({ onN
                   Due {formatDate(m.dueDate)}
                 </span>
               ) : (
-                <span className="text-[10px] text-slate-400 shrink-0 capitalize">{m.type}</span>
+                <span className="text-[10px] text-slate-500 shrink-0 capitalize">{m.type}</span>
               )}
             </li>
           ))}

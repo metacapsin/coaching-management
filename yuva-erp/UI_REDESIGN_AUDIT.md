@@ -417,6 +417,34 @@ measured (dialog, Esc, names, contrast, 360 px). Not tried: printing, downloaded
 
 For Phase 7: on the student and parent home page one line in a box about the coming test ("Covers: ...") is at 4.1 : 1 in light.
 
+### Phase 7: Student screens (26 November 2026)
+
+Changed: `views/Studentportalview.tsx`, `ui/ProgressCharts.tsx`, `ui/HomeCards.tsx`, `views/MaterialView.tsx` (the student's button), `modals/PrintableMyResultsModal.tsx`.
+Added: `test/studentScreens.test.tsx`. (The home page and the results sheet are also the parent's; the home cards are also used by the teacher and the principal.)
+Notice Board, Apply for Leave, Library, Rules, My Account and the fee receipt were measured and not changed.
+
+| Found on the student screens | Status |
+| --- | --- |
+| Two lines on the home page that could hardly be read in light ("Covers: ..." 4.1 : 1, "pending for you" 4.4 : 1) | fixed |
+| Home on a phone: the results table had to be scrolled sideways | fixed: each test is a small block |
+| "My Results" pop-up on a phone: the right side of the table was cut off | fixed: date and remark stand under the name on a phone; printed as before |
+| Home on a computer: each day of the weekly timetable was stretched very tall (to match the long right column) | fixed; Upcoming Tests and Messages moved under the timetable |
+| Very small chart names, small "Receipt" and "View all" buttons | larger |
+| Badges, empty lists, "Mark as done" button, one accent colour | design system; "Mark as done" says its state to a screen reader |
+
+F4 (the unreadable next-test card in dark) was already fixed in Phase 2 and was measured again.
+
+Checked: type check, 131 frontend tests, build, 166 backend tests. Browser, temporary database, signed in as a student: **the same results before and after the change** (numbers on the home
+page, pay link, leave button, "View all", receipt, results sheet, notices, homework done and undone, apply for leave and take it back, library read only, rules, password change and back,
+bell). Own data only: the server sent one student record and only the own marks; no other student's name and no staff button was seen on the 7 pages; 8 addresses of other roles led back
+to the home page. No sideways scroll (page or inner box) at the 8 widths, no weak contrast in light or dark, receipt and results pop-ups fit 390 and 360 px. The principal's and teacher's
+pages were measured again (clean). Not tried: printing, the downloaded receipt PDF, a real payment, a real phone.
+
+### Found during Phase 7, older than this redesign, not changed (needs the user's decision)
+
+A test or homework that the principal wrote for a teacher and that the teacher **has not confirmed yet** is already shown to the student (home page, Study Material); the server sends it.
+The confirmation only holds back the messages and emails. It is not clear whether students should see it before the teacher confirms.
+
 ### Found during Phase 5, older than this redesign, not changed (needs the user's decision)
 
 **F17. A coaching without message templates cannot send parent messages.** A newly registered coaching has no templates and no screen to add one. Then, on Parent Broadcasts,

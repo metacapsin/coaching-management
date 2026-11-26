@@ -204,11 +204,8 @@ export const MaterialView: React.FC = () => {
                   <button
                     onClick={() => void toggle(m.id, !submissions.some(x => x.materialId === m.id))}
                     disabled={busyId === m.id}
-                    className={`mt-3 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 self-start disabled:opacity-60 ${
-                      submissions.some(x => x.materialId === m.id)
-                        ? 'text-emerald-700 bg-emerald-50 border border-emerald-200'
-                        : 'text-slate-700 bg-slate-50 border border-slate-300 hover:bg-slate-100'
-                    }`}
+                    aria-pressed={submissions.some(x => x.materialId === m.id)}
+                    className={`ui-btn ui-btn-secondary mt-3 self-start ${submissions.some(x => x.materialId === m.id) ? 'text-ui-success' : ''}`}
                   >
                     {submissions.some(x => x.materialId === m.id) ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                     {submissions.some(x => x.materialId === m.id) ? 'Done (tap to undo)' : 'Mark as done'}
@@ -225,7 +222,7 @@ export const MaterialView: React.FC = () => {
                   );
                 })()}
                 <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-slate-500">
                     {m.authorName} · {formatDate(m.createdAt)}
                   </span>
                   {m.url && (

@@ -32,7 +32,7 @@ export const PrintableMyResultsModal: React.FC<{ student: Student; batchName: st
           Print
         </button>
       </div>
-      <div id="printable-sheet" className="p-6 text-slate-900 bg-white">
+      <div id="printable-sheet" className="p-4 sm:p-6 print:p-6 text-slate-900 bg-white">
         <div className="border-b-2 border-slate-900 pb-3 mb-4">
           <h3 className="text-lg font-bold uppercase tracking-tight">{profile.name}</h3>
           <p className="text-[11px] text-slate-500">
@@ -57,47 +57,54 @@ export const PrintableMyResultsModal: React.FC<{ student: Student; batchName: st
             <div className="font-semibold">{formatDate(new Date().toISOString().slice(0, 10))}</div>
           </div>
         </div>
+        {/* on a phone the date and the remark stand under the name of the test; a table that is still too wide scrolls in its own box (on paper it is the full table) */}
+        <div className="overflow-x-auto print:overflow-visible">
         <table className="w-full text-xs text-left border border-slate-300">
           <thead className="bg-slate-100 uppercase font-semibold">
             <tr>
-              <th className="p-2 border-b border-slate-300">Test</th>
-              <th className="p-2 border-b border-slate-300">Date</th>
-              <th className="p-2 border-b border-slate-300 text-right">Marks</th>
-              <th className="p-2 border-b border-slate-300 text-right">%</th>
-              <th className="p-2 border-b border-slate-300 text-right">Rank</th>
-              <th className="p-2 border-b border-slate-300">Remarks</th>
+              <th className="p-1.5 sm:p-2 border-b border-slate-300">Test</th>
+              <th className="p-2 border-b border-slate-300 hidden sm:table-cell print:table-cell">Date</th>
+              <th className="p-1.5 sm:p-2 border-b border-slate-300 text-right">Marks</th>
+              <th className="p-1.5 sm:p-2 border-b border-slate-300 text-right">%</th>
+              <th className="p-1.5 sm:p-2 border-b border-slate-300 text-right">Rank</th>
+              <th className="p-2 border-b border-slate-300 hidden sm:table-cell print:table-cell">Remarks</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(({ exam, result, percent }) => (
               <tr key={exam.id} className="border-b border-slate-200">
-                <td className="p-2 font-semibold">{exam.title}</td>
-                <td className="p-2">{formatDate(exam.date)}</td>
-                <td className="p-2 text-right font-mono">
+                <td className="p-1.5 sm:p-2 font-semibold">
+                  {exam.title}
+                  <span className="block font-normal text-slate-500 sm:hidden print:hidden">{formatDate(exam.date)}</span>
+                  {result.remarks && <span className="block font-normal text-slate-600 sm:hidden print:hidden">{result.remarks}</span>}
+                </td>
+                <td className="p-2 hidden sm:table-cell print:table-cell">{formatDate(exam.date)}</td>
+                <td className="p-1.5 sm:p-2 text-right font-mono whitespace-nowrap">
                   {result.marksObtained} / {exam.maxMarks}
                 </td>
-                <td className="p-2 text-right font-mono">{percent}%</td>
-                <td className="p-2 text-right font-mono">{result.rank ? `#${result.rank} of ${result.totalGraded}` : '-'}</td>
-                <td className="p-2">{result.remarks || ''}</td>
+                <td className="p-1.5 sm:p-2 text-right font-mono">{percent}%</td>
+                <td className="p-1.5 sm:p-2 text-right font-mono whitespace-nowrap">{result.rank ? `#${result.rank} of ${result.totalGraded}` : '-'}</td>
+                <td className="p-2 hidden sm:table-cell print:table-cell">{result.remarks || ''}</td>
               </tr>
             ))}
           </tbody>
           {rows.length > 0 && (
             <tfoot>
               <tr className="font-bold bg-slate-50">
-                <td className="p-2" colSpan={2}>
-                  Total
-                </td>
-                <td className="p-2 text-right font-mono">
+                <td className="p-1.5 sm:p-2">Total</td>
+                <td className="p-2 hidden sm:table-cell print:table-cell" />
+                <td className="p-1.5 sm:p-2 text-right font-mono whitespace-nowrap">
                   {total} / {max}
                 </td>
-                <td className="p-2 text-right font-mono">{max > 0 ? Math.round((total / max) * 100) : 0}%</td>
-                <td className="p-2" colSpan={2} />
+                <td className="p-1.5 sm:p-2 text-right font-mono">{max > 0 ? Math.round((total / max) * 100) : 0}%</td>
+                <td />
+                <td className="hidden sm:table-cell print:table-cell" />
               </tr>
             </tfoot>
           )}
         </table>
-        {rows.length === 0 && <p className="text-xs text-slate-400 text-center py-6">No published results yet.</p>}
+        </div>
+        {rows.length === 0 && <p className="text-xs text-slate-500 text-center py-6">No published results yet.</p>}
         <div className="mt-8 flex justify-end text-[11px] text-slate-600">
           <TypedSignature name={signatory} title={profile.signatoryTitle} />
         </div>

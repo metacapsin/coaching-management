@@ -41,7 +41,7 @@ export const ProgressCharts: React.FC<{ tests: TestPoint[]; months: MonthPoint[]
           )}
         </div>
         {shownTests.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-400">The chart appears after the first test result.</div>
+          <div className="py-8 text-center text-xs text-slate-500">The chart appears after the first test result.</div>
         ) : (
           <div className="p-4">
             <div className="flex items-end gap-2 h-36">
@@ -54,7 +54,7 @@ export const ProgressCharts: React.FC<{ tests: TestPoint[]; months: MonthPoint[]
             </div>
             <div className="flex gap-2 mt-1.5">
               {shownTests.map((t, i) => (
-                <span key={`${t.title}-l-${i}`} className="flex-1 min-w-0 text-[9px] text-slate-400 text-center truncate">
+                <span key={`${t.title}-l-${i}`} className="flex-1 min-w-0 text-[11px] text-slate-500 text-center truncate" title={t.title}>
                   {t.title}
                 </span>
               ))}
@@ -69,7 +69,7 @@ export const ProgressCharts: React.FC<{ tests: TestPoint[]; months: MonthPoint[]
           <h3 className="text-sm font-semibold text-slate-900">Attendance of every month</h3>
         </div>
         {shownMonths.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-400">No attendance marked yet.</div>
+          <div className="py-8 text-center text-xs text-slate-500">No attendance marked yet.</div>
         ) : (
           <div className="p-4 space-y-3">
             {shownMonths.map(m => {
@@ -79,7 +79,7 @@ export const ProgressCharts: React.FC<{ tests: TestPoint[]; months: MonthPoint[]
                   <div className="flex justify-between text-xs">
                     <span className="font-medium text-slate-700">{monthName(m.month)}</span>
                     <span className="font-mono text-slate-600">
-                      {percent}% <span className="text-slate-400">({m.present} of {m.total} days)</span>
+                      {percent}% <span className="text-slate-500">({m.present} of {m.total} days)</span>
                     </span>
                   </div>
                   <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-1">
