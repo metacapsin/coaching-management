@@ -525,6 +525,11 @@ Checks: type check, 142 frontend tests (new: `test/printAndPhone.test.tsx`), bui
 No screen code changed. Added `UI_REDESIGN_CHANGELOG.md`, `UI_REDESIGN_QA_REPORT.md` and `ui-redesign-screenshots/` (before and after, light and dark). All checks passed;
 open issues and what was not tested are listed in the QA report.
 
+### After Phase 11: student and parent home without an empty side (30 November 2026, asked by the user)
+
+The Phase 7 layout left the right column mostly empty when a student had little data. `views/Studentportalview.tsx`: one grid of two columns, results across both, long
+lists scroll inside their card; one test added in `test/studentScreens.test.tsx`.
+
 ### Found during Phase 7, older than this redesign, not changed (needs the user's decision)
 
 A test or homework that the principal wrote for a teacher and that the teacher **has not confirmed yet** is already shown to the student (home page, Study Material); the server sends it.

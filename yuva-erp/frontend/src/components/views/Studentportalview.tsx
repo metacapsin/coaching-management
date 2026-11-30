@@ -275,295 +275,290 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
 
       <ProgressCharts tests={chartTests} months={chartMonths} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 flex flex-col gap-6">
-          {/* Today's classes */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <Clock className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-semibold text-slate-900">My Classes Today</h3>
-              <span className="text-xs text-slate-500">· {todayClasses.length} scheduled</span>
-            </div>
-            {todayClasses.length === 0 ? (
-              <EmptyState icon={Clock} title="No classes today." />
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {todayClasses.map(slot => (
-                  <div key={slot.id} className="p-4 flex items-start gap-3">
-                    <div className="text-center min-w-16 py-1 px-2 bg-slate-100 rounded-lg text-xs">
-                      <span className="font-semibold text-slate-900 block">{slot.startTime}</span>
-                      <span className="text-[10px] text-slate-500">{slot.endTime}</span>
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-semibold text-slate-900">{slot.subject}</h4>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {slot.classroom} · Faculty: {slot.facultyName}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+      {/* The cards stand two by two (the results across both): a row is as high as its higher card, so no side of the page stays empty,
+          with little or with much in them. A long list scrolls inside its card. */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Today's classes */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+            <Clock className="w-4 h-4 text-blue-600" />
+            <h3 className="text-sm font-semibold text-slate-900">My Classes Today</h3>
+            <span className="text-xs text-slate-500">· {todayClasses.length} scheduled</span>
           </div>
-
-          {/* Exam results */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <Award className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-semibold text-slate-900">My Test Results</h3>
-              {results.length > 0 && (
-                <button
-                  onClick={() => setShowResults(true)}
-                  className="ui-btn ui-btn-secondary ui-btn-sm ml-auto"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  Print my results
-                </button>
-              )}
-            </div>
-            {results.length === 0 ? (
-              <EmptyState icon={Award} title="No published results yet." />
-            ) : (
-              /* where the five columns have no room (a phone) every test is a small block: nothing to scroll sideways */
-              <div className="@container">
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left @max-lg:block">
-                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase @max-lg:hidden">
-                    <tr>
-                      <th className="p-3">Test</th>
-                      <th className="p-3 text-center">Score</th>
-                      <th className="p-3 text-center">%</th>
-                      <th className="p-3 text-center">Rank</th>
-                      <th className="p-3">Remarks</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 @max-lg:block">
-                    {results.map(({ exam, result, percent }) => (
-                      <tr key={exam.id} className="@max-lg:grid @max-lg:grid-cols-[minmax(0,1fr)_auto_auto] @max-lg:items-center @max-lg:gap-x-3 @max-lg:gap-y-1 @max-lg:p-3">
-                        <td className="p-3 @max-lg:p-0">
-                          <div className="font-semibold text-slate-900">{exam.title}</div>
-                          <div className="text-[11px] text-slate-500">{formatDate(exam.date)}</div>
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold text-slate-900 whitespace-nowrap @max-lg:p-0">
-                          {result.marksObtained} <span className="text-slate-500 font-normal">/ {exam.maxMarks}</span>
-                        </td>
-                        <td
-                          className={`p-3 text-center font-mono font-semibold @max-lg:p-0 @max-lg:text-right ${
-                            percent >= 70 ? 'text-emerald-600' : percent >= 40 ? 'text-amber-600' : 'text-rose-600'
-                          }`}
-                        >
-                          {percent}%
-                        </td>
-                        <td className="p-3 text-center font-mono text-slate-700 @max-lg:p-0 @max-lg:col-span-3 @max-lg:text-left">
-                          <span className="hidden @max-lg:inline font-sans text-slate-500">Rank </span>
-                          {result.rank ? `#${result.rank} / ${result.totalGraded}` : '—'}
-                          {result.average !== undefined && (
-                            <div className="text-[10px] text-slate-500 font-sans @max-lg:inline @max-lg:ml-2">Batch avg {result.average}</div>
-                          )}
-                        </td>
-                        <td className={`p-3 text-slate-600 max-w-xs @max-lg:p-0 @max-lg:col-span-3 @max-lg:max-w-none ${result.remarks ? '' : '@max-lg:hidden'}`}>{result.remarks || '—'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              </div>
-            )}
-          </div>
-
-          {/* Weekly timetable */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 bg-slate-50/50">
-              <h3 className="text-sm font-semibold text-slate-900">My Weekly Timetable</h3>
-            </div>
+          {todayClasses.length === 0 ? (
+            <div className="flex-1 flex flex-col justify-center"><EmptyState icon={Clock} title="No classes today." /></div>
+          ) : (
             <div className="divide-y divide-slate-100">
-              {DAYS.map(day => {
-                const slots = timetable
-                  .filter(t => t.dayOfWeek === day)
-                  .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
-                return (
-                  <div key={day} className="p-3 flex items-center gap-4 text-xs">
-                    <div
-                      className={`w-10 shrink-0 font-bold uppercase ${
-                        day === dayName ? 'text-blue-600' : 'text-slate-500'
-                      }`}
-                    >
-                      {day}
-                    </div>
-                    {slots.length === 0 ? (
-                      <span className="text-slate-300 italic">No classes</span>
-                    ) : (
-                      <div className="space-y-1.5">
-                        {slots.map(slot => (
-                          <div key={slot.id}>
-                            <span className="font-mono text-slate-500">
-                              {slot.startTime} - {slot.endTime}
-                            </span>
-                            <span className="mx-1.5 text-slate-300">·</span>
-                            <span className="font-semibold text-slate-900">{slot.subject}</span>
-                            <span className="text-slate-500"> ({slot.classroom})</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+              {todayClasses.map(slot => (
+                <div key={slot.id} className="p-4 flex items-start gap-3">
+                  <div className="text-center min-w-16 py-1 px-2 bg-slate-100 rounded-lg text-xs">
+                    <span className="font-semibold text-slate-900 block">{slot.startTime}</span>
+                    <span className="text-[10px] text-slate-500">{slot.endTime}</span>
                   </div>
-                );
-              })}
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-900">{slot.subject}</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {slot.classroom} · Faculty: {slot.facultyName}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
+          )}
+        </div>
+
+        {/* Upcoming tests */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+            <GraduationCap className="w-4 h-4 text-blue-600" />
+            <h3 className="text-sm font-semibold text-slate-900">Upcoming Tests</h3>
           </div>
-
-          <div className="grid gap-6 md:grid-cols-2 items-start">
-            {/* Upcoming tests */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-              <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-                <GraduationCap className="w-4 h-4 text-blue-600" />
-                <h3 className="text-sm font-semibold text-slate-900">Upcoming Tests</h3>
-              </div>
-              {upcoming.length === 0 ? (
-                <EmptyState icon={GraduationCap} title="No upcoming tests." />
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {upcoming.map(exam => (
-                    <div key={exam.id} className="p-3 text-xs">
-                      <span className="font-semibold text-slate-900 block">{exam.title}</span>
-                      <span className="text-[11px] text-slate-500">
-                        {formatDate(exam.date)} · {exam.subject} · Max {exam.maxMarks}
-                      </span>
-                      {exam.syllabusTopics.length > 0 && <div className="text-[11px] text-slate-500 mt-0.5">Syllabus: {exam.syllabusTopics.join(', ')}</div>}
-                    </div>
-                  ))}
+          {upcoming.length === 0 ? (
+            <div className="flex-1 flex flex-col justify-center"><EmptyState icon={GraduationCap} title="No upcoming tests." /></div>
+          ) : (
+            <div tabIndex={0} role="group" aria-label="List of upcoming tests" className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+              {upcoming.map(exam => (
+                <div key={exam.id} className="p-3 text-xs">
+                  <span className="font-semibold text-slate-900 block">{exam.title}</span>
+                  <span className="text-[11px] text-slate-500">
+                    {formatDate(exam.date)} · {exam.subject} · Max {exam.maxMarks}
+                  </span>
+                  {exam.syllabusTopics.length > 0 && <div className="text-[11px] text-slate-500 mt-0.5">Syllabus: {exam.syllabusTopics.join(', ')}</div>}
                 </div>
-              )}
+              ))}
             </div>
+          )}
+        </div>
 
-            {/* Messages */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-              <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-                <Bell className="w-4 h-4 text-blue-600" />
-                <h3 className="text-sm font-semibold text-slate-900">Messages from the Institute</h3>
-              </div>
-              {notificationLogs.length === 0 ? (
-                <EmptyState icon={CheckCircle2} title="No messages." />
-              ) : (
-                <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
-                  {notificationLogs.slice(0, 6).map(log => (
-                    <div key={log.id} className="p-3 text-xs">
-                      <div className="flex justify-between gap-2">
-                        <span className="text-[10px] font-semibold uppercase text-slate-500">
-                          {log.type.replace(/_/g, ' ')}
-                        </span>
-                        <span className="text-[10px] font-mono text-slate-500">{log.timestamp}</span>
-                      </div>
-                      <p className="text-slate-600 mt-1 line-clamp-3">{log.content}</p>
-                    </div>
+        {/* Exam results */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden lg:col-span-2">
+          <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+            <Award className="w-4 h-4 text-blue-600" />
+            <h3 className="text-sm font-semibold text-slate-900">My Test Results</h3>
+            {results.length > 0 && (
+              <button
+                onClick={() => setShowResults(true)}
+                className="ui-btn ui-btn-secondary ui-btn-sm ml-auto"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                Print my results
+              </button>
+            )}
+          </div>
+          {results.length === 0 ? (
+            <EmptyState icon={Award} title="No published results yet." />
+          ) : (
+            /* where the five columns have no room (a phone) every test is a small block: nothing to scroll sideways */
+            <div className="@container">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left @max-lg:block">
+                <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase @max-lg:hidden">
+                  <tr>
+                    <th className="p-3">Test</th>
+                    <th className="p-3 text-center">Score</th>
+                    <th className="p-3 text-center">%</th>
+                    <th className="p-3 text-center">Rank</th>
+                    <th className="p-3">Remarks</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 @max-lg:block">
+                  {results.map(({ exam, result, percent }) => (
+                    <tr key={exam.id} className="@max-lg:grid @max-lg:grid-cols-[minmax(0,1fr)_auto_auto] @max-lg:items-center @max-lg:gap-x-3 @max-lg:gap-y-1 @max-lg:p-3">
+                      <td className="p-3 @max-lg:p-0">
+                        <div className="font-semibold text-slate-900">{exam.title}</div>
+                        <div className="text-[11px] text-slate-500">{formatDate(exam.date)}</div>
+                      </td>
+                      <td className="p-3 text-center font-mono font-bold text-slate-900 whitespace-nowrap @max-lg:p-0">
+                        {result.marksObtained} <span className="text-slate-500 font-normal">/ {exam.maxMarks}</span>
+                      </td>
+                      <td
+                        className={`p-3 text-center font-mono font-semibold @max-lg:p-0 @max-lg:text-right ${
+                          percent >= 70 ? 'text-emerald-600' : percent >= 40 ? 'text-amber-600' : 'text-rose-600'
+                        }`}
+                      >
+                        {percent}%
+                      </td>
+                      <td className="p-3 text-center font-mono text-slate-700 @max-lg:p-0 @max-lg:col-span-3 @max-lg:text-left">
+                        <span className="hidden @max-lg:inline font-sans text-slate-500">Rank </span>
+                        {result.rank ? `#${result.rank} / ${result.totalGraded}` : '—'}
+                        {result.average !== undefined && (
+                          <div className="text-[10px] text-slate-500 font-sans @max-lg:inline @max-lg:ml-2">Batch avg {result.average}</div>
+                        )}
+                      </td>
+                      <td className={`p-3 text-slate-600 max-w-xs @max-lg:p-0 @max-lg:col-span-3 @max-lg:max-w-none ${result.remarks ? '' : '@max-lg:hidden'}`}>{result.remarks || '—'}</td>
+                    </tr>
                   ))}
-                </div>
-              )}
+                </tbody>
+              </table>
             </div>
+            </div>
+          )}
+        </div>
+
+        {/* Weekly timetable */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-slate-200 bg-slate-50/50">
+            <h3 className="text-sm font-semibold text-slate-900">My Weekly Timetable</h3>
+          </div>
+          <div className="divide-y divide-slate-100 flex-1 flex flex-col">
+            {DAYS.map(day => {
+              const slots = timetable
+                .filter(t => t.dayOfWeek === day)
+                .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+              return (
+                <div key={day} className="p-3 flex-1 flex items-center gap-4 text-xs">
+                  <div
+                    className={`w-10 shrink-0 font-bold uppercase ${
+                      day === dayName ? 'text-blue-600' : 'text-slate-500'
+                    }`}
+                  >
+                    {day}
+                  </div>
+                  {slots.length === 0 ? (
+                    <span className="text-slate-300 italic">No classes</span>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {slots.map(slot => (
+                        <div key={slot.id}>
+                          <span className="font-mono text-slate-500">
+                            {slot.startTime} - {slot.endTime}
+                          </span>
+                          <span className="mx-1.5 text-slate-300">·</span>
+                          <span className="font-semibold text-slate-900">{slot.subject}</span>
+                          <span className="text-slate-500"> ({slot.classroom})</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Right column */}
-        <div className="space-y-6">
-          {/* Fees */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <CreditCard className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-semibold text-slate-900">My Fees</h3>
-            </div>
-            <div className="p-4 space-y-2 text-xs border-b border-slate-100">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Total course fee</span>
-                <span className="font-mono text-slate-800">
-                  {profile.currencySymbol}
-                  {formatINR(student.totalFees)}
-                </span>
-              </div>
-              {student.discount > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Scholarship / concession</span>
-                  <span className="font-mono text-emerald-700">
-                    - {profile.currencySymbol}
-                    {formatINR(student.discount)}
-                  </span>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-slate-500">Paid so far</span>
-                <span className="font-mono text-emerald-700">
-                  {profile.currencySymbol}
-                  {formatINR(student.feePaid)}
-                </span>
-              </div>
-              <div className="flex justify-between font-semibold">
-                <span className="text-slate-700">Balance due</span>
-                <span className={`font-mono ${balance > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
-                  {profile.currencySymbol}
-                  {formatINR(balance)}
-                </span>
-              </div>
-              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
-                <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min(100, paidPercent)}%` }} />
-              </div>
-            </div>
-            {myReceipts.length === 0 ? (
-              <EmptyState icon={CreditCard} title="No payments yet." />
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {myReceipts.map(tx => (
-                  <div key={tx.id} className="p-3 flex items-center justify-between gap-2 text-xs">
-                    <div>
-                      <span className="font-mono font-semibold text-slate-900 block">{tx.receiptNo}</span>
-                      <span className="text-[11px] text-slate-500">
-                        {formatDate(tx.date)} · {tx.paymentMethod}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-slate-900">
-                        {profile.currencySymbol}
-                        {formatINR(tx.amount)}
-                      </span>
-                      <button
-                        onClick={() => setReceiptTx(tx)}
-                        title="Open the receipt to print or save as PDF"
-                        className="ui-btn ui-btn-secondary ui-btn-sm"
-                      >
-                        <Printer className="w-3 h-3" />
-                        Receipt
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {balance > 0 && (
-              <div className="p-3 text-[11px] text-slate-500 bg-amber-50/60 border-t border-amber-100">
-                Please pay the balance at the institute front desk. Your receipt will appear here.
-              </div>
-            )}
+        {/* Fees */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+            <CreditCard className="w-4 h-4 text-blue-600" />
+            <h3 className="text-sm font-semibold text-slate-900">My Fees</h3>
           </div>
-
-          {/* Attendance history */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <CalendarCheck className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-semibold text-slate-900">Recent Attendance</h3>
+          <div className="p-4 space-y-2 text-xs border-b border-slate-100">
+            <div className="flex justify-between">
+              <span className="text-slate-500">Total course fee</span>
+              <span className="font-mono text-slate-800">
+                {profile.currencySymbol}
+                {formatINR(student.totalFees)}
+              </span>
             </div>
-            {attendanceHistory.length === 0 ? (
-              <EmptyState icon={CalendarCheck} title="No attendance marked yet." />
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {attendanceHistory.map(h => (
-                  <div key={h.date} className="p-3 flex items-center justify-between text-xs">
-                    <span className="text-slate-700">{formatDate(h.date)}</span>
-                    <span className={`ui-badge uppercase ${STATUS_STYLE[h.status] ?? ''}`}>
-                      {h.status}
+            {student.discount > 0 && (
+              <div className="flex justify-between">
+                <span className="text-slate-500">Scholarship / concession</span>
+                <span className="font-mono text-emerald-700">
+                  - {profile.currencySymbol}
+                  {formatINR(student.discount)}
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span className="text-slate-500">Paid so far</span>
+              <span className="font-mono text-emerald-700">
+                {profile.currencySymbol}
+                {formatINR(student.feePaid)}
+              </span>
+            </div>
+            <div className="flex justify-between font-semibold">
+              <span className="text-slate-700">Balance due</span>
+              <span className={`font-mono ${balance > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                {profile.currencySymbol}
+                {formatINR(balance)}
+              </span>
+            </div>
+            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min(100, paidPercent)}%` }} />
+            </div>
+          </div>
+          {myReceipts.length === 0 ? (
+            <div className="flex-1 flex flex-col justify-center"><EmptyState icon={CreditCard} title="No payments yet." /></div>
+          ) : (
+            <div tabIndex={0} role="group" aria-label="List of receipts" className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+              {myReceipts.map(tx => (
+                <div key={tx.id} className="p-3 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span className="font-mono font-semibold text-slate-900 block">{tx.receiptNo}</span>
+                    <span className="text-[11px] text-slate-500">
+                      {formatDate(tx.date)} · {tx.paymentMethod}
                     </span>
                   </div>
-                ))}
-              </div>
-            )}
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold text-slate-900">
+                      {profile.currencySymbol}
+                      {formatINR(tx.amount)}
+                    </span>
+                    <button
+                      onClick={() => setReceiptTx(tx)}
+                      title="Open the receipt to print or save as PDF"
+                      className="ui-btn ui-btn-secondary ui-btn-sm"
+                    >
+                      <Printer className="w-3 h-3" />
+                      Receipt
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {balance > 0 && (
+            <div className="p-3 text-[11px] text-slate-500 bg-amber-50/60 border-t border-amber-100">
+              Please pay the balance at the institute front desk. Your receipt will appear here.
+            </div>
+          )}
+        </div>
+
+        {/* Attendance history */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+            <CalendarCheck className="w-4 h-4 text-blue-600" />
+            <h3 className="text-sm font-semibold text-slate-900">Recent Attendance</h3>
           </div>
+          {attendanceHistory.length === 0 ? (
+            <div className="flex-1 flex flex-col justify-center"><EmptyState icon={CalendarCheck} title="No attendance marked yet." /></div>
+          ) : (
+            <div tabIndex={0} role="group" aria-label="List of recent attendance" className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+              {attendanceHistory.map(h => (
+                <div key={h.date} className="p-3 flex items-center justify-between text-xs">
+                  <span className="text-slate-700">{formatDate(h.date)}</span>
+                  <span className={`ui-badge uppercase ${STATUS_STYLE[h.status] ?? ''}`}>
+                    {h.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Messages */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+            <Bell className="w-4 h-4 text-blue-600" />
+            <h3 className="text-sm font-semibold text-slate-900">Messages from the Institute</h3>
+          </div>
+          {notificationLogs.length === 0 ? (
+            <div className="flex-1 flex flex-col justify-center"><EmptyState icon={CheckCircle2} title="No messages." /></div>
+          ) : (
+            <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+              {notificationLogs.slice(0, 6).map(log => (
+                <div key={log.id} className="p-3 text-xs">
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[10px] font-semibold uppercase text-slate-500">
+                      {log.type.replace(/_/g, ' ')}
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-500">{log.timestamp}</span>
+                  </div>
+                  <p className="text-slate-600 mt-1 line-clamp-3">{log.content}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

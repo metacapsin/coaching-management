@@ -56,7 +56,7 @@ All five experiences, both themes, at 1920, 1600, 1440, 1366, 1024, 768, 390 and
 
 | Looked for | Light | Dark |
 | --- | --- | --- |
-| Hard-to-read words (under the contrast limit), letters under 11 px | none | none |
+| Hard-to-read words (under the contrast limit), letters under 11 px | none | none found by the check; one box it skips is unreadable (open issue 11) |
 | A box that keeps the colour of the other theme | none | none |
 | Sideways scroll of the page, cut-off or overlapping buttons | none | none |
 | Buttons without a name, broken words ("undefined", "NaN"), console errors | none | none |
@@ -116,6 +116,7 @@ styles shown on screen, each starts on white, shows only its own sheet, and the 
 | 8 | Server actions without a screen (add or edit a coaching, record a payment, suspend, reset a principal's password, demo requests); no subscription screen | older, decision D1 |
 | 9 | Teacher and student registration forms exist but no button opens them | older, decision D2 |
 | 10 | One website test (`coachingsList`) once failed on its 1 second wait on a busy computer (Phase 8); it has passed since | test timing |
+| 11 | Dark mode, a new coaching: the Principal's "Getting started" box stays pale and the step names cannot be read. The screen check does not measure words on a colour gradient, so it missed this; seen on a screenshot on 30 November | older |
 
 ## 10. Not tested, and why
 
@@ -132,6 +133,11 @@ styles shown on screen, each starts on white, shows only its own sheet, and the 
 | Speed under many users or much data | not part of this work |
 
 ## 11. After this report
+
+**Student and parent home, 30 November (asked by the user).** With little data the right column ended early and left a large empty area (caused by the Phase 7
+layout). The cards now stand two by two, "My Test Results" across both. Checked: type check, 143 frontend tests, build; the home with little and with much data at
+1920, 1366, 1024 or 768, and 390 or 360 px; student and parent screen check in light and dark at the 8 widths (clean); the 30 student and 41 parent results are the
+same as before. The "after" screenshots of the student and parent portal were taken again.
 
 The work is on `design/final`. The branch that the live site is built from (`feature/node-backend`) does not have these phases: merging and deploying are separate
 steps, to be done only when asked.

@@ -52,6 +52,18 @@ describe('the home page of a student', () => {
     expect(screen.getByText('absent').className).toContain('ui-badge-danger');
   });
 
+  // two side by side columns of their own left half the page empty when one side had little in it
+  it('keeps the cards in one grid, two by two, so that no side stays empty', () => {
+    render(<StudentPortalView />);
+    const card = (name: string) => screen.getByRole('heading', { name }).closest('.rounded-xl') as HTMLElement;
+    const names = ['My Classes Today', 'Upcoming Tests', 'My Test Results', 'My Weekly Timetable', 'My Fees', 'Recent Attendance', 'Messages from the Institute'];
+    const grid = card(names[0]).parentElement as HTMLElement;
+    expect(grid.className).toContain('lg:grid-cols-2');
+    expect([...grid.children]).toEqual(names.map(card));
+    // the results take the whole row
+    expect(card('My Test Results').className).toContain('lg:col-span-2');
+  });
+
   it('the student can ask for leave, a parent cannot', () => {
     const go = vi.fn();
     render(<StudentPortalView onNavigate={go} />);

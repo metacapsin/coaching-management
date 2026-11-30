@@ -1,7 +1,7 @@
 # AcademiaOS UI redesign: change log
 
 Branch `design/final`. Compared: `f1675f6` (just before the 11 phases) with `2a9a97a` (end of Phase 10). Phase 11 changed no screen code; it added this file,
-`UI_REDESIGN_QA_REPORT.md` and the screenshots. Work done 25-30 November 2026.
+`UI_REDESIGN_QA_REPORT.md` and the screenshots. One change came after it, asked by the user on 30 November: the layout of the student and parent home. Work done 25-30 November 2026.
 
 **Read this first.** `f1675f6` already had the clean look that was merged earlier on 25 November. The 11 phases therefore did not restyle the app from zero: they put one
 design system under it, finished the screens that still had their old look (shell, Super Admin, sign-in pages), fixed phone, dark-mode and print problems, and made
@@ -37,6 +37,8 @@ and build settings, and every test that existed before.
 - A parent is called "Parent" (My Account and the principal's password requests), not "Student".
 - Website and sign-in texts say "PDF / Excel" and only what the app does. The website still opens dark for a first visit (the user's decision).
 - Printing: the student file, the ID card, admit cards and "My results" start at the top of a white page.
+- Student and parent home (after Phase 11): the cards stand two by two, the results across both, so neither side stays empty; long lists of receipts,
+  attendance and tests scroll inside their card.
 
 ## 3. Components
 
@@ -126,7 +128,7 @@ files), `ui/Field.tsx` (a label joined to its box, 1 file so far; other forms jo
 | `SettingsView.tsx` | 17 / 10 | Named fields, shared buttons, question announced |
 | `MailSettings.tsx` | 5 / 5 | Named fields, shared button |
 | `RulesView.tsx` | 5 / 3 | Shared tabs, heading level on the public page |
-| `Studentportalview.tsx` | 92 / 95 | Results fit a phone, readable lines, timetable no longer stretched |
+| `Studentportalview.tsx` | 270 / 278 | Results fit a phone, readable lines, cards two by two with no empty side |
 | `Teacherhomeview.tsx` | 19 / 22 | Students table fits 360 px, shared badges and empty lists |
 
 ### Pop-ups (`components/modals/`)
