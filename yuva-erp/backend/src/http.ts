@@ -8,6 +8,7 @@
 //   super    the super admin only (manages the coachings, never sees their data)
 //   any      any signed-in account, also the super admin
 
+import os from 'node:os';
 import type { Request, Response } from 'express';
 import * as auth from './auth.ts';
 import * as emailTemplate from './emailTemplate.ts';
@@ -52,6 +53,16 @@ export class RawResponse {
     this.contentType = contentType;
     this.headers = headers;
   }
+}
+
+/** Is this host ("name" or "name:port") the server computer itself: localhost, its own name, or one of its addresses on the
+ * network (a phone on the same Wi-Fi opens the app by such an address)? Nothing but a name and a port is accepted. */
+function namesThisComputer(host: string): boolean {
+  const name = /^(\[[0-9a-f:.]+\]|[a-z0-9._-]+)(:\d{1,5})?$/i.exec(host)?.[1].replace(/^\[|\]$/g, '').toLowerCase();
+  if (!name) return false;
+  const computer = os.hostname().toLowerCase();
+  if (['localhost', '127.0.0.1', '::1', computer, `${computer}.local`].includes(name)) return true;
+  return Object.values(os.networkInterfaces()).some((list) => list?.some((a) => a.address.toLowerCase() === name));
 }
 
 export class Ctx {
@@ -136,10 +147,15 @@ export class Ctx {
     return ['127.0.0.1', '::1', 'localhost'].includes(this.ip());
   }
 
-  /** The address of this site for the links in emails: PUBLIC_URL if set, else the address the request came to. */
+  /** The address of this site for the links in emails. The address a request names (its Host header) can be written by the
+   * caller, who could so point an "Approve" or a "Sign in" button to a website of his own. So: the address the site was given
+   * (PUBLIC_URL, or the one Render gives by itself); else the request's address, only when it names this computer. */
   siteUrl(): string {
-    const base = process.env.PUBLIC_URL || `${this.req.protocol}://${this.req.get('host')}/`;
-    return base.replace(/\/+$/, '');
+    const given = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL;
+    if (given) return given.replace(/\/+$/, '');
+    const named = String(this.req.headers.host || '');
+    if (namesThisComputer(named)) return `${this.req.protocol}://${named}`;
+    return `http://localhost:${this.req.socket.localPort}`;
   }
 
   /** The link of the buttons in emails: the website, with the sign in form of that kind of person ready and in view. */

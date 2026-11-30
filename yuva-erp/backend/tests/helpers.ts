@@ -3,7 +3,7 @@
 
 process.env.NODE_ENV = 'test';
 process.env.ACADEMIA_NO_DOTENV = '1';
-for (const key of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_LOG', 'MONGODB_URI', 'PUBLIC_URL', 'TRUST_PROXY']) delete process.env[key];
+for (const key of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_LOG', 'MONGODB_URI', 'PUBLIC_URL', 'RENDER_EXTERNAL_URL', 'TRUST_PROXY']) delete process.env[key];
 
 import crypto from 'node:crypto';
 import type { Server } from 'node:http';
