@@ -46,6 +46,21 @@ export function intParam(value: string | undefined): number | null {
   return value !== undefined && /^\s*[+-]?\d+\s*$/.test(value) ? parseInt(value, 10) : null;
 }
 
+/** A parent changed the own mobile or email: the child's record, which receipts and messages use, follows. Only when the
+ * record held the OLD value (or none): a different number the principal wrote there on purpose stays. */
+async function followParentContact(s: any, user: any, field: 'parentPhone' | 'parentEmail', old: string, next: string): Promise<boolean> {
+  if (!user.isParent || !user.studentId || !next) return false;
+  const kid = await s.getItem('students', user.studentId);
+  if (!kid) return false;
+  const saved = String(kid[field] ?? '').trim();
+  const asKey = (v: string) => (field === 'parentPhone' ? last10(v) : v.trim().toLowerCase());
+  if (saved && asKey(saved) !== asKey(old)) return false;
+  const value = field === 'parentPhone' ? normalizePhone(next) : next;
+  if (value === saved) return false;
+  await s.setField('students', user.studentId, field, value);
+  return true;
+}
+
 // ---------- public ----------
 
 route('/api/health', ['GET'], 'public', async (c) => ({ ok: true, version: await c.store.version() }));
@@ -278,6 +293,8 @@ route('/api/auth/login', ['POST'], 'public', async (c) => {
         ? 'This kind of account (front desk staff) does not exist anymore. Please ask the principal to make you a new account.'
         : isParent
         ? 'This is a Parent account. Please use the Parent login page (the “Parent login” button under the sign in form).'
+        : found.role === 'super'
+        ? 'This is a Super Admin account. Please sign in on the Super Admin page: add /super at the end of the website address.'
         : `This is a ${roleLabel(found.role)} account. Please use the “${portalLabel(found.role, isParent)}” tab to sign in.`,
     );
   }
@@ -1724,6 +1741,7 @@ route('/api/auth/change-email', ['POST'], 'any', async (c) => {
     if (isDuplicateKey(err)) throw new HttpError(409, 'An account with this email already exists.');
     throw err;
   }
+  if (await followParentContact(c.store, c.user, 'parentEmail', old, next)) await c.store.bump();
   await c.store.audit(c.user, 'change-email', `${old} -> ${next}`);
   await tellPrincipalAboutAccount(c, 'the email', [['Old email', old], ['New email', next]]);
   return { user: auth.publicUser(c.user) };
@@ -1753,6 +1771,7 @@ route('/api/auth/profile', ['PUT'], 'user', async (c) => {
     else delete user.phone;
   }
   await s.saveUser(user);
+  await followParentContact(s, user, 'parentPhone', oldPhone, user.phone ?? '');
   await s.bump();
   await s.audit(c.user, 'profile', 'Own details changed');
   if (last10(oldPhone) !== last10(user.phone ?? '') || (oldPhone === '') !== ((user.phone ?? '') === '')) {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useEscape } from '../ui/useEscape';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam } from '../../types';
+import { formatDate, toLocalISODate } from '../utils/helpers';
 import { X, Award, Check } from 'lucide-react';
 import { Dialog } from '../ui/Dialog';
 
@@ -45,6 +46,8 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
     return initial;
   });
   const [error, setError] = useState('');
+  // a test that has not happened yet has no result to publish (the students and parents are told when marks are published)
+  const notYet = exam.date > toLocalISODate();
 
   const update = (studentId: string, patch: Partial<Row>) => {
     setRows(prev => ({ ...prev, [studentId]: { ...prev[studentId], ...patch } }));
@@ -86,6 +89,7 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
   };
 
   const handlePublish = () => {
+    if (notYet) return;
     const results = buildResults(true);
     if (!results) return;
     updateExamMarks(exam.id, results, true);
@@ -236,7 +240,9 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
 
         <div className="px-4 sm:px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-slate-500">
-            Publishing needs marks (or "Absent") for every student. It calculates batch ranks and shows results to students.
+            {notYet
+              ? `This test is on ${formatDate(exam.date)}: the marks can be published on that day or after it. A draft can be saved now.`
+              : 'Publishing needs marks (or "Absent") for every student. It calculates batch ranks and shows results to students.'}
           </span>
           <div className="flex flex-wrap justify-end gap-2 ml-auto">
             <button
@@ -249,6 +255,7 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
             <button
               type="button"
               onClick={handlePublish}
+              disabled={notYet}
               className="ui-btn ui-btn-primary"
             >
               <Check className="w-4 h-4" />

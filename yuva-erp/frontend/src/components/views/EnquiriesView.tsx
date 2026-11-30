@@ -18,7 +18,8 @@ import {
   Trash2,
   CheckCircle2,
   AlertTriangle,
-  CalendarClock
+  CalendarClock,
+  Pencil
 } from 'lucide-react';
 import { StatStrip } from '../ui/StatStrip';
 import { Dialog } from '../ui/Dialog';
@@ -232,6 +233,14 @@ export const EnquiriesView: React.FC = () => {
                             className="p-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => setEditing({ enquiry: e })}
+                            title="Edit"
+                            aria-label={`Edit the enquiry of ${e.name}`}
+                            className="p-1.5 text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setDeleteTarget(e)}

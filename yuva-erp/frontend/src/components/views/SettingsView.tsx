@@ -13,6 +13,7 @@ import {
 } from '../utils/api';
 import type { StoredBackup } from '../utils/api';
 import { formatDateTime } from '../utils/helpers';
+import { profileProblems } from '../utils/profileRules';
 import { resizeLogoToDataUrl } from '../utils/Imageutils';
 import { Settings, Building2, Save, Download, Upload, RefreshCw, Check, Database, Trash2, History, AlertTriangle } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
@@ -83,8 +84,15 @@ export const SettingsView: React.FC = () => {
     }
   };
 
+  // after a press on Save, what is wrong stands under its box until it is put right
+  const [tried, setTried] = useState(false);
+  const problems: Record<string, string> = tried ? profileProblems(formData, profile) : {};
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    const wrong = Object.values(profileProblems(formData, profile));
+    setTried(wrong.length > 0);
+    if (wrong.length) return flash('error', `Not saved. ${wrong.join(' ')}`);
     updateProfile(formData);
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 3000);
@@ -164,7 +172,7 @@ export const SettingsView: React.FC = () => {
         {/* Profile form */}
         {/* Left: the profile, and under it the sample data (so both columns end together) */}
         <div className="lg:col-span-2 space-y-6">
-          <form onSubmit={handleSaveProfile} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+          <form noValidate onSubmit={handleSaveProfile} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2 flex items-center gap-2">
               <Building2 className="w-4 h-4 text-blue-600" />
               Institute Profile & Official Voucher Letterhead
@@ -241,9 +249,11 @@ export const SettingsView: React.FC = () => {
                       type={f.type || 'text'}
                       value={(formData as unknown as Record<string, string>)[f.key] ?? ''}
                       onChange={e => setFormData({ ...formData, [f.key]: e.target.value })}
+                      aria-invalid={!!problems[f.key]}
                       className={`${inputCls} ${f.mono ? 'font-mono' : ''}`}
                     />
                   )}
+                  {problems[f.key] && <p className="mt-1 text-[11px] text-rose-600">{problems[f.key]}</p>}
                 </div>
               ))}
             </div>

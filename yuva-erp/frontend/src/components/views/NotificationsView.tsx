@@ -45,9 +45,9 @@ export const NotificationsView: React.FC = () => {
   const currentTemplate = templates.find(t => t.id === selectedTemplateId) || templates[0];
   const sampleStudent = activeStudents.find(s => s.id === selectedStudentId) || activeStudents[0];
 
-  // Values for the {{tags}} of one student. Exam / schedule tags are only filled in the preview
-  // with sample values; in a bulk send they are left as typed so they are easy to notice.
-  const tagValues = (st: Student, withSamples: boolean): Record<string, string | number> => {
+  // Values for the {{tags}} of one student: only what is really known. A tag the app cannot know (a subject, a time, an
+  // occasion) stays in the text, and the message cannot be sent until it is written there.
+  const tagValues = (st: Student): Record<string, string | number> => {
     const b = batches.find(item => item.id === st.batchId);
     const net = Math.max(0, st.totalFees - st.discount);
     const bal = Math.max(0, net - st.feePaid);
@@ -61,27 +61,24 @@ export const NotificationsView: React.FC = () => {
       due_date: st.nextDueDate ? formatDate(st.nextDueDate) : 'at the earliest',
       currency: profile.currencySymbol
     };
-    if (withSamples) {
-      Object.assign(values, {
-        exam_name: 'Major Test 04',
-        exam_date: toLocalISODate(),
-        marks_obtained: 164,
-        max_marks: 180,
-        batch_rank: 1,
-        remarks: 'Outstanding conceptual speed',
-        subject: 'Physics',
-        time: '05:00 PM',
-        classroom: b?.classroom || 'Hall A-101',
-        occasion: 'National Holiday'
-      });
-    }
+    if (b?.classroom) values.classroom = b.classroom;
     return values;
   };
 
   const messageBody = customBody || currentTemplate?.templateBody || '';
 
   // Live interpolated message
-  const previewMessage = sampleStudent ? fillTemplate(messageBody, tagValues(sampleStudent, true)) : messageBody;
+  const previewMessage = sampleStudent ? fillTemplate(messageBody, tagValues(sampleStudent)) : messageBody;
+
+  // who the message goes to
+  const audience = (): Student[] => {
+    if (audienceType === 'single') return sampleStudent ? [sampleStudent] : [];
+    if (audienceType === 'batch') return activeStudents.filter(s => s.batchId === selectedBatchId);
+    if (audienceType === 'defaulters') return activeStudents.filter(s => Math.max(0, s.totalFees - s.discount) - s.feePaid > 0);
+    return activeStudents;
+  };
+  // the tags that would reach a parent as they are
+  const unfilled = [...new Set(audience().flatMap(st => fillTemplate(messageBody, tagValues(st)).match(/{{\s*\w+\s*}}/g) ?? []))];
 
   const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplateId(templateId);
@@ -90,7 +87,7 @@ export const NotificationsView: React.FC = () => {
   };
 
   const handleDirectWhatsApp = () => {
-    if (!sampleStudent || !currentTemplate) return;
+    if (!sampleStudent || !currentTemplate || unfilled.length) return;
 
     sendNotification({
       type: currentTemplate.type,
@@ -108,20 +105,10 @@ export const NotificationsView: React.FC = () => {
 
   const [dispatching, setDispatching] = useState(false);
   const handleDispatchBroadcast = async () => {
-    if (!currentTemplate || dispatching) return;
-    let targets: Student[] = [];
+    if (!currentTemplate || dispatching || unfilled.length) return;
+    const targets = audience();
 
-    if (audienceType === 'single') {
-      if (sampleStudent) targets = [sampleStudent];
-    } else if (audienceType === 'batch') {
-      targets = activeStudents.filter(s => s.batchId === selectedBatchId);
-    } else if (audienceType === 'defaulters') {
-      targets = activeStudents.filter(s => Math.max(0, s.totalFees - s.discount) - s.feePaid > 0);
-    } else if (audienceType === 'all') {
-      targets = activeStudents;
-    }
-
-    const items = targets.map(st => ({ st, message: fillTemplate(messageBody, tagValues(st, false)) }));
+    const items = targets.map(st => ({ st, message: fillTemplate(messageBody, tagValues(st)) }));
     items.forEach(({ st, message }) => {
       sendNotification({
         type: currentTemplate.type,
@@ -387,12 +374,19 @@ export const NotificationsView: React.FC = () => {
               </div>
             )}
 
+            {unfilled.length > 0 && (
+              <p role="alert" className="p-3 rounded-lg border border-amber-200 bg-amber-50 text-xs text-amber-900">
+                Write these in the message box before you send it: <strong className="font-mono">{unfilled.join(' ')}</strong>. The parent would get them as they are.
+              </p>
+            )}
+
             {/* Action Buttons */}
             <div className="pt-2 flex flex-wrap items-center gap-2">
               {audienceType === 'single' && (
                 <button
                   type="button"
                   onClick={handleDirectWhatsApp}
+                  disabled={unfilled.length > 0}
                   className="ui-btn ui-btn-primary"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
@@ -403,7 +397,7 @@ export const NotificationsView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleDispatchBroadcast}
-                disabled={dispatching}
+                disabled={dispatching || unfilled.length > 0}
                 className="ui-btn ui-btn-primary"
               >
                 <Send className="w-3.5 h-3.5" />

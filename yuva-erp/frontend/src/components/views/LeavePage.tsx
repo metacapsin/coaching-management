@@ -125,6 +125,10 @@ export const LeavePage: React.FC = () => {
     if (reason.trim().length < MIN_REASON) return setError(`Write the full reason (at least ${MIN_REASON} letters): why do you need the leave?`);
     if (!declaration) return setError('Tick that the details are correct.');
     if (signature.trim().length < 3) return setError('Type your full name as the signature.');
+    // the signature is the own name (capitals, dots and extra spaces do not matter)
+    const own = (isTeacher ? user?.name : student?.name ?? user?.name) ?? '';
+    const plain = (v: string) => v.toLowerCase().replace(/[.\s]+/g, ' ').trim();
+    if (own && plain(signature) !== plain(own)) return setError(`The signature must be your own name: ${own}`);
     setBusy(true);
     try {
       await askLeave({ fromDate, toDate: toDate || fromDate, reason: reason.trim(), kind, hasProof: kind === 'Sick' && hasProof, proof: kind === 'Sick' && hasProof && proof ? proof.dataUrl : undefined, declaration, signature: signature.trim() });

@@ -9,7 +9,8 @@
 import { HttpError } from './errors.ts';
 import type { Store } from './store.ts';
 import { LISTS } from './store.ts';
-import { checkName, checkTitle } from './validate.ts';
+import { profileProblems } from './profileRules.ts';
+import { checkName, checkTitle, todayLocal } from './validate.ts';
 
 const MAX_ITEMS_PER_REQUEST = 200000;
 
@@ -389,6 +390,22 @@ async function teacherPlan(name: string, change: Plan, user: any, store: Store):
   throw new HttpError(403, `Teachers cannot change ${name}.`);
 }
 
+/** Marks are published only from the day of the test: a published result is told to the students and the parents. A record
+ * that is already stored may be saved again as it is. (One day is allowed: the server's clock can be a day behind India.) */
+async function checkMarksDates(plan: Plan, store: Store): Promise<void> {
+  const before = await store.getMany('exams', plan.upsert.map((e) => e.id));
+  const next = new Date(`${todayLocal()}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const latest = next.toISOString().slice(0, 10);
+  for (const e of plan.upsert) {
+    const was = before[e.id];
+    const newResult = e.status === 'published' && (was?.status !== 'published' || JSON.stringify(was.results ?? {}) !== JSON.stringify(e.results ?? {}));
+    if (newResult && typeof e.date === 'string' && e.date.slice(0, 10) > latest) {
+      throw new HttpError(400, 'The marks of a test can be published on the day of the test or after it.');
+    }
+  }
+}
+
 // Two computers can pick the same roll / receipt number at the same moment.
 // The record that arrived second gets the next free number, so no data is lost.
 const UNIQUE_FIELD: Record<string, string> = { students: 'rollNo', transactions: 'receiptNo' };
@@ -504,6 +521,8 @@ export async function applyChanges(user: any, store: Store, changes: any): Promi
       if (!isDict(change)) throw new HttpError(400, 'profile: invalid.');
       hasProfile = true;
       profile = change;
+      const wrong = Object.values(profileProblems(change, await store.profile()));
+      if (wrong.length) throw new HttpError(400, wrong.join(' '));
       // the name of the institute (a name that is not changed can stay)
       if (typeof change.name === 'string' && change.name.trim() && change.name !== (await store.profile())?.name) checkTitle(change.name.trim(), 'name of the institute');
       continue;
@@ -514,6 +533,7 @@ export async function applyChanges(user: any, store: Store, changes: any): Promi
     if (name === 'leaveRequests') throw new HttpError(403, 'Leave is asked by the student and decided by the principal on the leave page.');
     if (PRINCIPAL_ONLY.has(name) && user.role !== 'admin') throw new HttpError(403, 'Only the principal can change the expenses.');
     if (user.role === 'teacher') parsed = await teacherPlan(name, parsed, user, store);
+    if (name === 'exams') await checkMarksDates(parsed, store);
     plans.push([name, parsed]);
   }
 

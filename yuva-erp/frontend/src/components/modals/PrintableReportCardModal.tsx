@@ -6,6 +6,7 @@ import type { Exam, Student } from '../../types';
 import { openWhatsApp, rankOf } from '../utils/helpers';
 import { X, Printer, Share2, Award } from 'lucide-react';
 import { Dialog } from '../ui/Dialog';
+import { TypedSignature, useSignatoryName } from '../ui/TypedSignature';
 
 interface PrintableReportCardModalProps {
   exam: Exam | null;
@@ -20,6 +21,7 @@ export const PrintableReportCardModal: React.FC<PrintableReportCardModalProps> =
 }) => {
   useEscape(onClose);
   const { profile, students, sendNotification } = useInstitute();
+  const signatory = useSignatoryName();
 
   if (!exam || !student) return null;
 
@@ -204,13 +206,8 @@ export const PrintableReportCardModal: React.FC<PrintableReportCardModalProps> =
               <p className="text-slate-400">Date of Review: ________________</p>
             </div>
 
-            <div className="text-right space-y-3">
-              <div className="w-28 sm:w-36 print:w-36 border-b border-slate-400 pb-1 mx-auto text-center font-serif italic text-slate-700">
-                &nbsp;
-              </div>
-              <p className="font-semibold text-slate-900">Academic Director</p>
-              <p className="text-slate-400">{profile.name}</p>
-            </div>
+            {/* the signature of the Institute Profile, like on the receipt and the admit card */}
+            <TypedSignature name={signatory} title={profile.signatoryTitle || 'Principal'} institute={profile.name} />
           </div>
         </div>
       </div>

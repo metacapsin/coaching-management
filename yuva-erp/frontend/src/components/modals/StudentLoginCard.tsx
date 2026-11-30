@@ -21,7 +21,7 @@ export const generatePassword = () => {
 const inputCls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 
 // The login of one student: the principal makes it (email + a temporary password). The student signs in on the
-// "Teacher / Student" tab and chooses an own password at the first sign in.
+// "Teacher / Student" tab (a parent on the own Parent login page) and chooses an own password at the first sign in.
 // `auto`: the login is made at once with these values (used right after the admission form)
 // `parent`: the login of the student's parent instead (it sees the child's data, read only)
 export const StudentLoginCard: React.FC<{ student: Student; auto?: { email: string; password: string; rules?: boolean }; parent?: boolean }> = ({ student, auto, parent = false }) => {
@@ -93,8 +93,8 @@ export const StudentLoginCard: React.FC<{ student: Student; auto?: { email: stri
           Password: {created.password}
         </div>
         <p>
-          Give these to the {who}. They sign in on the <strong>Teacher / Student</strong> tab and choose an own password at the first
-          sign in. <strong>Note the password now, it is not shown again.</strong>
+          Give these to the {who}. They sign in {parent ? <>on the <strong>Parent login</strong> page (the button under the sign in form)</> : <>on the <strong>Teacher / Student</strong> tab</>} and
+          choose an own password at the first sign in. <strong>Note the password now, it is not shown again.</strong>
         </p>
         <button onClick={copy} className="px-3 py-1.5 font-semibold bg-white border border-emerald-300 rounded-md hover:bg-emerald-100 flex items-center gap-1.5">
           <Copy className="w-3.5 h-3.5" />
@@ -109,7 +109,7 @@ export const StudentLoginCard: React.FC<{ student: Student; auto?: { email: stri
       <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2">
         <KeyRound className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
         <span>
-          This {who} has a login: <strong className="text-slate-800">{existing.email}</strong>. They sign in on the Teacher / Student tab. A new
+          This {who} has a login: <strong className="text-slate-800">{existing.email}</strong>. They sign in on the {parent ? 'Parent login page' : 'Teacher / Student tab'}. A new
           password can be set in Team & Access.
         </span>
       </div>
