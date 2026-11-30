@@ -329,6 +329,23 @@ describe('Super Admin recovery: only on the server computer', () => {
     assert.equal((await s.api.call('GET', '/api/auth/me', null, token))[0], 200); // nothing changed
   });
 
+  // a proxy writes the real address AFTER whatever the caller had written itself: only the last one may be believed
+  it('1b not by pretending to be the server computer', async () => {
+    for (const written of ['127.0.0.1, 8.8.8.8', '::1, 8.8.8.8', '127.0.0.1, 127.0.0.1, 192.168.1.7']) {
+      assert.equal((await reset('s@x.com', 'NewPass12345', { 'X-Forwarded-For': written }))[0], 403, written);
+    }
+    assert.equal((await s.api.call('GET', '/api/auth/me', null, token))[0], 200); // nothing changed
+  });
+
+  it('1c wrong passwords are counted for the real address, whatever the caller writes before it', async () => {
+    const answers: number[] = [];
+    for (let i = 1; i <= 8; i++) {
+      const headers = { 'X-Forwarded-For': `10.0.0.${i}, 8.8.4.4` };
+      answers.push((await s.api.call('POST', '/api/auth/login', { email: 's@x.com', password: 'Wrong#12345', portal: 'super' }, null, headers))[0]);
+    }
+    assert.deepEqual(answers, [401, 401, 401, 401, 401, 429, 429, 429]);
+  });
+
   it('2 a wrong email or a weak password changes nothing', async () => {
     assert.equal((await reset('nobody@x.com'))[0], 404);
     assert.equal((await reset('s@x.com', 'weak'))[0], 400);

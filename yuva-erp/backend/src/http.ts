@@ -119,19 +119,14 @@ export class Ctx {
     return data !== null && typeof data === 'object' && !Array.isArray(data) ? data : {};
   }
 
-  /** Address of the caller. Behind a proxy on this same computer the proxy's own address would be the
-   * same for everybody, so the address it forwards is used (only trusted when the proxy is local). */
+  /** Address of the caller. Behind a proxy (one on this same computer, like the development server, or the one of a hosting
+   * service: TRUST_PROXY=1) the proxy's own address would be the same for everybody, so the address it forwards is used. */
   ip(): string {
     const peer = (this.req.socket.remoteAddress || 'unknown').replace('::ffff:', '');
-    const xff = String(this.req.headers['x-forwarded-for'] || '');
-    // On a hosting service (TRUST_PROXY=1) every call comes through its proxy. The proxy adds the real address at the
-    // END of X-Forwarded-For; the first entries can be written by the caller, so only the last one is believed.
-    if (process.env.TRUST_PROXY === '1') {
-      const forwarded = xff.split(',').pop()!.trim();
-      if (forwarded) return forwarded.replace('::ffff:', '').slice(0, 64);
-    }
-    if (peer === '127.0.0.1' || peer === '::1') {
-      const forwarded = xff.split(',')[0].trim();
+    if (process.env.TRUST_PROXY === '1' || peer === '127.0.0.1' || peer === '::1') {
+      // The proxy adds the real address at the END of X-Forwarded-For; the entries before it can be written by the
+      // caller (who could write "127.0.0.1" and pass as this computer), so only the last one is believed.
+      const forwarded = String(this.req.headers['x-forwarded-for'] || '').split(',').pop()!.trim();
       if (forwarded) return forwarded.replace('::ffff:', '').slice(0, 64);
     }
     return peer;
