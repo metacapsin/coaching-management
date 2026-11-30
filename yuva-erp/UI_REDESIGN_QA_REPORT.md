@@ -106,7 +106,7 @@ styles shown on screen, each starts on white, shows only its own sheet, and the 
 
 | # | Issue | Since |
 | --- | --- | --- |
-| 1 | A new coaching has no message templates and no screen to add one: "Send to Parent" and "Launch WhatsApp" do nothing and say nothing, the fee reminder queue says there is no account (F17) | older |
+| 1 | F17, corrected on 30 November: a coaching gets the message templates when its principal first opens the app, so a normally registered coaching has them. Only a coaching whose data was written before that first visit (as in the test data used earlier) has none; there is still no screen to add one | older, rare |
 | 2 | A test or homework that the teacher has not confirmed yet is already shown to the student | older |
 | 3 | Super Admin "Forgot your password?" opened a second time still says "Password changed" until reload | older |
 | 4 | On Notice Board and Study Material a search with no match says "No notices yet" / "Nothing here yet" | older |
