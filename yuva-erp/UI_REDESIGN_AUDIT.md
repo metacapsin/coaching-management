@@ -520,6 +520,11 @@ hidden but keep their height, so a printer may add empty pages **after** the she
 Actions done again after the fixes: Principal (30, no error), Teacher (28), Student (30) and Parent (41) with the same results as before, and the 25 public and sign-in results.
 Checks: type check, 142 frontend tests (new: `test/printAndPhone.test.tsx`), build, 166 backend tests. Not tried: a real phone, tablet or printer.
 
+### Phase 11: final regression and reports (27 and 30 November 2026)
+
+No screen code changed. Added `UI_REDESIGN_CHANGELOG.md`, `UI_REDESIGN_QA_REPORT.md` and `ui-redesign-screenshots/` (before and after, light and dark). All checks passed;
+open issues and what was not tested are listed in the QA report.
+
 ### Found during Phase 7, older than this redesign, not changed (needs the user's decision)
 
 A test or homework that the principal wrote for a teacher and that the teacher **has not confirmed yet** is already shown to the student (home page, Study Material); the server sends it.
