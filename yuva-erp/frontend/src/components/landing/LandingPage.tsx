@@ -139,7 +139,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: 'How do I start?', a: 'Choose "Register your coaching" on the sign in page. After the Super Admin approves it you sign in, add a program, and admit the first student. The dashboard shows these steps.' },
   { q: 'Can the students and parents sign in?', a: 'Yes. The principal makes the logins (a student’s login is made together with the admission). They see only their own data, read only.' },
   { q: 'Do fees get paid online?', a: 'Not yet. The principal writes down every payment and the app prints the receipt. Online payment needs a paid gateway and can be added later.' },
-  { q: 'How are parents told about fees or absence?', a: 'The app prepares the message and opens it in WhatsApp for you to send. Automatic sending needs a paid service and is not included yet.' },
+  { q: 'How are parents told about fees or absence?', a: 'When a student is marked absent or late, the parent gets an email by itself (if the parent’s email is on record). For WhatsApp, the app prepares the message and opens it for you to send. Automatic WhatsApp sending needs a paid service and is not included yet.' },
   { q: 'Does it work on a phone?', a: 'Yes, every page fits a phone screen and nothing has to be installed.' },
   { q: 'What if I forget my password?', a: 'The principal or the Super Admin sets a new one. The person chooses an own password at the next sign in.' },
   { q: 'Can I take my data out?', a: 'Yes. Reports download as PDF or Excel, and the whole coaching can be downloaded as a backup file and restored later.' }
