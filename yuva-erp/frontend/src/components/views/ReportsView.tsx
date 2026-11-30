@@ -137,7 +137,7 @@ export const ReportsView: React.FC = () => {
           }
         }
         const total = present + absent + late + excused;
-        const pct = total ? Math.round(((present + late) / total) * 100) : 0;
+        const pct = total ? Math.round(((present + late) / total) * 100) : '-';
         // the batch with the names of its students in brackets (the first six, then "+N more")
         const names = students.filter(st => st.batchId === b.id && st.status !== 'inactive').map(st => st.name);
         const shown = names.slice(0, 6).join(', ') + (names.length > 6 ? ` +${names.length - 6} more` : '');
@@ -250,7 +250,7 @@ export const ReportsView: React.FC = () => {
             else if (st === 'excused') excused++;
           }
           const days = present + late + absent + excused;
-          return { roll: x.rollNo, name: x.name, batch: batches.find(b => b.id === x.batchId)?.name || '-', present, late, absent, excused, pct: days ? Math.round(((present + late) / days) * 100) : 0 };
+          return { roll: x.rollNo, name: x.name, batch: batches.find(b => b.id === x.batchId)?.name || '-', present, late, absent, excused, pct: days ? Math.round(((present + late) / days) * 100) : '-' };
         }),
     [students, attendance, batches]
   );
@@ -274,7 +274,7 @@ export const ReportsView: React.FC = () => {
     },
     attendance: {
       head: ['Batch', 'Days marked', 'Present', 'Late', 'Absent', 'Excused', 'Attendance %'],
-      rows: att.map(a => [a.name, a.days, a.present, a.late, a.absent, a.excused, `${a.pct}%`]) as (string | number)[][],
+      rows: att.map(a => [a.name, a.days, a.present, a.late, a.absent, a.excused, a.pct === '-' ? '-' : `${a.pct}%`]) as (string | number)[][],
       right: [1, 2, 3, 4, 5, 6]
     },
     exams: {
@@ -299,7 +299,7 @@ export const ReportsView: React.FC = () => {
     },
     studentAtt: {
       head: ['Roll no', 'Student', 'Batch', 'Present', 'Late', 'Absent', 'Excused', 'Attendance %'],
-      rows: studentAtt.map(a => [a.roll, a.name, a.batch, a.present, a.late, a.absent, a.excused, `${a.pct}%`]) as (string | number)[][],
+      rows: studentAtt.map(a => [a.roll, a.name, a.batch, a.present, a.late, a.absent, a.excused, a.pct === '-' ? '-' : `${a.pct}%`]) as (string | number)[][],
       right: [3, 4, 5, 6, 7]
     },
     admissions: {

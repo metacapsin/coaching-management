@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { Api, EXAM, PASSWORD, SEED, dropDb, makeApi, newDb, startMongo, stopMongo } from './helpers.ts';
+import { Api, BATCHES, EXAM, PASSWORD, SEED, dropDb, makeApi, newDb, startMongo, stopMongo } from './helpers.ts';
 
 before(startMongo);
 after(stopMongo);
@@ -81,6 +81,13 @@ describe('Faults found by using every role', () => {
     assert.equal((await institute()).students.find((s: any) => s.id === 's1').parentEmail, 'new.pa@x.com');
     // another child is not touched
     assert.equal((await institute()).students.find((s: any) => s.id === 's2').parentPhone, '+91 98000 00002');
+  });
+
+  it('7 a batch can name several mentors with a comma or &, but no number or other symbol', async () => {
+    const mentors = (facultyName: string) => save({ batches: { upsert: [{ ...BATCHES[0], facultyName }] } });
+    assert.equal((await mentors('R. Sharma, K. Verma & Team'))[0], 200);
+    assert.equal((await institute()).batches.find((b: any) => b.id === 'b1').facultyName, 'R. Sharma, K. Verma & Team');
+    for (const wrong of ['Sharma 2', 'R@vi', '& Sharma']) assert.equal((await mentors(wrong))[0], 400, wrong);
   });
 
   it('6 a different number that the principal wrote for the child stays', async () => {

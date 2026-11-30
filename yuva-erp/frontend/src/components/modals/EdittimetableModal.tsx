@@ -156,7 +156,7 @@ export const EditTimetableModal: React.FC<EditTimetableModalProps> = ({ slot, on
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="edittimetable-faculty" className="block text-xs font-medium text-slate-700 mb-1">Faculty</label>
-              <NameInput id="edittimetable-faculty"
+              <NameInput id="edittimetable-faculty" kind="people"
                 type="text"
                 value={form.facultyName}
                 onChange={e => setForm({ ...form, facultyName: e.target.value })}

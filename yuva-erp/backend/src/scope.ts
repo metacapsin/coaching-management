@@ -10,7 +10,7 @@ import { HttpError } from './errors.ts';
 import type { Store } from './store.ts';
 import { LISTS } from './store.ts';
 import { profileProblems } from './profileRules.ts';
-import { checkName, checkTitle, todayLocal } from './validate.ts';
+import { checkName, checkPeople, checkTitle, todayLocal } from './validate.ts';
 
 const MAX_ITEMS_PER_REQUEST = 200000;
 
@@ -254,7 +254,7 @@ async function checkNamesOf(list: string, plan: { upsert: any[] }, store: Store)
       const value = item[field];
       if (typeof value !== 'string' || !value.trim()) continue;
       if (before[item.id] && before[item.id][field] === value) continue;
-      (label.startsWith('name of the program') || label.startsWith('name of the batch') ? checkTitle : checkName)(value.trim(), label);
+      (field === 'facultyName' ? checkPeople : label.startsWith('name of the program') || label.startsWith('name of the batch') ? checkTitle : checkName)(value.trim(), label);
     }
   }
 }

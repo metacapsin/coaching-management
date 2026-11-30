@@ -1,4 +1,5 @@
 import { Select } from '../ui/Pickers';
+import { inWeekOrder } from '../utils/helpers';
 import React, { useState, useMemo } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
@@ -253,7 +254,7 @@ export const BatchesTimetableView: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span>
-                        <strong>Timing:</strong> {batch.startTime} - {batch.endTime} ({batch.scheduleDays.join(', ')})
+                        <strong>Timing:</strong> {batch.startTime} - {batch.endTime} ({inWeekOrder(batch.scheduleDays).join(', ')})
                       </span>
                     </div>
                     <div className="flex items-center gap-2">

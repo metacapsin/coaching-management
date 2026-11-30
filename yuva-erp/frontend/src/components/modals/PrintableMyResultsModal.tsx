@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAuth } from '../../Context/AuthContext';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam, Student } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
@@ -21,11 +22,12 @@ export const PrintableMyResultsModal: React.FC<{ student: Student; batchName: st
 }) => {
   const { profile } = useInstitute();
   const signatory = useSignatoryName();
+  const { user } = useAuth();
   const total = rows.reduce((n, r) => n + r.result.marksObtained, 0);
   const max = rows.reduce((n, r) => n + r.exam.maxMarks, 0);
 
   return (
-    <ModalShell title="My Results" subtitle={student.name} icon={Award} iconClass="bg-amber-500" width="lg" onClose={onClose}>
+    <ModalShell title={user?.isParent ? 'Results' : 'My Results'} subtitle={student.name} icon={Award} iconClass="bg-amber-500" width="lg" onClose={onClose}>
       <div className="px-6 py-3 border-b border-slate-100 flex justify-end print:hidden">
         <button onClick={() => window.print()} className="ui-btn ui-btn-primary">
           <Printer className="w-4 h-4" />

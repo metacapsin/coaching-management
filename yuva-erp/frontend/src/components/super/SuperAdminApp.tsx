@@ -210,11 +210,16 @@ const ACTION_TEXT: Record<string, string> = {
   'coaching-admin-password': 'Principal password set',
   login: 'Signed in',
   'login-failed': 'Failed sign in',
-  'change-password': 'Password changed'
+  'change-password': 'Password changed',
+  'change-email': 'Sign in email changed',
+  profile: 'Own details changed',
+  'coaching-payment': 'Payment recorded',
+  'password-reset-requested': 'New password asked',
+  'password-reset-by-email': 'Password reset by email'
 };
 
-// What happened on the platform (newest first)
-const ActivityPanel: React.FC = () => {
+// What happened on the platform (newest first). `stamp` changes after every action: an open list is then read again
+const ActivityPanel: React.FC<{ stamp: string }> = ({ stamp }) => {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<ActivityEntry[] | null>(null);
   const [error, setError] = useState('');
@@ -227,6 +232,11 @@ const ActivityPanel: React.FC = () => {
       setError(errText(err));
     }
   };
+
+  useEffect(() => {
+    if (open) void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stamp]);
 
   return (
     <section className="ui-card overflow-hidden">
@@ -287,17 +297,23 @@ const Dashboard: React.FC<{ user: AuthUser; onSignOut: () => void }> = ({ user, 
   // one message at a time, each for its own full time (the timer of an older message must not take the newer one away)
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const flash = (type: 'ok' | 'error', text: string, wa?: string) => {
+    setDone(n => n + 1);
     setNotice({ type, text, wa });
     clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(null), wa ? 30000 : 6000);
   };
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
+  const [done, setDone] = useState(0); // how many actions were answered
+  // one decision at a time: a second press while the server is still answering does nothing
+  const deciding = useRef(false);
+  const [busy, setBusy] = useState(false);
 
   // Approve or reject a request: the principal is told by email (when the server can send it); if not, the same words
   // are offered here to send on WhatsApp
   const waUrl = (phone: string, message: string) => `https://wa.me/${toWhatsAppNumber(phone)}?text=${encodeURIComponent(message)}`;
 
   const decide = async (kind: 'approve' | 'reject', o: OrgSummary) => {
+    if (deciding.current) return;
     let reason = '';
     if (kind === 'reject') {
       const answer = window.prompt(`Reject the request of ${o.name}?
@@ -305,6 +321,8 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
       if (answer === null) return;
       reason = answer.trim();
     }
+    deciding.current = true;
+    setBusy(true);
     try {
       const res = kind === 'approve' ? await superApi.approve(o.id) : await superApi.reject(o.id, reason);
       const what = kind === 'approve' ? `${o.name} was approved. Its principal can sign in now.` : `The request of ${o.name} was rejected.`;
@@ -318,6 +336,9 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
       reload();
     } catch (err) {
       flash('error', errText(err));
+    } finally {
+      deciding.current = false;
+      setBusy(false);
     }
   };
 
@@ -333,9 +354,11 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
 
   // the list of the coachings for the PDF and the CSV file
   const LIST_HEAD = ['Coaching', 'City', 'Status', 'Principal', 'Principal email', 'Principal phone', 'Students', 'Teachers', 'Since'];
-  const LIST_WIDTHS = [2.4, 1.3, 1.3, 1.8, 2.8, 1.6, 0.9, 0.9, 1.1];
-  const STATUS_HEX: Record<string, string> = { active: '#15803d', inactive: '#b91c1c', pending: '#b45309', suspended: '#b91c1c' };
-  const STATUS_NAME: Record<string, 'green' | 'red' | 'amber'> = { active: 'green', inactive: 'red', pending: 'amber', suspended: 'red' };
+  const LIST_WIDTHS = [2.4, 1.3, 1.4, 1.8, 2.8, 1.6, 0.9, 0.9, 1.1];
+  // the states, in the words of the screen
+  const stateWord = (o: OrgSummary) => (isIdle(o) ? 'Inactive' : o.status === 'pending' ? 'Waiting' : STATUS_LABEL[o.status]);
+  const STATUS_HEX: Record<string, string> = { Active: '#15803d', Inactive: '#b91c1c', Waiting: '#b45309', 'Switched off': '#b91c1c' };
+  const STATUS_NAME: Record<string, 'green' | 'red' | 'amber'> = { Active: 'green', Inactive: 'red', Waiting: 'amber', 'Switched off': 'red' };
   // the boxes on top of the PDF
   const listSummary = () => [
     { label: 'Coachings', value: orgs.length },
@@ -348,7 +371,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
     orgs.map(o => [
       o.name,
       o.city,
-      o.status === 'active' && o.principalOnline === false ? 'inactive' : o.status,
+      stateWord(o),
       o.admin?.name ?? '',
       o.admin?.email ?? '',
       o.admin?.phone ?? '',
@@ -413,6 +436,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
                 headers: LIST_HEAD,
                 rows: listRows(),
                 weights: LIST_WIDTHS,
+                wrap: true,
                 summary: listSummary(),
                 brand: { name: 'AcademiaOS', tagline: 'Super Admin report' },
                 footer: 'AcademiaOS - Coaching institute management - this list is kept by the Super Admin',
@@ -514,11 +538,11 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
                     </div>
                   </div>
                   <div className="flex gap-2 shrink-0">
-                    <button type="button" onClick={() => decide('approve', o)} className="ui-btn ui-btn-primary">
+                    <button type="button" disabled={busy} onClick={() => decide('approve', o)} className="ui-btn ui-btn-primary">
                       <Check className="w-4 h-4" />
                       Approve
                     </button>
-                    <button type="button" onClick={() => decide('reject', o)} className="ui-btn ui-btn-secondary text-ui-danger">
+                    <button type="button" disabled={busy} onClick={() => decide('reject', o)} className="ui-btn ui-btn-secondary text-ui-danger">
                       <X className="w-4 h-4" />
                       Reject
                     </button>
@@ -600,9 +624,9 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
                           )}
                           {o.id === 'default' && <span className="ui-badge">Demo</span>}
                           {o.admin?.resetRequestedAt && (
-                            <span className="ui-badge ui-badge-warning">
+                            <span title="The principal pressed “Forgot your password?”: a code to choose a new one goes to the principal's email. Nothing for you to do." className="ui-badge ui-badge-warning">
                               <KeyRound className="w-3 h-3" />
-                              Asked for a new password
+                              Asked for a new password (by email)
                             </span>
                           )}
                         </div>
@@ -665,10 +689,10 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
                         <>
                           <span className="text-xs text-ui-muted">Waiting for your answer</span>
                           <div className="flex gap-2">
-                            <button type="button" onClick={() => decide('approve', o)} className="ui-btn ui-btn-primary ui-btn-sm">
+                            <button type="button" disabled={busy} onClick={() => decide('approve', o)} className="ui-btn ui-btn-primary ui-btn-sm">
                               Approve
                             </button>
-                            <button type="button" onClick={() => decide('reject', o)} className="ui-btn ui-btn-secondary ui-btn-sm text-ui-danger">
+                            <button type="button" disabled={busy} onClick={() => decide('reject', o)} className="ui-btn ui-btn-secondary ui-btn-sm text-ui-danger">
                               Reject
                             </button>
                           </div>
@@ -691,7 +715,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
         )}
       </section>
 
-      <ActivityPanel />
+      <ActivityPanel stamp={`${done} ${orgs.map(o => o.id + o.status).join()}`} />
 
       {modal?.kind === 'delete' && <DeleteModal org={modal.org} onClose={() => setModal(null)} onDone={msg => { flash('ok', msg); reload(); }} />}
       {modal?.kind === 'mine' && <MyPasswordModal onClose={() => setModal(null)} onDone={msg => flash('ok', msg)} />}

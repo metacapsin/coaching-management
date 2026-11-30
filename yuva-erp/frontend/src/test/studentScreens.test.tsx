@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const markHomework = vi.fn(async () => undefined);
 let isParent = false;
+let classes = 1;
 let submissions: { materialId: string; studentId: string }[] = [];
 const student = { id: 's1', name: 'Aman Verma', rollNo: '01', grade: 'Class 12', targetExam: 'JEE', batchId: 'b1', courseId: 'c1', status: 'active', totalFees: 60000, discount: 5000, feePaid: 40000 };
 const homework = { id: 'm1', type: 'homework', title: 'Motion worksheet', description: '', subject: 'Physics', batchId: 'b1', batchName: 'Batch A', createdAt: '2026-01-01', authorName: 'Ravi', confirmed: true };
@@ -15,7 +16,7 @@ const institute = {
   timetable: [],
   attendance: [{ id: 'a1', date: '2026-01-05', batchId: 'b1', records: { s1: 'absent' } }],
   transactions: [{ id: 't1', receiptNo: 'R-1', date: '2026-01-02', amount: 40000, paymentMethod: 'Cash', studentId: 's1' }],
-  exams: [],
+  exams: [] as unknown[],
   notificationLogs: [],
   leaveRequests: [],
   announcements: [],
@@ -23,7 +24,7 @@ const institute = {
   get submissions() {
     return submissions;
   },
-  getStudentAttendanceStats: () => ({ total: 1, present: 0, absent: 1, late: 0, excused: 0, percentage: 0 }),
+  getStudentAttendanceStats: () => ({ total: classes, present: 0, absent: classes, late: 0, excused: 0, percentage: classes ? 0 : 100 }),
   markHomework,
   deleteMaterial: vi.fn(),
   notifyHomework: vi.fn(),
@@ -40,6 +41,7 @@ afterEach(() => {
   cleanup();
   markHomework.mockClear();
   isParent = false;
+  classes = 1;
   submissions = [];
 });
 
@@ -62,6 +64,24 @@ describe('the home page of a student', () => {
     expect([...grid.children]).toEqual(names.map(card));
     // the results take the whole row
     expect(card('My Test Results').className).toContain('lg:col-span-2');
+  });
+
+  it('a parent reads about the child: no heading says "My"', () => {
+    isParent = true;
+    institute.exams.push({ id: 'e1', title: 'Unit Test', subject: 'Physics', batchId: 'b1', date: '2026-01-04', maxMarks: 100, passMarks: 35, status: 'published', results: { s1: { marksObtained: 70 } } });
+    render(<StudentPortalView />);
+    institute.exams.length = 0;
+    for (const name of ['Classes Today', 'Test Results', 'Weekly Timetable', 'Fees']) expect(screen.getByRole('heading', { name })).not.toBeNull();
+    expect(screen.queryAllByText(/^My /)).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Print results' })).not.toBeNull();
+  });
+
+  it('shows no percentage before the first class is marked', () => {
+    classes = 0;
+    render(<StudentPortalView />);
+    const card = screen.getByText('My Attendance').closest('.rounded-xl') as HTMLElement;
+    expect(card.textContent).toContain('—');
+    expect(card.textContent).not.toContain('%');
   });
 
   it('the student can ask for leave, a parent cannot', () => {

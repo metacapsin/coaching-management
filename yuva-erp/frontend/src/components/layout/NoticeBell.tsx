@@ -118,7 +118,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
     if (role === 'teacher') {
       const now = Date.now();
       for (const e of exams) {
-        if (e.confirmed !== false || (e.teacherId && e.teacherId !== user?.id) || !sameSubject(user?.subject, e.subject)) continue;
+        if (e.confirmed !== false || e.status === 'published' || (e.teacherId && e.teacherId !== user?.id) || !sameSubject(user?.subject, e.subject)) continue;
         list.push({
           id: `confirm-${e.id}`,
           kind: 'confirm',

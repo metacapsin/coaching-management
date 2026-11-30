@@ -189,7 +189,7 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
 
           <div>
             <label htmlFor="editbatch-faculty-mentors" className="block text-xs font-medium text-slate-700 mb-1">Faculty / Mentors</label>
-            <NameInput id="editbatch-faculty-mentors"
+            <NameInput id="editbatch-faculty-mentors" kind="people"
               type="text"
               value={form.facultyName}
               onChange={e => setForm({ ...form, facultyName: e.target.value })}

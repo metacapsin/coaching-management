@@ -62,6 +62,10 @@ export const rankOf = (score: number, allScores: number[]): number =>
 export const fillTemplate = (body: string, vars: Record<string, string | number>): string =>
   body.replace(/{{\s*(\w+)\s*}}/g, (match, key: string) => (key in vars ? String(vars[key]) : match));
 
+// The days of a batch as the week goes, whatever the order they were ticked in
+const WEEK_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const inWeekOrder = (days: string[]): string[] => [...days].sort((a, b) => WEEK_ORDER.indexOf(a) - WEEK_ORDER.indexOf(b));
+
 // Quotes a CSV cell and blocks spreadsheet formula injection.
 export const csvCell = (value: string | number): string => {
   if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '""'; // real numbers stay numbers

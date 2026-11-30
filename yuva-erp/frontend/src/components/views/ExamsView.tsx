@@ -371,7 +371,7 @@ export const ExamsView: React.FC = () => {
                       Waiting for {currentExam.teacherName || 'the teacher'} to confirm the date
                     </span>
                   )}
-                  {currentExam.confirmed === false && user?.role === 'teacher' && (!currentExam.teacherId || currentExam.teacherId === user.id) && mayTellAbout(currentExam.subject) && (
+                  {currentExam.confirmed === false && currentExam.status !== 'published' && user?.role === 'teacher' && (!currentExam.teacherId || currentExam.teacherId === user.id) && mayTellAbout(currentExam.subject) && (
                     <button
                       onClick={() => {
                         confirmExam(currentExam.id);

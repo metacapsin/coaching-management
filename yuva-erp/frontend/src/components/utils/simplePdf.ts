@@ -55,6 +55,8 @@ export interface PdfTable {
   /** a colour (#rrggbb) for a cell, or nothing */
   colorize?: (column: number, value: string | number) => string | undefined;
   footer?: string;
+  /** a long cell goes on in further lines (the row grows) instead of being cut with "..." */
+  wrap?: boolean;
 }
 
 /** The table as the bytes of a PDF file. */
@@ -70,6 +72,20 @@ export function buildTablePdf(t: PdfTable): Uint8Array {
     return text.length > max ? text.slice(0, max - 3) + '...' : text;
   };
   const textWidth = (s: string, size: number) => s.length * size * 0.52;
+  // the lines of one cell: cut at a space where there is one; a long word (an email address) goes on in the next line
+  const split = (value: string, width: number): string[] => {
+    if (!t.wrap) return [fit(value, width)];
+    const max = Math.max(3, Math.floor((width - 12) / (FONT * 0.52)));
+    const lines: string[] = [];
+    let rest = value;
+    while (rest.length > max) {
+      const space = rest.lastIndexOf(' ', max);
+      const at = space > 0 ? space : max;
+      lines.push(rest.slice(0, at));
+      rest = rest.slice(space > 0 ? at + 1 : at);
+    }
+    return [...lines, rest];
+  };
 
   const pages: string[][] = [];
   let cmds: string[] = [];
@@ -133,16 +149,18 @@ export function buildTablePdf(t: PdfTable): Uint8Array {
   };
   newPage(true);
   rows.forEach((row, n) => {
-    if (y < MARGIN + 24 + ROW_H) newPage(false);
-    if (n % 2 === 1) rect(MARGIN, y - ROW_H, usable, ROW_H, PDF_COLORS.soft); // every second row is shaded
+    const cells = row.map((cell, i) => split(clean(cell), widths[i]));
+    const height = ROW_H + (Math.max(1, ...cells.map(c => c.length)) - 1) * (FONT + 2);
+    if (y < MARGIN + 24 + height) newPage(false);
+    if (n % 2 === 1) rect(MARGIN, y - height, usable, height, PDF_COLORS.soft); // every second row is shaded
     let x = MARGIN;
     row.forEach((cell, i) => {
       const color = t.colorize?.(i, cell);
-      text(fit(clean(cell), widths[i]), x + 6, y - 12, { bold: Boolean(color), color });
+      cells[i].forEach((part, k) => text(part, x + 6, y - 12 - k * (FONT + 2), { bold: Boolean(color), color }));
       x += widths[i];
     });
-    line(MARGIN, y - ROW_H, PAGE_W - MARGIN, y - ROW_H, PDF_COLORS.line, 0.4);
-    y -= ROW_H;
+    line(MARGIN, y - height, PAGE_W - MARGIN, y - height, PDF_COLORS.line, 0.4);
+    y -= height;
   });
   pages.push(cmds);
 

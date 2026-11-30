@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useEscape } from '../ui/useEscape';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
-import { TIME_REGEX, normalizeTime, timeToMinutes } from '../utils/helpers';
+import { TIME_REGEX, normalizeTime, timeToMinutes, inWeekOrder } from '../utils/helpers';
 import { X, Layers, Check } from 'lucide-react';
 import { Dialog } from '../ui/Dialog';
 
@@ -89,7 +89,7 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
       facultyName: formData.facultyName.trim(),
       classTeacherId: formData.classTeacherId || undefined,
       classroom: formData.classroom.trim(),
-      scheduleDays: formData.scheduleDays,
+      scheduleDays: inWeekOrder(formData.scheduleDays),
       startTime: normalizeTime(formData.startTime),
       endTime: normalizeTime(formData.endTime),
       status: formData.status
@@ -165,7 +165,7 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
 
           <div>
             <label htmlFor="createbatch-assigned-faculty-mentors" className="block text-xs font-medium text-slate-700 mb-1">Assigned Faculty / Mentors</label>
-            <NameInput id="createbatch-assigned-faculty-mentors"
+            <NameInput id="createbatch-assigned-faculty-mentors" kind="people"
               type="text"
               placeholder="e.g. Dr. Arvind Mehta & Prof. Raman Iyer"
               value={formData.facultyName}

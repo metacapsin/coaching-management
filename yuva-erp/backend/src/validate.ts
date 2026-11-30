@@ -62,6 +62,7 @@ export function portalLabel(role: string, isParent = false): string {
 // the signs of Hindi), spaces, and only a dot, an apostrophe and a hyphen (Md. Sahil, D'Souza, Mary-Ann). NO numbers and no other symbol.
 // A TITLE (a coaching, a program, a batch): the same, and numbers are fine too ("Class 10", "Batch A1").
 const PERSON_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u;
+const PEOPLE_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'’,&-]*$/u;
 const TITLE_OK = /^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .'’-]*$/u;
 
 export function isPersonName(value: unknown): boolean {
@@ -72,6 +73,13 @@ export function isPersonName(value: unknown): boolean {
 export function checkName(value: unknown, label = 'name'): void {
   if (!isPersonName(value)) {
     throw new HttpError(400, `The ${label} is not valid: it can have only letters and spaces (and . ' -). Numbers and symbols like @ # $ % ^ & * ! are not allowed.`);
+  }
+}
+
+/** Refuses the mentors of a batch or a class with a number or a symbol; several names are joined with a comma or &. */
+export function checkPeople(value: unknown, label = 'name'): void {
+  if (!(typeof value === 'string' && value.length <= 120 && PEOPLE_OK.test(value))) {
+    throw new HttpError(400, `The ${label} is not valid: it can have only letters and spaces (and . ' - , &). Numbers and symbols like @ # $ % ^ * ! are not allowed.`);
   }
 }
 

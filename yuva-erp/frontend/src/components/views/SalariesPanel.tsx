@@ -84,6 +84,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
   const month = toLocalISODate().slice(0, 7);
   const [editing, setEditing] = useState<{ salary: Salary | null } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Salary | null>(null);
+  const [payTarget, setPayTarget] = useState<Salary | null>(null);
 
   const active = salaries.filter(s => s.active);
   const payroll = active.reduce((n, s) => n + s.monthlySalary, 0);
@@ -102,7 +103,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
 
       <StatStrip
         items={[
-          { label: 'Salary every month', value: `${cur}${formatINR(payroll)}`, note: `${active.length} people` },
+          { label: 'Salary every month', value: `${cur}${formatINR(payroll)}`, note: `${active.length} ${active.length === 1 ? 'person' : 'people'}` },
           { label: `Paid for ${monthLabel(month)}`, value: `${cur}${formatINR(paid)}`, tone: 'good' },
           { label: 'Still to pay this month', value: `${cur}${formatINR(Math.max(0, payroll - paid))}`, tone: payroll - paid > 0 ? 'warn' : 'plain' }
         ]}
@@ -150,7 +151,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
                           </span>
                         ) : (
                           <button
-                            onClick={() => paySalary(s.id, month)}
+                            onClick={() => setPayTarget(s)}
                             className="ui-btn ui-btn-primary ui-btn-sm"
                           >
                             Pay {cur}
@@ -198,6 +199,31 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
                 className="ui-btn ui-btn-danger"
               >
                 Remove
+              </button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+
+      {payTarget && (
+        <Dialog label="Pay this salary?" onEscape={() => setPayTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
+            <h2 className="text-lg font-semibold">Pay this salary?</h2>
+            <p className="text-sm text-slate-600 mt-2">
+              <strong>{cur}{formatINR(payTarget.monthlySalary)}</strong> to <strong>{payTarget.name}</strong> for {monthLabel(month)}. It is written in the expenses as paid today.
+            </p>
+            <div className="pt-5 flex justify-end gap-2">
+              <button onClick={() => setPayTarget(null)} className="ui-btn ui-btn-secondary">
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  paySalary(payTarget.id, month);
+                  setPayTarget(null);
+                }}
+                className="ui-btn ui-btn-primary"
+              >
+                Yes, pay
               </button>
             </div>
           </div>

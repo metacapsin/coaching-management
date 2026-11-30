@@ -47,6 +47,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
   const course = courses.find(c => c.id === student.courseId);
   const studentTxs = transactions.filter(t => t.studentId === student.id);
   const attStats = getStudentAttendanceStats(student.id);
+  const attendanceSays = attStats.total ? `${attStats.percentage}%` : '—'; // no class marked yet: no percentage
 
   // Everything that happened with this student, newest first
   type TimelineEvent = { date: string; icon: React.ReactNode; title: string; detail?: string; tone: string };
@@ -112,7 +113,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
 
   const handleOpenWhatsApp = () => {
     const cleanPhone = student.parentPhone.replace(/[^0-9]/g, '');
-    const message = `Namaste ${student.parentName} ji, updating you regarding ${student.name} (${student.rollNo}) at ${profile.name}. Current Attendance: ${attStats.percentage}%, Outstanding Fee Balance: ${profile.currencySymbol}${outstanding.toLocaleString()}. Please let us know if you have any questions.`;
+    const message = `Namaste ${student.parentName} ji, updating you regarding ${student.name} (${student.rollNo}) at ${profile.name}. Current Attendance: ${attStats.total ? `${attStats.percentage}%` : 'no class marked yet'}, Outstanding Fee Balance: ${profile.currencySymbol}${outstanding.toLocaleString()}. Please let us know if you have any questions.`;
     
     sendNotification({
       type: 'general_announcement',
@@ -217,7 +218,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               activeTab === 'attendance' ? 'border-blue-600 text-blue-600 font-semibold' : 'border-transparent hover:text-slate-900'
             }`}
           >
-            Attendance ({attStats.percentage}%)
+            Attendance ({attendanceSays})
           </button>
           <button
             onClick={() => setActiveTab('exams')}
@@ -250,7 +251,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
                 <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/50">
                   <span className="text-xs text-slate-500 block">Attendance Rate</span>
                   <span className="text-xl font-bold text-slate-900 mt-1 block">
-                    {attStats.percentage}%
+                    {attendanceSays}
                   </span>
                   <span className="text-[11px] text-slate-500">
                     {attStats.present} present of {attStats.total} marked lectures
@@ -438,14 +439,14 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
                   <span className="text-amber-600">Late Marked</span>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                  <span className="text-slate-800 block font-semibold text-lg">{attStats.percentage}%</span>
+                  <span className="text-slate-800 block font-semibold text-lg">{attendanceSays}</span>
                   <span className="text-slate-500">Overall Rate</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-lg border border-slate-200 bg-white text-xs">
                 <p className="text-slate-600 leading-relaxed">
-                  The student has maintained a <strong className="text-slate-900">{attStats.percentage}%</strong> attendance record across academic lectures.
+                  {attStats.total ? <>The student has maintained a <strong className="text-slate-900">{attStats.percentage}%</strong> attendance record across academic lectures.</> : 'No class is marked yet.'}{' '}
                   Parents receive automated WhatsApp and SMS alerts for any unexcused absences.
                 </p>
               </div>

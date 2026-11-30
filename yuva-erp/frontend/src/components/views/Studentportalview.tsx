@@ -131,6 +131,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
   const payLink = payPageLink(profile, student.name, balance);
   const nextTest = upcoming[0];
   const daysToTest = nextTest ? Math.round((new Date(`${nextTest.date}T00:00:00`).getTime() - new Date(`${todayStr}T00:00:00`).getTime()) / 86400000) : 0;
+  const my = user?.isParent ? '' : 'My ';
   const nextTestTitle = user?.isParent ? 'Next test of your child' : 'Your next test';
 
   return (
@@ -231,10 +232,10 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
       {/* KPI cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          label="My Attendance"
+          label={`${my}Attendance`}
           icon={CalendarCheck}
-          accent={stats.percentage < 75 ? 'rose' : 'blue'}
-          value={<span className={`text-3xl font-bold tracking-tight ${stats.percentage < 75 ? 'text-rose-600' : 'text-slate-900'}`}>{stats.percentage}%</span>}
+          accent={stats.total && stats.percentage < 75 ? 'rose' : 'blue'}
+          value={<span className={`text-3xl font-bold tracking-tight ${stats.total && stats.percentage < 75 ? 'text-rose-600' : 'text-slate-900'}`}>{stats.total ? `${stats.percentage}%` : '—'}</span>}
           footer={
             <>
               {stats.present} of {stats.total} classes attended
@@ -282,7 +283,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
           <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
             <Clock className="w-4 h-4 text-blue-600" />
-            <h3 className="text-sm font-semibold text-slate-900">My Classes Today</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{my}Classes Today</h3>
             <span className="text-xs text-slate-500">· {todayClasses.length} scheduled</span>
           </div>
           {todayClasses.length === 0 ? (
@@ -334,14 +335,14 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden lg:col-span-2">
           <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
             <Award className="w-4 h-4 text-blue-600" />
-            <h3 className="text-sm font-semibold text-slate-900">My Test Results</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{my}Test Results</h3>
             {results.length > 0 && (
               <button
                 onClick={() => setShowResults(true)}
                 className="ui-btn ui-btn-secondary ui-btn-sm ml-auto"
               >
                 <Printer className="w-3.5 h-3.5" />
-                Print my results
+                {user?.isParent ? 'Print results' : 'Print my results'}
               </button>
             )}
           </div>
@@ -398,7 +399,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         {/* Weekly timetable */}
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
           <div className="p-4 border-b border-slate-200 bg-slate-50/50">
-            <h3 className="text-sm font-semibold text-slate-900">My Weekly Timetable</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{my}Weekly Timetable</h3>
           </div>
           <div className="divide-y divide-slate-100 flex-1 flex flex-col">
             {DAYS.map(day => {
@@ -440,7 +441,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
           <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
             <CreditCard className="w-4 h-4 text-blue-600" />
-            <h3 className="text-sm font-semibold text-slate-900">My Fees</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{my}Fees</h3>
           </div>
           <div className="p-4 space-y-2 text-xs border-b border-slate-100">
             <div className="flex justify-between">

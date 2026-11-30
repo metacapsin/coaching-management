@@ -16,7 +16,8 @@ const logs = [
 ];
 const exams = [
   { id: 'ex1', title: 'Unit test 4', subject: 'Physics', batchName: 'Class 12 Batch', date: '2026-11-08', confirmed: false, teacherId: 'u-teacher' },
-  { id: 'ex2', title: 'Maths test', subject: 'Maths', batchName: 'Class 12 Batch', date: '2026-11-09', confirmed: false } // another subject
+  { id: 'ex2', title: 'Maths test', subject: 'Maths', batchName: 'Class 12 Batch', date: '2026-11-09', confirmed: false }, // another subject
+  { id: 'ex3', title: 'Old result', subject: 'Physics', batchName: 'Class 12 Batch', date: '2026-11-01', confirmed: false, status: 'published', teacherId: 'u-teacher' } // the result is out: nothing to confirm
 ];
 const materials = [{ id: 'm1', type: 'homework', title: 'Optics worksheet', subject: 'Physics', batchName: 'Class 12 Batch', dueDate: '2026-11-09', confirmed: false }];
 const leaveRequests = [{ id: 'l1', studentId: 's1', studentName: 'Alice', batchName: 'Class 12 Batch', parentName: 'Mrs Verma', parentPhone: '9000000001', fromDate: '2026-11-10', toDate: '2026-11-11', reason: 'A family wedding in another city', status: 'pending', createdAt: '2026-11-05T09:00:00Z' }];
@@ -44,6 +45,7 @@ describe('the bell of everybody', () => {
     render(<NoticeBell onOpen={noop} />);
     expect(bell().textContent).toBe('7'); // the meeting, the holiday, the notice of the principal, the new student, and three things to confirm (no subject on record: not limited)
     fireEvent.click(bell());
+    expect(screen.queryByText(/Old result/)).toBeNull();
     expect(screen.getByText('Teachers meeting')).not.toBeNull();
     expect(screen.getByText('Holiday')).not.toBeNull();
     expect(screen.getByText('Newbie Kid')).not.toBeNull();

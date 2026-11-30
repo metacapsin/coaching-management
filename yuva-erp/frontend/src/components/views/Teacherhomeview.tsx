@@ -4,7 +4,7 @@ import { BannerButton, HomeBanner, KpiCard } from '../ui/HomeBlocks';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import { CalendarCheck, Clock, Award, Users, Layers, AlertTriangle, CheckCircle2, CalendarX } from 'lucide-react';
-import { plural } from '../utils/helpers';
+import { plural, inWeekOrder } from '../utils/helpers';
 import { StudentAvatar } from '../ui/StudentAvatar';
 import { EmptyState } from '../ui/EmptyState';
 
@@ -157,7 +157,7 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
                   <p className="text-xs text-slate-500 mt-1">
                     {b.classroom} · {b.startTime} - {b.endTime}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">{b.scheduleDays.join(', ')}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{inWeekOrder(b.scheduleDays).join(', ')}</p>
                 </div>
                 <span className={`ui-badge shrink-0 ${marked ? 'ui-badge-success' : 'ui-badge-warning'}`}>
                   {marked ? 'Attendance marked today' : 'Not marked today'}

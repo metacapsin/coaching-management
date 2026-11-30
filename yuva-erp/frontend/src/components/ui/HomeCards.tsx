@@ -136,7 +136,7 @@ export const GettingStarted: React.FC<{ onNavigate: Go; onOpenAdmission: () => v
   const { courses, batches, students, profile } = useInstitute();
 
   const steps = [
-    { done: !!profile.name && profile.name !== 'My Institute', label: 'Fill in the institute profile', hint: 'Name, address and phone appear on receipts', go: () => onNavigate('settings') },
+    { done: !!profile.name && profile.name !== 'My Institute' && !!profile.address?.trim() && !!profile.phone?.trim(), label: 'Fill in the institute profile', hint: 'Name, address and phone appear on receipts', go: () => onNavigate('settings') },
     { done: courses.length > 0, label: 'Add your programs and standard fees', hint: 'Fees & Invoicing → Programs & Standard Fees', go: () => onNavigate('fees') },
     { done: batches.length > 0, label: 'Create a batch', hint: 'Batches & Timetable → New batch', go: () => onNavigate('batches') },
     { done: students.length > 0, label: 'Admit the first student', hint: 'Fees and roll number are filled in for you', go: onOpenAdmission }

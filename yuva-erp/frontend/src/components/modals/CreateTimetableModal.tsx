@@ -179,7 +179,7 @@ export const CreateTimetableModal: React.FC<CreateTimetableModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="createtimetable-faculty-name" className="block text-xs font-medium text-slate-700 mb-1">Faculty Name</label>
-              <NameInput id="createtimetable-faculty-name"
+              <NameInput id="createtimetable-faculty-name" kind="people"
                 type="text"
                 value={formData.facultyName}
                 onChange={e => setFormData({ ...formData, facultyName: e.target.value })}
