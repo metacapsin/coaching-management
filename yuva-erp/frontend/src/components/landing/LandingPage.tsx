@@ -141,7 +141,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: 'Do fees get paid online?', a: 'Not yet. The principal writes down every payment and the app prints the receipt. Online payment needs a paid gateway and can be added later.' },
   { q: 'How are parents told about fees or absence?', a: 'When a student is marked absent or late, the parent gets an email by itself (if the parent’s email is on record). For WhatsApp, the app prepares the message and opens it for you to send. Automatic WhatsApp sending needs a paid service and is not included yet.' },
   { q: 'Does it work on a phone?', a: 'Yes, every page fits a phone screen and nothing has to be installed.' },
-  { q: 'What if I forget my password?', a: 'The principal or the Super Admin sets a new one. The person chooses an own password at the next sign in.' },
+  { q: 'What if I forget my password?', a: 'A principal, teacher, student or parent presses "Forgot your password?" on the sign in page: a 6-digit code goes to their email, and with it they choose a new password. The principal can also set a new one for a teacher, student or parent, who then chooses an own password at the next sign in.' },
   { q: 'Can I take my data out?', a: 'Yes. Reports download as PDF or Excel, and the whole coaching can be downloaded as a backup file and restored later.' }
 ];
 
