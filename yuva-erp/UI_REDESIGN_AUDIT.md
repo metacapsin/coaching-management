@@ -530,6 +530,10 @@ open issues and what was not tested are listed in the QA report.
 The Phase 7 layout left the right column mostly empty when a student had little data. `views/Studentportalview.tsx`: one grid of two columns, results across both, long
 lists scroll inside their card; one test added in `test/studentScreens.test.tsx`.
 
+### After Phase 11: "Getting started" readable in dark (30 November 2026, asked by the user)
+
+Older fault: the pale colour fade of the box did not turn dark. `ui/HomeCards.tsx`: flat blue ground, steps on the card colour. One test added in `test/designSystem.test.tsx`.
+
 ### Found during Phase 7, older than this redesign, not changed (needs the user's decision)
 
 A test or homework that the principal wrote for a teacher and that the teacher **has not confirmed yet** is already shown to the student (home page, Study Material); the server sends it.

@@ -1,5 +1,5 @@
 // The design system: the colours of both themes can be read, and the shared pieces do what they promise.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Inbox } from 'lucide-react';
@@ -133,5 +133,15 @@ describe('the shared pieces', () => {
       </ModalShell>
     );
     expect(document.activeElement).toBe(screen.getByLabelText('Name'));
+  });
+});
+
+// dark mode turns the colour of a class around, but not the colours of a fade: a pale fade stays pale under pale words
+describe('boxes in dark mode', () => {
+  it('no screen has a pale colour fade as its ground', () => {
+    const files = (readdirSync('src/components', { recursive: true }) as string[]).filter(f => f.endsWith('.tsx'));
+    expect(files.length).toBeGreaterThan(50);
+    const pale = files.filter(f => /(?<![\w-])(?:from|via|to)-[a-z]+-(?:50|100)(?![\w/])/.test(readFileSync(`src/components/${f}`, 'utf8')));
+    expect(pale).toEqual([]);
   });
 });

@@ -144,22 +144,22 @@ export const GettingStarted: React.FC<{ onNavigate: Go; onOpenAdmission: () => v
   if (steps.every(s => s.done)) return null;
 
   return (
-    <div className="bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
+    <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
       <h3 className="text-sm font-bold text-blue-900 flex items-center gap-2">
         <Rocket className="w-4 h-4" />
         Getting started
       </h3>
-      <p className="text-xs text-blue-800/80 mt-0.5">Four small steps and your institute is ready to use.</p>
+      <p className="text-xs text-blue-800 mt-0.5">Four small steps and your institute is ready to use.</p>
       <ul className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
         {steps.map(s => (
           <li key={s.label}>
             <button
               onClick={s.go}
-              className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-lg bg-white/70 hover:bg-white border border-blue-100 transition-colors"
+              className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-lg bg-ui-surface hover:bg-ui-surface-2 border border-blue-200 transition-colors"
             >
               {s.done ? <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" /> : <Circle className="w-4 h-4 text-slate-300 mt-0.5 shrink-0" />}
               <span>
-                <span className={`block text-xs font-semibold ${s.done ? 'text-slate-400 line-through' : 'text-slate-900'}`}>{s.label}</span>
+                <span className={`block text-xs font-semibold ${s.done ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{s.label}</span>
                 <span className="block text-[11px] text-slate-500">{s.hint}</span>
               </span>
             </button>

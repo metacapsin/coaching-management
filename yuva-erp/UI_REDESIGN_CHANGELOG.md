@@ -1,7 +1,8 @@
 # AcademiaOS UI redesign: change log
 
 Branch `design/final`. Compared: `f1675f6` (just before the 11 phases) with `2a9a97a` (end of Phase 10). Phase 11 changed no screen code; it added this file,
-`UI_REDESIGN_QA_REPORT.md` and the screenshots. One change came after it, asked by the user on 30 November: the layout of the student and parent home. Work done 25-30 November 2026.
+`UI_REDESIGN_QA_REPORT.md` and the screenshots. Two changes came after it, asked by the user on 30 November: the layout of the student and parent home, and the
+"Getting started" box in dark mode. Work done 25-30 November 2026.
 
 **Read this first.** `f1675f6` already had the clean look that was merged earlier on 25 November. The 11 phases therefore did not restyle the app from zero: they put one
 design system under it, finished the screens that still had their old look (shell, Super Admin, sign-in pages), fixed phone, dark-mode and print problems, and made
@@ -39,6 +40,7 @@ and build settings, and every test that existed before.
 - Printing: the student file, the ID card, admit cards and "My results" start at the top of a white page.
 - Student and parent home (after Phase 11): the cards stand two by two, the results across both, so neither side stays empty; long lists of receipts,
   attendance and tests scroll inside their card.
+- Principal of a new coaching (after Phase 11): the "Getting started" box can be read in dark mode.
 
 ## 3. Components
 
@@ -82,7 +84,7 @@ files), `ui/Field.tsx` (a label joined to its box, 1 file so far; other forms jo
 | `components/ui/ExportMenu.tsx` | 9 / 2 | The Download menu stays on the screen |
 | `components/ui/TeacherSelect.tsx` | 4 / 3 | Label joined to the list |
 | `components/ui/HomeBlocks.tsx` | 1 / 1 | 9-10 px words are 11 px |
-| `components/ui/HomeCards.tsx` | 9 / 9 | Larger small buttons, one accent colour |
+| `components/ui/HomeCards.tsx` | 13 / 13 | Larger small buttons, one accent colour; "Getting started" can be read in dark |
 | `components/ui/ProgressCharts.tsx` | 4 / 4 | Larger chart names |
 
 ### Sign in, website, payment, Super Admin
