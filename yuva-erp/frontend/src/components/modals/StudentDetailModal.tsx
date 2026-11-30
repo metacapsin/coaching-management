@@ -447,7 +447,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               <div className="p-3 rounded-lg border border-slate-200 bg-white text-xs">
                 <p className="text-slate-600 leading-relaxed">
                   {attStats.total ? <>The student has maintained a <strong className="text-slate-900">{attStats.percentage}%</strong> attendance record across academic lectures.</> : 'No class is marked yet.'}{' '}
-                  Parents receive automated WhatsApp and SMS alerts for any unexcused absences.
+                  The parent gets an email when the student is marked absent or late (only if the parent's email is on record).
                 </p>
               </div>
             </div>
