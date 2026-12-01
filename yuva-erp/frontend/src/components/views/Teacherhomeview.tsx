@@ -21,6 +21,15 @@ const formatDate = (iso?: string) => {
   return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 };
 
+// How wide a batch card is at least. The cards of a row grow to fill it, so no empty place stays after the last one; four in a
+// row (on a very wide screen) when that splits the number of batches better than three.
+const batchWidth = (count: number) => {
+  const fourInARow = count % 4 === 0 || (count % 3 !== 0 && count % 4 !== 1);
+  return fourInARow
+    ? 'basis-full md:basis-[calc(50%-0.5rem)] 2xl:basis-[calc(25%-0.75rem)]'
+    : 'basis-full md:basis-[calc(50%-0.5rem)] xl:basis-[calc(33.333%-0.667rem)]';
+};
+
 const timeToMinutes = (t: string) => {
   const m = (t || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!m) return 0;
@@ -142,30 +151,30 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
       )}
 
       {/* My batches */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="flex flex-wrap gap-4">
         {batches.map(b => {
           const enrolled = students.filter(s => s.batchId === b.id).length;
           const marked = markedToday.has(b.id);
           return (
-            <div key={b.id} className="bg-white rounded-xl border border-slate-200 p-5">
-              <div className="flex justify-between items-start">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-blue-600 shrink-0" />
-                    <h3 className="text-sm font-bold text-slate-900 truncate">{b.name}</h3>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {b.classroom} · {b.startTime} - {b.endTime}
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">{inWeekOrder(b.scheduleDays).join(', ')}</p>
+            <div key={b.id} className={`grow min-w-0 ${batchWidth(batches.length)} bg-white rounded-xl border border-slate-200 p-5`}>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-blue-600 shrink-0" />
+                  <h3 className="text-sm font-bold text-slate-900 break-words min-w-0">{b.name}</h3>
                 </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  {b.classroom} · {b.startTime} - {b.endTime}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">{inWeekOrder(b.scheduleDays).join(', ')}</p>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <Users className="w-3.5 h-3.5 text-slate-400" />
+                  {plural(enrolled, 'student')} enrolled
+                </span>
                 <span className={`ui-badge shrink-0 ${marked ? 'ui-badge-success' : 'ui-badge-warning'}`}>
                   {marked ? 'Attendance marked today' : 'Not marked today'}
                 </span>
-              </div>
-              <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-600">
-                <Users className="w-3.5 h-3.5 text-slate-400" />
-                {plural(enrolled, 'student')} enrolled
               </div>
             </div>
           );
@@ -173,100 +182,46 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          {/* Today's classes */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <Clock className="w-4 h-4 text-slate-600" />
-              <h3 className="text-sm font-semibold text-slate-900">Today's Classes</h3>
-              <span className="text-xs text-slate-500">· {todayClasses.length} scheduled</span>
-            </div>
-            {todayClasses.length === 0 ? (
+        {/* Today's classes */}
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col lg:col-span-2">
+          <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+            <Clock className="w-4 h-4 text-slate-600" />
+            <h3 className="text-sm font-semibold text-slate-900">Today's Classes</h3>
+            <span className="text-xs text-slate-500">· {todayClasses.length} scheduled</span>
+          </div>
+          {todayClasses.length === 0 ? (
+            <div className="flex-1 flex flex-col justify-center">
               <EmptyState icon={Clock} title="No classes scheduled for today." />
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {todayClasses.map(slot => (
-                  <div key={slot.id} className="p-4 flex items-center justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="text-center min-w-16 py-1 px-2 bg-slate-100 rounded-lg text-xs">
-                        <span className="font-semibold text-slate-900 block">{slot.startTime}</span>
-                        <span className="text-[10px] text-slate-500">{slot.endTime}</span>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-semibold text-slate-900">{slot.subject}</h4>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {slot.batchName} · {slot.classroom}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => onNavigate('attendance')}
-                      className="ui-btn ui-btn-secondary ui-btn-sm shrink-0"
-                    >
-                      Attendance
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* My students */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
-              <Users className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-semibold text-slate-900">My Students ({studentRows.length})</h3>
             </div>
-            {studentRows.length === 0 ? (
-              <EmptyState icon={Users} title="No students in your batches yet." />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase max-sm:!tracking-normal">
-                    <tr>
-                      <th className="p-2 sm:p-3">Student</th>
-                      <th className="p-2 sm:p-3">Batch</th>
-                      <th className="p-2 sm:p-3 text-center">Attendance</th>
-                      <th className="p-2 sm:p-3 text-center">Last Test</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {studentRows.map(({ student, attendance: att, classes, lastPercent }) => (
-                      <tr key={student.id} className="hover:bg-slate-50/60">
-                        <td className="p-2 sm:p-3">
-                          <div className="flex items-center gap-2.5">
-                            <StudentAvatar name={student.name} src={student.photoUrl} className="w-8 h-8 rounded-full text-[11px] shrink-0 max-sm:hidden" />
-                            <div>
-                              <span className="font-semibold text-slate-900 block">{student.name}</span>
-                              <span className="font-mono text-[11px] text-slate-500">{student.rollNo}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="p-2 sm:p-3 text-slate-700">
-                          {batches.find(b => b.id === student.batchId)?.name}
-                        </td>
-                        <td className="p-2 sm:p-3 text-center">
-                          <span
-                            className={`font-mono font-semibold ${
-                              classes > 0 && att < 75 ? 'text-rose-600' : 'text-slate-900'
-                            }`}
-                          >
-                            {classes > 0 ? `${att}%` : '—'}
-                          </span>
-                        </td>
-                        <td className="p-2 sm:p-3 text-center font-mono text-slate-700">
-                          {lastPercent !== null ? `${lastPercent}%` : '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {todayClasses.map(slot => (
+                <div key={slot.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="text-center min-w-16 py-1 px-2 bg-slate-100 rounded-lg text-xs">
+                      <span className="font-semibold text-slate-900 block">{slot.startTime}</span>
+                      <span className="text-[10px] text-slate-500">{slot.endTime}</span>
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-slate-900">{slot.subject}</h4>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {slot.batchName} · {slot.classroom}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => onNavigate('attendance')}
+                    className="ui-btn ui-btn-secondary ui-btn-sm shrink-0"
+                  >
+                    Attendance
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Upcoming tests (the card is as tall as the left column: no blank space under it) */}
+        {/* Upcoming tests (as tall as today's classes beside it) */}
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
           {/* green when there are tests coming, red when there is none (the icon says it too) */}
           <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
@@ -304,6 +259,60 @@ export const TeacherHomeView: React.FC<TeacherHomeViewProps> = ({ onNavigate }) 
             </div>
           )}
         </div>
+      </div>
+
+      {/* My students */}
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="p-4 border-b border-slate-200 flex items-center gap-2 bg-slate-50/50">
+          <Users className="w-4 h-4 text-blue-600" />
+          <h3 className="text-sm font-semibold text-slate-900">My Students ({studentRows.length})</h3>
+        </div>
+        {studentRows.length === 0 ? (
+          <EmptyState icon={Users} title="No students in your batches yet." />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase max-sm:!tracking-normal">
+                <tr>
+                  <th className="p-2 sm:p-3">Student</th>
+                  <th className="p-2 sm:p-3">Batch</th>
+                  <th className="p-2 sm:p-3 text-center">Attendance</th>
+                  <th className="p-2 sm:p-3 text-center">Last Test</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {studentRows.map(({ student, attendance: att, classes, lastPercent }) => (
+                  <tr key={student.id} className="hover:bg-slate-50/60">
+                    <td className="p-2 sm:p-3">
+                      <div className="flex items-center gap-2.5">
+                        <StudentAvatar name={student.name} src={student.photoUrl} className="w-8 h-8 rounded-full text-[11px] shrink-0 max-sm:hidden" />
+                        <div>
+                          <span className="font-semibold text-slate-900 block">{student.name}</span>
+                          <span className="font-mono text-[11px] text-slate-500">{student.rollNo}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-2 sm:p-3 text-slate-700">
+                      {batches.find(b => b.id === student.batchId)?.name}
+                    </td>
+                    <td className="p-2 sm:p-3 text-center">
+                      <span
+                        className={`font-mono font-semibold ${
+                          classes > 0 && att < 75 ? 'text-rose-600' : 'text-slate-900'
+                        }`}
+                      >
+                        {classes > 0 ? `${att}%` : '—'}
+                      </span>
+                    </td>
+                    <td className="p-2 sm:p-3 text-center font-mono text-slate-700">
+                      {lastPercent !== null ? `${lastPercent}%` : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
