@@ -287,8 +287,8 @@ export const FeesView: React.FC<FeesViewProps> = ({
       />
 
       {/* Collection overview and the biggest dues */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:grid-rows-[1fr_auto]">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 lg:col-start-1 lg:row-start-1">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900">Collection overview</h2>
             <span className="text-[11px] text-slate-500">Last 6 months · {money(sparkCollected.reduce((a, b) => a + b, 0))}</span>
@@ -303,7 +303,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col lg:col-start-2 lg:row-start-1 lg:row-span-2">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900">Pending dues</h2>
             <button onClick={() => setActiveTab('defaulters')} className="text-[11px] font-medium text-blue-600 hover:underline">View all →</button>
@@ -342,38 +342,38 @@ export const FeesView: React.FC<FeesViewProps> = ({
             Collect Payment
           </button>
         </div>
-      </div>
 
-      {/* Nav Tabs */}
-      <div className="ui-tabs">
-        <button
-          onClick={() => setActiveTab('transactions')}
-          aria-pressed={activeTab === 'transactions'}
-          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <span>Payment Receipts History</span>
-          <span className="px-1.5 bg-slate-100 rounded text-[10px] text-slate-700">{transactions.length}</span>
-        </button>
+        {/* Nav Tabs: under the chart (the card of the pending dues reaches down beside them) */}
+        <div className="ui-tabs ui-tabs-full lg:col-start-1 lg:row-start-2">
+          <button
+            onClick={() => setActiveTab('transactions')}
+            aria-pressed={activeTab === 'transactions'}
+            className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <span>Payment Receipts History</span>
+            <span className="px-1.5 bg-slate-100 rounded text-[10px] text-slate-700">{transactions.length}</span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('defaulters')}
-          aria-pressed={activeTab === 'defaulters'}
-          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <span>Overdue Fee Accounts</span>
-          {defaultersList.length > 0 && (
-            <span className="px-1.5 bg-rose-100 text-rose-700 font-bold rounded text-[10px]">{defaultersList.length}</span>
-          )}
-        </button>
+          <button
+            onClick={() => setActiveTab('defaulters')}
+            aria-pressed={activeTab === 'defaulters'}
+            className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <span>Overdue Fee Accounts</span>
+            {defaultersList.length > 0 && (
+              <span className="px-1.5 bg-rose-100 text-rose-700 font-bold rounded text-[10px]">{defaultersList.length}</span>
+            )}
+          </button>
 
-        <button
-          onClick={() => setActiveTab('courses')}
-          aria-pressed={activeTab === 'courses'}
-          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <span>Programs & Standard Fees</span>
-          <span className="px-1.5 bg-slate-100 rounded text-[10px] text-slate-700">{courses.length}</span>
-        </button>
+          <button
+            onClick={() => setActiveTab('courses')}
+            aria-pressed={activeTab === 'courses'}
+            className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <span>Programs & Standard Fees</span>
+            <span className="px-1.5 bg-slate-100 rounded text-[10px] text-slate-700">{courses.length}</span>
+          </button>
+        </div>
       </div>
 
       {/* Tab: Payment Receipts */}
