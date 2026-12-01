@@ -13,6 +13,10 @@ import { PasswordInput } from '../ui/PasswordInput';
 import { AdmissionDocuments, noDocuments, pickedDocuments, uploadAdmissionDocuments } from './AdmissionDocuments';
 import { flushPending, sendStudentRules } from '../utils/api';
 import { Dialog } from '../ui/Dialog';
+import { useAuth } from '../../Context/AuthContext';
+
+const sameWords = (name: string) => name.toLowerCase().replace(/\s+/g, ' ').trim();
+const lastTen = (phone: string) => (phone || '').replace(/\D/g, '').slice(-10);
 
 // Details that are already known (for example from an enquiry)
 export interface AdmissionPrefill {
@@ -41,6 +45,7 @@ const tenDigits = (value: string): string => {
 export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose, onSuccess, prefill }) => {
   useEscape(onClose);
   const { batches, courses, students, addStudent, addCourse, addBatch, profile } = useInstitute();
+  const { users } = useAuth();
 
   const startCourse = courses.find(c => c.id === prefill?.courseId) || courses[0];
 
@@ -254,6 +259,17 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
     if (formData.collectInitialPayment) {
       if (!(formData.initialAmount > 0)) errs.initialAmount = 'Enter the deposit amount';
       else if (formData.initialAmount > net) errs.initialAmount = 'Deposit cannot be more than the net fee';
+    }
+    // the student's email is the student's own: not a teacher's or the principal's, and no sign in that exists when one is made now
+    const studentEmail = formData.email.trim().toLowerCase();
+    const owner = studentEmail ? (users ?? []).find(u => u.email.toLowerCase() === studentEmail && (makeLogin || u.role !== 'student')) : undefined;
+    if (!errs.email && owner) errs.email = `This email is already the sign in email of ${owner.name}. Write an email of the student's own.`;
+    // the same person is not admitted twice: the same name with the same mobile number (the student's or the parent's)
+    const typedName = sameWords([formData.firstName, formData.middleName, formData.lastName].join(' '));
+    const mobiles = [formData.phone, formData.parentPhone].map(lastTen).filter(n => n.length === 10);
+    const twin = students.find(st => sameWords(st.name) === typedName && [st.phone, st.parentPhone].map(lastTen).some(n => mobiles.includes(n)));
+    if (!errs.firstName && twin) {
+      errs.firstName = `${twin.name} (Roll no. ${twin.rollNo}) is already admitted with this mobile number.${twin.status === 'inactive' ? ' The record is archived: press Restore on it.' : ''}`;
     }
     const chosenBatch = batches.find(b => b.id === formData.batchId);
     setErrors(errs);

@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
+import { toLocalISODate } from '../utils/helpers';
 import { Award, Check } from 'lucide-react';
 
 interface EditExamModalProps {
@@ -37,6 +38,10 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
     const errs: Record<string, string> = {};
     if (!form.title.trim()) errs.title = 'Test title is required';
     if (!form.subject.trim()) errs.subject = 'Subject is required';
+    // a result that is out belongs to a test that has taken place
+    if (exam.status === 'published' && form.date !== exam.date && form.date > toLocalISODate()) {
+      errs.date = 'The marks of this test are published, so its date cannot be after today.';
+    }
     const code = form.code.trim().toUpperCase();
     if (code && exams.some(e => e.id !== exam.id && e.code.toUpperCase() === code)) errs.code = `Test code ${code} is already used`;
     if (!(Number(form.maxMarks) > 0)) errs.maxMarks = 'Maximum marks must be more than zero';
@@ -138,8 +143,10 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
             <DateInput id="editexam-test-date"
               value={form.date}
               onChange={e => setForm({ ...form, date: e.target.value })}
-              className={inputClass(false)}
+              max={exam.status === 'published' ? toLocalISODate() : undefined}
+              className={inputClass(!!errors.date)}
             />
+            {errors.date && <p className="text-xs text-rose-600 mt-1">{errors.date}</p>}
           </div>
         </div>
 

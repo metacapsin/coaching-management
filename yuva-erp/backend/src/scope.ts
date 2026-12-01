@@ -91,6 +91,12 @@ async function newStudentLogsFor(user: any, store: Store, ids: string[]): Promis
   return logs.filter((l) => teacherGetsNewStudent(user, l, allBatches.find((b) => b.id === l.batchId), myBatches, myStudents));
 }
 
+// What a teacher is not sent about a student: the fees are for the principal, the student and the parent.
+const withoutMoney = (student: any): any => {
+  const { totalFees: _total, discount: _discount, feePaid: _paid, nextDueDate: _due, ...rest } = student;
+  return rest;
+};
+
 export async function scopeInstitute(user: any, store: Store): Promise<any> {
   const role = user.role;
   const present = await store.present();
@@ -116,7 +122,7 @@ export async function scopeInstitute(user: any, store: Store): Promise<any> {
       courses: await store.find('courses'),
       templates: await store.find('templates'),
       batches: await store.find('batches', { _id: { $in: ids } }),
-      students: await store.find('students', { batchId: { $in: ids } }),
+      students: (await store.find('students', { batchId: { $in: ids } })).map(withoutMoney),
       // the marks of this teacher (each teacher marks the own subject); the old marks of a whole day (no teacher on them) are seen by all
       attendance: await store.find('attendance', { batchId: { $in: ids }, $or: [{ teacherId: user.id }, { teacherId: { $exists: false } }] }),
       exams: await store.find('exams', { batchId: { $in: ids } }),
@@ -392,16 +398,35 @@ async function teacherPlan(name: string, change: Plan, user: any, store: Store):
 
 /** Marks are published only from the day of the test: a published result is told to the students and the parents. A record
  * that is already stored may be saved again as it is. (One day is allowed: the server's clock can be a day behind India.) */
-async function checkMarksDates(plan: Plan, store: Store): Promise<void> {
-  const before = await store.getMany('exams', plan.upsert.map((e) => e.id));
+/** The last day that has come somewhere: the server's today and one more, because the server's clock can be hours behind the coaching's. */
+function latestDay(): string {
   const next = new Date(`${todayLocal()}T00:00:00Z`);
   next.setUTCDate(next.getUTCDate() + 1);
-  const latest = next.toISOString().slice(0, 10);
+  return next.toISOString().slice(0, 10);
+}
+
+/** A roll call is of a day that has come. (An older record that is saved again with its day unchanged is left alone.) */
+async function checkRollCallDates(plan: Plan, store: Store): Promise<void> {
+  const before = await store.getMany('attendance', plan.upsert.map((a) => a.id));
+  const latest = latestDay();
+  for (const a of plan.upsert) {
+    if (typeof a.date === 'string' && before[a.id]?.date !== a.date && a.date.slice(0, 10) > latest) {
+      throw new HttpError(400, 'Attendance cannot be marked for a day that has not come yet.');
+    }
+  }
+}
+
+async function checkMarksDates(plan: Plan, store: Store): Promise<void> {
+  const before = await store.getMany('exams', plan.upsert.map((e) => e.id));
+  const latest = latestDay();
   for (const e of plan.upsert) {
     const was = before[e.id];
     const newResult = e.status === 'published' && (was?.status !== 'published' || JSON.stringify(was.results ?? {}) !== JSON.stringify(e.results ?? {}));
     if (newResult && typeof e.date === 'string' && e.date.slice(0, 10) > latest) {
       throw new HttpError(400, 'The marks of a test can be published on the day of the test or after it.');
+    }
+    if (e.status === 'published' && was && was.date !== e.date && typeof e.date === 'string' && e.date.slice(0, 10) > latest) {
+      throw new HttpError(400, 'The marks of this test are published, so its date cannot be moved to a day that has not come yet.');
     }
   }
 }
@@ -534,6 +559,7 @@ export async function applyChanges(user: any, store: Store, changes: any): Promi
     if (PRINCIPAL_ONLY.has(name) && user.role !== 'admin') throw new HttpError(403, 'Only the principal can change the expenses.');
     if (user.role === 'teacher') parsed = await teacherPlan(name, parsed, user, store);
     if (name === 'exams') await checkMarksDates(parsed, store);
+    if (name === 'attendance') await checkRollCallDates(parsed, store);
     plans.push([name, parsed]);
   }
 

@@ -90,6 +90,33 @@ describe('Faults found by using every role', () => {
     for (const wrong of ['Sharma 2', 'R@vi', '& Sharma']) assert.equal((await mentors(wrong))[0], 400, wrong);
   });
 
+  it('8 a teacher is not sent the fees of the students; the principal and the parent are', async () => {
+    const of = async (token: string) => (await api.call('GET', '/api/sync', null, token))[1].institute.students.find((s: any) => s.id === 's1');
+    const seen = await of(teacher);
+    assert.deepEqual(['totalFees', 'discount', 'feePaid', 'nextDueDate'].filter((k) => k in seen), []);
+    assert.ok(seen.name && seen.parentPhone); // the rest stays
+    assert.equal((await api.call('GET', '/api/students', null, teacher))[0], 200);
+    assert.ok(!JSON.stringify((await api.call('GET', '/api/students', null, teacher))[1]).includes('totalFees'));
+    for (const token of [admin, parent]) assert.equal((await of(token)).totalFees, 1000);
+    assert.equal((await institute()).students.find((s: any) => s.id === 's1').totalFees, 1000); // nothing was removed from the record
+  });
+
+  it('9 a roll call is never of a day that has not come', async () => {
+    const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    const call = (id: string, date: string, token = teacher) => save({ attendance: { upsert: [{ id, date, batchId: 'b1', records: { s1: 'present' }, markedBy: 'x', updatedAt: '' }] } }, token);
+    assert.equal((await call('r1', day(0)))[0], 200);
+    for (const token of [teacher, admin]) assert.equal((await call('r2', day(3), token))[0], 400);
+    assert.equal((await call('r1', '2099-01-01'))[0], 400); // an old one cannot be moved there
+    assert.deepEqual((await institute()).attendance.map((a: any) => a.date).filter((d: string) => d > day(1)), []);
+  });
+
+  it('10 the date of a published test cannot be moved to a day that has not come', async () => {
+    const out = { ...EXAM, id: 'p1', code: 'P1', date: '2026-01-10', status: 'published', results: { s1: { marksObtained: 40 } } };
+    assert.equal((await save({ exams: { upsert: [out] } }))[0], 200);
+    assert.equal((await save({ exams: { upsert: [{ ...out, date: '2099-01-01' }] } }))[0], 400);
+    assert.equal((await save({ exams: { upsert: [{ ...out, date: '2026-01-12' }] } }))[0], 200); // a wrong day is still put right
+  });
+
   it('6 a different number that the principal wrote for the child stays', async () => {
     const kid = (await institute()).students.find((s: any) => s.id === 's1');
     await save({ students: { upsert: [{ ...kid, parentPhone: '+91 91111 22222', parentEmail: 'father@x.com' }] } });
