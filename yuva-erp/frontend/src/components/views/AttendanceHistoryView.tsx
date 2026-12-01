@@ -254,7 +254,8 @@ export const AttendanceHistoryView: React.FC = () => {
 
       {/* Filters */}
       <div className="space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {/* four boxes, five with the date of "One day": a row has exactly that many places (on two places a fifth box takes the whole row) */}
+        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${period === 'day' ? 'lg:grid-cols-5 sm:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1' : 'lg:grid-cols-4'}`}>
           <div className="min-w-0">
             <label htmlFor="attendancehistory-period" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Period</label>
             <Select id="attendancehistory-period"
