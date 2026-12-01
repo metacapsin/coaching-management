@@ -585,10 +585,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           )}
         </section>
 
-        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
           <h3 className="px-4 py-3 text-sm font-semibold text-slate-900 border-b border-slate-100">Pending fees</h3>
           {feeDefaulters.length === 0 ? (
-            <p className="px-4 py-8 text-center text-xs text-slate-400">Nobody owes a fee.</p>
+            <div className="flex-1 flex flex-col items-center justify-center text-center px-4 py-8">
+              <span className="w-14 h-14 mb-3 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 flex items-center justify-center">
+                <CheckCircle2 aria-hidden="true" className="w-7 h-7" />
+              </span>
+              <p className="text-sm font-semibold text-slate-900">Nobody owes a fee</p>
+              <p className="mt-1 text-xs text-slate-500">Every account is clear.</p>
+            </div>
           ) : (
             <div className="divide-y divide-slate-100">
               {feeDefaulters.map(({ student, balance }) => (

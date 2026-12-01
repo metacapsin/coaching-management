@@ -309,7 +309,13 @@ export const FeesView: React.FC<FeesViewProps> = ({
             <button onClick={() => setActiveTab('defaulters')} className="text-[11px] font-medium text-blue-600 hover:underline">View all →</button>
           </div>
           {defaultersList.length === 0 ? (
-            <p className="mt-6 text-xs text-slate-500 text-center">No pending dues. Every account is clear.</p>
+            <div className="flex-1 flex flex-col items-center justify-center text-center px-4 py-8">
+              <span className="w-14 h-14 mb-3 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 flex items-center justify-center">
+                <CheckCircle2 aria-hidden="true" className="w-7 h-7" />
+              </span>
+              <p className="text-sm font-semibold text-slate-900">No pending dues</p>
+              <p className="mt-1 text-xs text-slate-500">Every account is clear.</p>
+            </div>
           ) : (
             <ul className="mt-3 mb-4 divide-y divide-slate-100">
               {defaultersList.slice(0, 5).map(d => (
