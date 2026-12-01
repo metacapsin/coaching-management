@@ -231,6 +231,17 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
   // the student shown in the profile panel: the one that was clicked, else the first of the list
   const picked = filteredStudents.find(s => s.id === pickedId) ?? paged.items[0] ?? null;
   const money = (n: number) => `${profile.currencySymbol}${n.toLocaleString('en-IN')}`;
+  // what an empty list says: in the words of what was asked for
+  const emptyList = (): { title: string; hint: string } => {
+    if (students.length === 0) return { title: 'No students yet', hint: 'Press New Student to admit the first one.' };
+    const who = statusFilter === 'archived' ? 'archived student' : statusFilter === 'pending' ? 'student waiting for confirmation' : statusFilter === 'current' ? 'current student' : 'student';
+    const where = selectedBatch === 'all' ? '' : ' in this batch';
+    const narrowed = where !== '' || statusFilter !== 'all';
+    if (searchQuery.trim()) return { title: `No ${who}${where} matches your search`, hint: 'Check the spelling, or clear the search box.' };
+    if (feeFilter === 'due') return { title: `No ${who}${where} has a pending fee`, hint: narrowed ? 'Press All and choose all batches to see every student.' : 'Every account is clear.' };
+    if (feeFilter === 'paid') return { title: `No ${who}${where} has paid the full fee yet`, hint: 'Press All to see every student.' };
+    return { title: `No ${who}${where}`, hint: 'Choose all batches and all students to see everyone.' };
+  };
   const feeState = (s: Student) => {
     const net = Math.max(0, s.totalFees - s.discount);
     const balance = Math.max(0, net - s.feePaid);
@@ -341,11 +352,11 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
       </div>
 
       {/* Students: the list on the left, the profile of the chosen student on the right (both end at the same line) */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] items-start xl:flex-1">
+      <div className={`grid gap-5 items-start xl:flex-1 ${picked ? 'xl:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col xl:self-stretch">
           {filteredStudents.length === 0 ? (
             <div className="flex-1 flex flex-col justify-center">
-              <EmptyState icon={Users} title="No students found" hint="Try clearing search filters or add a new admission." />
+              <EmptyState icon={Users} {...emptyList()} />
             </div>
           ) : (
             <div className={`overflow-x-auto ${fewRows ? '' : 'flex-1'}`}>
