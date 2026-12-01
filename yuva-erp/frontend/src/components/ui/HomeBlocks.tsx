@@ -197,7 +197,6 @@ export const AreaChart: React.FC<{
   const box = useRef<SVGSVGElement>(null);
   const W = 640;
   const H = height;
-  const left = 46;
   const right = 28;
   const top = 18;
   const bottom = 28;
@@ -205,6 +204,8 @@ export const AreaChart: React.FC<{
   // a round top for the grid (1, 2, 5 times a power of ten)
   const pow = Math.pow(10, Math.floor(Math.log10(max)));
   const niceTop = [1, 2, 2.5, 5, 10].map(m => m * pow).find(v => v >= max) ?? max;
+  // room on the left for the longest number of the grid ("₹2,00,000" is much wider than "₹2L"), so that none is cut
+  const left = Math.max(46, ...[0, 0.25, 0.5, 0.75, 1].map(f => format(niceTop * f).length * 7 + 10));
   const x = (i: number) => left + (data.length === 1 ? (W - left - right) / 2 : (i / (data.length - 1)) * (W - left - right));
   const y = (v: number) => top + (1 - v / niceTop) * (H - top - bottom);
   const pts = data.map((d, i) => [x(i), y(d.value)] as const);
