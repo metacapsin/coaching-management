@@ -161,25 +161,31 @@ export const BatchesTimetableView: React.FC = () => {
         ]}
       />
 
-      {/* Tabs */}
-      <div className="ui-tabs">
-        <button
-          onClick={() => setActiveTab('batches')}
-          aria-pressed={activeTab === 'batches'}
-          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <Layers className="w-4 h-4" />
-          <span>Active Batches & Enrollments ({batches.length})</span>
-        </button>
+      {/* Tabs: in the columns of the numbers above. The batches stay on the left; the timetable stands just under "Weekly slots" */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-px gap-y-2 px-px">
+        {/* as wide as the "Batches" card above it */}
+        <div className="ui-tabs justify-self-start sm:justify-self-stretch sm:flex">
+          <button
+            onClick={() => setActiveTab('batches')}
+            aria-pressed={activeTab === 'batches'}
+            className="ui-tab flex items-center gap-1.5 xl:whitespace-nowrap sm:grow sm:justify-center"
+          >
+            <Layers className="w-4 h-4 shrink-0" />
+            <span>Active Batches & Enrollments ({batches.length})</span>
+          </button>
+        </div>
 
-        <button
-          onClick={() => setActiveTab('timetable')}
-          aria-pressed={activeTab === 'timetable'}
-          className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <Calendar className="w-4 h-4" />
-          <span>Weekly Timetable Matrix ({timetable.length} Slots)</span>
-        </button>
+        {/* as wide as the "Weekly slots" card above it (on a phone, where the boxes stand one under another, as wide as its words) */}
+        <div className="ui-tabs justify-self-start sm:justify-self-stretch sm:flex lg:col-start-4">
+          <button
+            onClick={() => setActiveTab('timetable')}
+            aria-pressed={activeTab === 'timetable'}
+            className="ui-tab flex items-center gap-1.5 xl:whitespace-nowrap sm:grow sm:justify-center"
+          >
+            <Calendar className="w-4 h-4 shrink-0" />
+            <span>Weekly Timetable Matrix ({timetable.length} Slots)</span>
+          </button>
+        </div>
       </div>
 
       {/* Tab: Batches Directory */}
