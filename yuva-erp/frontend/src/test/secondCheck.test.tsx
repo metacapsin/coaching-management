@@ -53,6 +53,21 @@ describe('an admission', () => {
   });
 });
 
+describe('the steps beside the admission form', () => {
+  const ticked = () => screen.getByText('Form filled').parentElement!.textContent;
+
+  it('start without a tick, though a batch and a fee are filled in; they come after the student and the parent', () => {
+    render(<AdmissionModal isOpen onClose={vi.fn()} />);
+    expect(ticked()).toContain('0 / 4');
+    type(/^First Name/, 'Riya');
+    type(/^Student Mobile/, '9800000055');
+    expect(ticked()).toContain('1 / 4');
+    type(/^Parent \/ Guardian Name/, 'Suresh Verma');
+    type(/^Parent WhatsApp/, '9700000099');
+    expect(ticked()).toContain('4 / 4');
+  });
+});
+
 describe('the date of a published test', () => {
   const exam = { id: 'e1', code: 'T1', title: 'Unit Test', batchId: 'b1', batchName: 'Batch A', subject: 'Physics', date: '2026-01-10', maxMarks: 100, passMarks: 35, status: 'published' as const, syllabusTopics: [], results: {} };
   const days = (status: 'published' | 'scheduled') => {

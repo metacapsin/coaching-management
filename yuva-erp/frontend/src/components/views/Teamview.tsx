@@ -1058,12 +1058,17 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
         <TeacherShell
           name={[aDetails.firstName, aDetails.middleName, aDetails.lastName].filter(Boolean).join(' ')}
           date={formatDate(toLocalISODate())}
-          steps={[
-            { id: 'tsec-personal', label: 'Personal & contact', done: !!(aDetails.firstName && aDetails.lastName && aPhone.length === 10 && aEmail) },
-            { id: 'tsec-work', label: 'Qualifications & batches', done: !!((aDegrees[0] ?? '').trim() && aSubject.trim()) },
-            { id: 'tsec-terms', label: 'Agreement & terms', done: aAgree },
-            { id: 'tsec-login', label: 'Login', done: !!aPassword }
-          ]}
+          steps={(() => {
+            const personal = !!(aDetails.firstName && aDetails.lastName && aPhone.length === 10 && aEmail);
+            const work = !!((aDegrees[0] ?? '').trim() && aSubject.trim());
+            return [
+              { id: 'tsec-personal', label: 'Personal & contact', done: personal },
+              { id: 'tsec-work', label: 'Qualifications & batches', done: work },
+              { id: 'tsec-terms', label: 'Agreement & terms', done: aAgree },
+              // the password is made by the form itself: the tick comes after the three steps the principal fills
+              { id: 'tsec-login', label: 'Login', done: personal && work && aAgree && !!aPassword }
+            ];
+          })()}
           onClose={closeAdd}
         >
           <form onSubmit={handleAdd} className="space-y-5">

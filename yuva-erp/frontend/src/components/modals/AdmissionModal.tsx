@@ -348,11 +348,15 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
   // the side panel: the name that is typed and the steps with a tick when they are filled
   const sideName = [formData.firstName, formData.middleName, formData.lastName].filter(Boolean).join(' ');
   const sideInitials = sideName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const studentDone = !!(formData.firstName.trim() && formData.phone.length === 10);
+  const parentDone = !!(formData.parentName.trim() && formData.parentPhone.length === 10);
+  // the batch and the fee are filled in by the form itself: they get their tick only after the two steps the principal writes
+  const peopleDone = studentDone && parentDone;
   const sideSteps = [
-    { id: 'ssec-1', label: 'Student details', done: !!(formData.firstName.trim() && formData.phone.length === 10) },
-    { id: 'ssec-2', label: 'Parent / guardian', done: !!(formData.parentName.trim() && formData.parentPhone.length === 10) },
-    { id: 'ssec-3', label: 'Program & batch', done: !!formData.batchId },
-    { id: 'ssec-4', label: 'Fees & receipt', done: formData.totalFees > 0 }
+    { id: 'ssec-1', label: 'Student details', done: studentDone },
+    { id: 'ssec-2', label: 'Parent / guardian', done: parentDone },
+    { id: 'ssec-3', label: 'Program & batch', done: peopleDone && !!formData.batchId },
+    { id: 'ssec-4', label: 'Fees & receipt', done: peopleDone && formData.totalFees > 0 }
   ];
 
   return (
