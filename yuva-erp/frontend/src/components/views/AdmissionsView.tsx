@@ -230,6 +230,8 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
 
   // the student shown in the profile panel: the one that was clicked, else the first of the list
   const picked = filteredStudents.find(s => s.id === pickedId) ?? paged.items[0] ?? null;
+  // "Clear" is the plain list of the students whose fee is paid: no profile card beside it
+  const showProfile = feeFilter !== 'paid';
   const money = (n: number) => `${profile.currencySymbol}${n.toLocaleString('en-IN')}`;
   // what an empty list says: in the words of what was asked for
   const emptyList = (): { title: string; hint: string } => {
@@ -352,7 +354,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
       </div>
 
       {/* Students: the list on the left, the profile of the chosen student on the right (both end at the same line) */}
-      <div className={`grid gap-5 items-start xl:flex-1 ${picked ? 'xl:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
+      <div className={`grid gap-5 items-start xl:flex-1 ${picked && showProfile ? 'xl:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col xl:self-stretch">
           {filteredStudents.length === 0 ? (
             <div className="flex-1 flex flex-col justify-center">
@@ -376,12 +378,12 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                     const { balance, pct } = feeState(student);
                     const att = attendancePct[student.id];
                     const archived = student.status === 'inactive';
-                    const active = picked?.id === student.id;
+                    const active = showProfile && picked?.id === student.id;
                     return (
                       <tr
                         key={student.id}
-                        onClick={() => setPickedId(student.id)}
-                        className={`cursor-pointer transition-colors ${archived ? 'opacity-60' : ''} ${
+                        onClick={showProfile ? () => setPickedId(student.id) : undefined}
+                        className={`${showProfile ? 'cursor-pointer' : ''} transition-colors ${archived ? 'opacity-60' : ''} ${
                           active ? 'bg-blue-50 shadow-[inset_3px_0_0_#2563eb]' : 'hover:bg-slate-50/70'
                         }`}
                       >
@@ -450,7 +452,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
         </div>
 
         {/* Student profile (beside a short list it reaches the foot too; beside a long one it keeps its size and stays on the screen) */}
-        {picked && (() => {
+        {picked && showProfile && (() => {
           const batch = batches.find(b => b.id === picked.batchId);
           const { net, balance, pct } = feeState(picked);
           const att = attendancePct[picked.id];
