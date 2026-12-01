@@ -356,9 +356,13 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
 
     setSubmitting(true);
     try {
-      const result = createSuper
+      let result = createSuper
         ? await signUp({ name: name.trim(), email: email.trim(), password })
         : await signIn({ email: email.trim(), password, remember: portal === 'super' ? false : remember, portal }); // (the Super Admin is never remembered: the session ends when the tab is closed)
+      // The Super Admin who signs in here is let in at once. (The server names the account only after the password was right.)
+      if (!result.ok && (portal === 'admin' || portal === 'member') && result.error.startsWith('This is a Super Admin account')) {
+        result = await signIn({ email: email.trim(), password, remember: false, portal: 'super' });
+      }
       if (!result.ok) setFormError(result.error);
       else if (only) window.history.replaceState(null, '', '/'); // signed in: the dashboard of the Super Admin opens at once
     } finally {

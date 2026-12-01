@@ -31,6 +31,27 @@ describe('the sign in', () => {
     expect(auth.signIn).not.toHaveBeenCalled();
   });
 
+  it('the Super Admin who signs in on the main page is let in at once, and is never remembered', async () => {
+    auth.signIn.mockResolvedValueOnce({ ok: false, error: 'This is a Super Admin account. Please sign in on the Super Admin page.' }).mockResolvedValueOnce({ ok: true });
+    render(<AuthPage />);
+    type('Email Address', 'boss@example.com');
+    type('Password', 'Right#12345');
+    press('Sign In as Coaching Admin');
+    await vi.waitFor(() => expect(auth.signIn).toHaveBeenCalledTimes(2));
+    expect(auth.signIn).toHaveBeenLastCalledWith({ email: 'boss@example.com', password: 'Right#12345', remember: false, portal: 'super' });
+    expect(screen.queryByText(/This is a Super Admin account/)).toBeNull();
+  });
+
+  it('a wrong password is said, with no second try', async () => {
+    auth.signIn.mockResolvedValueOnce({ ok: false, error: 'Incorrect email or password.' });
+    render(<AuthPage />);
+    type('Email Address', 'boss@example.com');
+    type('Password', 'Wrong#12345');
+    press('Sign In as Coaching Admin');
+    await vi.waitFor(() => expect(screen.getByText('Incorrect email or password.')).not.toBeNull());
+    expect(auth.signIn).toHaveBeenCalledTimes(1);
+  });
+
   it('the page of the Super Admin promises only what its screen does', () => {
     render(<AuthPage only="super" />);
     expect(screen.getByText('See who runs each coaching and how big it is')).not.toBeNull();

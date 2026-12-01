@@ -36,7 +36,15 @@ describe('the coachings on the home page', () => {
     render(<LandingPage />);
     await waitFor(() => expect(screen.getByText('Coaching 4')).not.toBeNull());
     expect(screen.queryByRole('button', { name: /See all coachings/ })).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Read the rules' })).toHaveLength(4);
   }, 20000);
+
+  it('a single coaching has the link to its rules too', async () => {
+    total = 1;
+    render(<LandingPage />);
+    await waitFor(() => expect(screen.getByText('Coaching 1')).not.toBeNull());
+    expect(screen.getByRole('link', { name: 'Read the rules' }).getAttribute('href')).toMatch(/^\/rules\//);
+  });
 
   it('with more than four, the fifth and the later ones are only in "See all coachings"', async () => {
     total = 6;

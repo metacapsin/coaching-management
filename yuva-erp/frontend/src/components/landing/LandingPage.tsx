@@ -166,7 +166,7 @@ const DAY: { title: string; text: string }[] = [
 ];
 
 // One coaching on the website: its logo (or first letter), name and city, and its principal with the contact number.
-const CoachingCard: React.FC<{ co: PublicCoaching; showRules: boolean }> = ({ co, showRules }) => {
+const CoachingCard: React.FC<{ co: PublicCoaching }> = ({ co }) => {
   const [failed, setFailed] = useState(false);
   const principal = co.principalName || 'Owner';
   const initials = principal.split(/\s+/).map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
@@ -206,11 +206,9 @@ const CoachingCard: React.FC<{ co: PublicCoaching; showRules: boolean }> = ({ co
           )}
         </div>
       </div>
-      {showRules && (
-        <a href={`/rules/${encodeURIComponent(co.id)}`} className="inline-block text-sm text-sky-300 hover:underline mt-3">
-          Read the rules
-        </a>
-      )}
+      <a href={`/rules/${encodeURIComponent(co.id)}`} className="inline-block text-sm text-sky-300 hover:underline mt-3">
+        Read the rules
+      </a>
     </div>
   );
 };
@@ -250,7 +248,7 @@ const AllCoachingsWindow: React.FC<{ coachings: PublicCoaching[]; onClose: () =>
         ) : (
           <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {shown.map(co => (
-              <CoachingCard key={co.id} co={co} showRules />
+              <CoachingCard key={co.id} co={co} />
             ))}
           </div>
         )}
@@ -546,7 +544,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">{'— '}{tr('Coachings on AcademiaOS')}{' —'}</p>
             <Reveal stagger className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {coachings.slice(0, FEATURED_COACHINGS).map(co => (
-                <CoachingCard key={co.id} co={co} showRules={coachings.length > 1} />
+                <CoachingCard key={co.id} co={co} />
               ))}
             </Reveal>
             {coachings.length > FEATURED_COACHINGS && (
