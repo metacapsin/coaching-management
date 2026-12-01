@@ -116,6 +116,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
   // one letter (A to Z) shows ALL the students of that letter at once (no pages), so the principal checks the whole list in one look
   const oneLetterSearch = /^\p{L}$/u.test(searchQuery.trim());
   const paged = usePaged(filteredStudents, oneLetterSearch ? 100000 : 20, `${searchQuery}|${selectedBatch}|${feeFilter}|${statusFilter}`);
+  const fewRows = paged.items.length < 4; // too few to share the height of the card beside the list
 
   const archivedCount = students.filter(s => s.status === 'inactive').length;
   // New registrations that wait for the principal to confirm the admission and set the fee
@@ -238,7 +239,8 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    // (data-fill: the page is as tall as the screen, see App.tsx)
+    <div data-fill className="flex flex-col gap-6 xl:flex-1">
       <PageHeader title="Students" subtitle="Admissions, batches and fee status of every student.">
           <ExportMenu filename="student_directory" title="Student directory" subtitle="Admissions and students" coaching={profile.name} build={exportData} disabled={filteredStudents.length === 0} />
           <button
@@ -338,14 +340,16 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
         </div>
       </div>
 
-      {/* Students: the list on the left, the profile of the chosen student on the right */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] items-start">
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      {/* Students: the list on the left, the profile of the chosen student on the right (both end at the same line) */}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] items-start xl:flex-1">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col xl:self-stretch">
           {filteredStudents.length === 0 ? (
-            <EmptyState icon={Users} title="No students found" hint="Try clearing search filters or add a new admission." />
+            <div className="flex-1 flex flex-col justify-center">
+              <EmptyState icon={Users} title="No students found" hint="Try clearing search filters or add a new admission." />
+            </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+            <div className={`overflow-x-auto ${fewRows ? '' : 'flex-1'}`}>
+              <table className={`w-full text-xs text-left ${fewRows ? '' : 'h-full'}`}>
                 <thead className="border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
                   <tr>
                     <th className="px-4 py-3">Student</th>
@@ -422,47 +426,58 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
               </table>
             </div>
           )}
+          {/* one to three students: they keep their size, and the rest of the card says that this is all */}
+          {fewRows && filteredStudents.length > 0 && (
+            <div className="hidden xl:flex flex-1 flex-col items-center justify-center gap-2 border-t border-slate-100 px-4 py-6 text-center">
+              <Users aria-hidden="true" className="w-7 h-7 text-slate-300" />
+              <p className="text-xs text-slate-500">
+                That is all: {plural(filteredStudents.length, 'student')} shown.
+              </p>
+            </div>
+          )}
           <Pager {...paged} onPage={paged.setPage} />
         </div>
 
-        {/* Student profile */}
+        {/* Student profile (beside a short list it reaches the foot too; beside a long one it keeps its size and stays on the screen) */}
         {picked && (() => {
           const batch = batches.find(b => b.id === picked.batchId);
           const { net, balance, pct } = feeState(picked);
           const att = attendancePct[picked.id];
           const archived = picked.status === 'inactive';
           return (
-            <aside className="bg-white rounded-xl border border-slate-200 p-5 xl:sticky xl:top-4">
+            <aside className={`bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between xl:sticky xl:top-[5.5rem] ${paged.items.length <= 8 ? 'xl:self-stretch' : 'xl:self-start'}`}>
               <div className="flex items-start justify-between">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Student profile</p>
                 <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${archived ? 'bg-slate-200 text-slate-600' : picked.status === 'trial' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>
                   {archived ? 'Archived' : picked.status === 'trial' ? 'Awaiting' : 'Active'}
                 </span>
               </div>
-              <div className="mt-3 flex flex-col items-center text-center">
-                <Avatar name={picked.name} src={picked.photoUrl} className="w-20 h-20 rounded-full text-xl ring-4 ring-blue-50" />
-                <h3 className="mt-3 text-base font-bold text-slate-900">{picked.name}</h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  <span className="font-mono">{picked.rollNo}</span> · {picked.grade} · {batch?.name || 'No batch'}
-                </p>
+              <div className="mt-3 flex items-center gap-3">
+                <Avatar name={picked.name} src={picked.photoUrl} className="w-14 h-14 shrink-0 rounded-full text-base ring-4 ring-blue-50" />
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-slate-900 break-words">{picked.name}</h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    <span className="font-mono">{picked.rollNo}</span> · {picked.grade} · {batch?.name || 'No batch'}
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 text-center">
-                <div className="py-2.5">
+              <div className="mt-3 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 text-center">
+                <div className="py-2">
                   <p className="text-[10px] text-slate-500">Attendance</p>
                   <p className="text-sm font-bold text-slate-900">{att == null ? '—' : `${att}%`}</p>
                 </div>
-                <div className="py-2.5">
+                <div className="py-2">
                   <p className="text-[10px] text-slate-500">Paid</p>
                   <p className="text-sm font-bold text-slate-900">{pct}%</p>
                 </div>
-                <div className="py-2.5">
+                <div className="py-2">
                   <p className="text-[10px] text-slate-500">Target</p>
                   <p className="text-sm font-bold text-slate-900 truncate px-1">{picked.targetExam || '—'}</p>
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-slate-200 p-3">
+              <div className="mt-3 rounded-xl border border-slate-200 p-3">
                 <div className="flex items-center justify-between text-[11px] text-slate-500">
                   <span>Fee balance</span>
                   <span>{money(picked.feePaid)} / {money(net)}</span>
@@ -474,15 +489,15 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                 {picked.nextDueDate && balance > 0 && <p className="mt-2 text-[11px] text-slate-500">Next due: {formatDate(picked.nextDueDate)}</p>}
               </div>
 
-              <dl className="mt-4 space-y-2 text-xs">
+              <dl className="mt-3 space-y-1.5 text-xs">
                 <div className="flex items-center gap-2 text-slate-700"><Users className="w-3.5 h-3.5 text-slate-400" /><span className="text-slate-500">Parent</span><span className="ml-auto font-medium">{picked.parentName}</span></div>
                 <div className="flex items-center gap-2 text-slate-700"><Phone className="w-3.5 h-3.5 text-slate-400" /><span className="text-slate-500">Parent phone</span><span className="ml-auto font-mono">{picked.parentPhone}</span></div>
                 {picked.parentEmail && <div className="flex items-center gap-2 text-slate-700"><Mail className="w-3.5 h-3.5 text-slate-400" /><span className="text-slate-500">Email</span><span className="ml-auto truncate max-w-[60%]">{picked.parentEmail}</span></div>}
                 <div className="flex items-center gap-2 text-slate-700"><CalendarDays className="w-3.5 h-3.5 text-slate-400" /><span className="text-slate-500">Admitted</span><span className="ml-auto">{formatDate(picked.dateOfAdmission)}</span></div>
               </dl>
 
-              <div className="mt-5 grid grid-cols-2 gap-2">
-                <button onClick={() => onSelectStudent(picked.id)} className="ui-btn ui-btn-primary col-span-2">
+              <div className="mt-3 flex flex-wrap gap-2 [&>button]:grow [&>button]:basis-[calc(50%-0.25rem)]">
+                <button onClick={() => onSelectStudent(picked.id)} className="ui-btn ui-btn-primary !basis-full">
                   <Receipt className="w-3.5 h-3.5" /> Open dossier
                 </button>
                 {balance > 0 && !archived && (
@@ -494,7 +509,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                   <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
                 </button>
                 {picked.status === 'trial' && (
-                  <button onClick={() => { setConfirmMode(true); setEditing(picked); }} className="col-span-2 px-3 py-2 text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg">
+                  <button onClick={() => { setConfirmMode(true); setEditing(picked); }} className="!basis-full px-3 py-2 text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg">
                     Confirm admission
                   </button>
                 )}
@@ -505,7 +520,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                   {archived ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />} {archived ? 'Restore' : 'Archive'}
                 </button>
                 {isAdmin && (
-                  <button onClick={e => openDelete(e, picked)} className="col-span-2 px-3 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg flex items-center justify-center gap-1.5">
+                  <button onClick={e => openDelete(e, picked)} className="px-1 py-2 text-xs font-semibold whitespace-nowrap text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg flex items-center justify-center gap-1.5">
                     <Trash2 className="w-3.5 h-3.5" /> Delete permanently
                   </button>
                 )}

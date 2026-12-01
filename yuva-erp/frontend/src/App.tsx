@@ -459,7 +459,8 @@ function MainApp() {
           onSelectStudent={handleSelectStudent}
         />
 
-        <main className="flex-1 min-w-0 p-4 md:p-5 lg:p-6 max-w-[90rem] mx-auto w-full">
+        {/* (a page marked data-fill gets the rest of the height of the screen) */}
+        <main className="flex-1 min-w-0 p-4 md:p-5 lg:p-6 max-w-[90rem] mx-auto w-full [&:has(>[data-fill])]:flex [&:has(>[data-fill])]:flex-col">
           {/* Global Toast / Success Banner */}
           {recentEnrolledName && (
             <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex justify-between items-center shadow-xs">
