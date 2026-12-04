@@ -127,7 +127,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   return (
     <Dialog label="Fee Received from Parent" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900">
-        <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200 flex items-start sm:items-center justify-between gap-2 bg-slate-50">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-emerald-600 text-white">
               <CreditCard className="w-5 h-5" />
@@ -145,7 +145,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           {students.length === 0 && (
             <NeedFirst title="There is no student yet.">A fee is collected from a student. Admit the first student with New Admission, then come back here.</NeedFirst>
           )}
@@ -303,11 +303,11 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
+          <div className="pt-4 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="ui-btn ui-btn-secondary"
+              className="ui-btn ui-btn-secondary justify-center"
             >
               Cancel
             </button>
@@ -316,14 +316,14 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               onClick={() => save(true)}
               disabled={!currentStudent?.parentPhone}
               title={currentStudent?.parentPhone ? `Save the payment, make the receipt and open WhatsApp for ${currentStudent.parentPhone}` : 'This student has no parent phone number'}
-              className="px-3 py-2 text-sm font-medium whitespace-nowrap text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-3 py-2 text-sm font-medium whitespace-nowrap text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <MessageCircle className="w-4 h-4" />
               Send on WhatsApp
             </button>
             <button
               type="submit"
-              className="ui-btn ui-btn-primary"
+              className="ui-btn ui-btn-primary justify-center"
             >
               <Check className="w-4 h-4" />
               Generate Receipt

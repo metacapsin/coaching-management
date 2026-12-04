@@ -11,6 +11,7 @@ import { useLang } from './i18n/LangContext';
 import type { TabId } from './Context/Access';
 import { useSyncStatus } from './components/utils/api';
 import { useBellMemory } from './components/utils/bellMemory';
+import { useCardTables } from './components/ui/cardTables';
 import { tabPath, useTabRoute } from './components/utils/useTabRoute';
 
 import { DashboardView } from './components/views/DashboardView';
@@ -592,6 +593,7 @@ function AuthGate() {
 }
 
 export default function App() {
+  useCardTables(); // on a phone the lists become cards (no sideways scroll)
   // the page of a parent from a fee notice: no sign in, no app
   if (window.location.pathname === '/pay') return <PayPage />;
   return (

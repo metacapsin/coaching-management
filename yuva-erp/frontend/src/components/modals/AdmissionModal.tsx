@@ -361,7 +361,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
 
   return (
     <Dialog label="New Student Admission" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-5xl bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl my-4 overflow-hidden text-slate-900 flex flex-col md:flex-row">
+      <div className="relative w-full max-w-5xl bg-slate-50 border border-slate-200 rounded-2xl shadow-2xl my-4 max-md:my-0 max-md:max-h-[calc(100dvh-1.5rem)] overflow-hidden text-slate-900 flex flex-col md:flex-row">
         <aside className="md:w-64 shrink-0 p-5 md:p-6 side-tint text-slate-900 flex md:flex-col gap-4 items-center md:items-stretch">
           <div className="flex md:flex-col items-center md:items-start gap-3 min-w-0">
             <div className="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-blue-500/15 text-blue-600 ring-1 ring-blue-500/30 flex items-center justify-center text-lg md:text-2xl font-bold shrink-0">
@@ -409,7 +409,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
             <p className="text-[11px] text-slate-500 mt-3 leading-snug">Enroll the candidate, choose the batch, set the fee and the first receipt.</p>
           </div>
         </aside>
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col max-md:min-h-0">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-transparent">
           <div>
@@ -427,7 +427,7 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain scroll-smooth">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 max-h-[calc(100dvh-9rem)] max-md:max-h-none max-md:flex-1 max-md:min-h-0 overflow-y-auto overscroll-contain scroll-smooth">
           {(courses.length === 0 || batches.length === 0) && (
             <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
               <p className="font-semibold">A student needs a program and a batch.</p>

@@ -23,7 +23,7 @@ export const Dialog: React.FC<React.HTMLAttributes<HTMLDivElement> & { label: st
   }, [onEscape]);
 
   return (
-    <div {...rest} ref={frame} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} className={`${className} focus:outline-none`}>
+    <div {...rest} ref={frame} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} className={`ui-dialog ${className} focus:outline-none`}>
       {children}
     </div>
   );

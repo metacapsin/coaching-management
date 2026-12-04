@@ -675,10 +675,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Attention Row: Absent Today, Low Attendance, Batch Capacity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 [&>*]:min-w-0">
         {/* Absent Today */}
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+          <div className="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50/50">
             <div className="flex items-center gap-2">
               <UserX className="w-4 h-4 text-rose-500" />
               <h3 className="text-sm font-semibold text-slate-900">Absent Today</h3>
@@ -889,7 +889,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   return (
                     <div
                       key={slot.id}
-                      className={`p-4 flex items-center justify-between hover:bg-slate-50/50 transition-colors ${
+                      className={`p-4 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/50 transition-colors ${
                         status === 'done' ? 'opacity-60' : ''
                       }`}
                     >

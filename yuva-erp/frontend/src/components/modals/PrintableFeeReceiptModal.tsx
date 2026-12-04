@@ -117,7 +117,7 @@ Thank you for choosing ${profile.name}.`;
     <Dialog label="Fee receipt" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden my-8 text-slate-900 print:m-0 print:border-none print:shadow-none print:w-full">
         {/* Top bar (Hidden when printing): the title and Close on the first line, the buttons (small, one line each) under it */}
-        <div className="px-6 py-3 border-b border-slate-200 bg-slate-50 print:hidden">
+        <div className="px-4 sm:px-6 py-3 border-b border-slate-200 bg-slate-50 print:hidden">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-emerald-600 font-semibold text-sm flex items-center gap-1.5 whitespace-nowrap">
@@ -189,17 +189,17 @@ Thank you for choosing ${profile.name}.`;
         )}
 
         {/* Printable Voucher Sheet */}
-        <div className="relative p-8 print:p-6" id="printable-receipt">
+        <div className="relative p-4 sm:p-8 print:p-6" id="printable-receipt">
           {transaction.status === 'cancelled' && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-              <span className="text-7xl font-black tracking-widest text-rose-600/25 -rotate-24 border-8 border-rose-600/25 px-6 py-2 rounded-xl">
+              <span className="text-4xl sm:text-7xl print:text-7xl font-black tracking-widest text-rose-600/25 -rotate-24 border-8 border-rose-600/25 px-6 py-2 rounded-xl">
                 CANCELLED
               </span>
             </div>
           )}
           {/* Institute Header */}
-          <div className="border-b-2 border-slate-900 pb-5 mb-5 flex justify-between items-start">
-            <div>
+          <div className="border-b-2 border-slate-900 pb-5 mb-5 flex flex-col sm:flex-row print:flex-row justify-between items-start gap-3">
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <OrgLogo className="w-8 h-8 rounded-lg" fallbackClass="bg-blue-700 text-white font-bold text-sm" />
                 <div>
@@ -214,7 +214,7 @@ Thank you for choosing ${profile.name}.`;
               </p>
             </div>
 
-            <div className="text-right">
+            <div className="sm:text-right print:text-right shrink-0">
               <span className="inline-block px-2.5 py-1 text-xs font-bold uppercase tracking-wider bg-indigo-600 text-white rounded">
                 Official Fee Receipt
               </span>
@@ -224,7 +224,7 @@ Thank you for choosing ${profile.name}.`;
           </div>
 
           {/* Student & Payment Info Grid */}
-          <div className="grid grid-cols-2 gap-6 p-4 rounded-lg bg-slate-50 border border-slate-200 mb-6 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-1.5 sm:gap-6 print:gap-6 p-3 sm:p-4 rounded-lg bg-slate-50 border border-slate-200 mb-6 text-xs break-words">
             <div className="space-y-1.5">
               <div>
                 <span className="text-slate-500">Student Name:</span>{' '}
@@ -268,50 +268,50 @@ Thank you for choosing ${profile.name}.`;
           <table className="w-full text-xs text-left border border-slate-200 rounded-lg mb-6 overflow-hidden">
             <thead className="bg-slate-100 text-slate-700 uppercase font-semibold">
               <tr>
-                <th className="p-3 border-b border-slate-200">Fee Particulars</th>
-                <th className="p-3 border-b border-slate-200 text-right">Amount ({profile.currencySymbol})</th>
+                <th className="p-2 sm:p-3 print:p-3 border-b border-slate-200">Fee Particulars</th>
+                <th className="p-2 sm:p-3 print:p-3 border-b border-slate-200 text-right">Amount ({profile.currencySymbol})</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               <tr>
-                <td className="p-3 text-slate-800">
+                <td className="p-2 sm:p-3 print:p-3 text-slate-800">
                   Total Prescribed Course Fee (Academic Year {profile.academicYear})
                 </td>
-                <td className="p-3 text-right font-mono text-slate-800">
+                <td className="p-2 sm:p-3 print:p-3 text-right font-mono text-slate-800">
                   {totalCourseFees.toLocaleString()}
                 </td>
               </tr>
               {discount > 0 && (
                 <tr>
-                  <td className="p-3 text-emerald-700">
+                  <td className="p-2 sm:p-3 print:p-3 text-emerald-700">
                     Less: Merit Scholarship / Concession Applied
                   </td>
-                  <td className="p-3 text-right font-mono text-emerald-700">
+                  <td className="p-2 sm:p-3 print:p-3 text-right font-mono text-emerald-700">
                     - {discount.toLocaleString()}
                   </td>
                 </tr>
               )}
               <tr className="bg-slate-50/50 font-medium">
-                <td className="p-3 text-slate-900">Net Adjusted Course Fee</td>
-                <td className="p-3 text-right font-mono text-slate-900">
+                <td className="p-2 sm:p-3 print:p-3 text-slate-900">Net Adjusted Course Fee</td>
+                <td className="p-2 sm:p-3 print:p-3 text-right font-mono text-slate-900">
                   {netPayable.toLocaleString()}
                 </td>
               </tr>
               <tr className="bg-blue-50/50 font-bold text-blue-900">
                 <td className="p-3">Current Payment Received (This Receipt)</td>
-                <td className="p-3 text-right font-mono text-sm">
+                <td className="p-2 sm:p-3 print:p-3 text-right font-mono text-sm">
                   {profile.currencySymbol}{transaction.amount.toLocaleString()}
                 </td>
               </tr>
               <tr>
-                <td className="p-3 text-slate-600">Total Cumulative Fees Paid to Date</td>
-                <td className="p-3 text-right font-mono text-slate-700">
+                <td className="p-2 sm:p-3 print:p-3 text-slate-600">Total Cumulative Fees Paid to Date</td>
+                <td className="p-2 sm:p-3 print:p-3 text-right font-mono text-slate-700">
                   {profile.currencySymbol}{totalPaid.toLocaleString()}
                 </td>
               </tr>
               <tr className="bg-slate-50">
-                <td className="p-3 font-semibold text-slate-900">Outstanding Fee Balance</td>
-                <td className="p-3 text-right font-mono font-bold text-rose-700">
+                <td className="p-2 sm:p-3 print:p-3 font-semibold text-slate-900">Outstanding Fee Balance</td>
+                <td className="p-2 sm:p-3 print:p-3 text-right font-mono font-bold text-rose-700">
                   {profile.currencySymbol}{outstandingBalance.toLocaleString()}
                 </td>
               </tr>
@@ -325,7 +325,7 @@ Thank you for choosing ${profile.name}.`;
           )}
 
           {/* Footer Signature & Seal */}
-          <div className="pt-8 border-t border-slate-200 flex justify-between items-end text-xs">
+          <div className="pt-6 sm:pt-8 border-t border-slate-200 flex flex-col sm:flex-row print:flex-row justify-between sm:items-end print:items-end gap-4 text-xs">
             <div className="text-slate-400 space-y-1">
               <div className="flex items-center gap-1.5 text-slate-600 font-medium">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
@@ -335,7 +335,7 @@ Thank you for choosing ${profile.name}.`;
               <p>Keep this receipt safe for course material and admit card issuance.</p>
             </div>
 
-            <div className="text-right">
+            <div className="self-end text-right">
               {/* the signature: the name written as text (no pen is needed) */}
               <TypedSignature name={signatory} title={profile.signatoryTitle || 'Authorized Signatory'} institute={profile.name} />
             </div>

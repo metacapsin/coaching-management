@@ -128,7 +128,7 @@ export const AdmissionDocuments: React.FC<{ value: AdmissionDocumentsValue; onCh
         {rows.map(row => {
           const doc = value.fixed[row.kind];
           return (
-            <div key={row.kind} className="flex items-center justify-between gap-3 text-xs">
+            <div key={row.kind} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs">
               <span className="text-slate-700 font-medium">{row.label}</span>
               <span className="flex items-center gap-2 min-w-0">
                 {doc ? (
@@ -159,7 +159,7 @@ export const AdmissionDocuments: React.FC<{ value: AdmissionDocumentsValue; onCh
         })}
 
         {value.others.map(o => (
-          <div key={o.id} className="flex items-center justify-between gap-3 text-xs">
+          <div key={o.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs">
             <div>
               <NameInput aria-label="Name of the document"
                 kind="title"

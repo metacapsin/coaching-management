@@ -391,7 +391,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
               />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
               <span className="text-xs text-slate-500">Method:</span>
               <Select
                 value={methodFilter}

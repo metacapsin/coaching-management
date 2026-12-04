@@ -261,5 +261,54 @@
   .ui-badge-info { background: var(--ui-info-soft); color: var(--ui-info); }
 }
 
+/* ---------- Every pop-up fits the screen (phones above all) ----------
+   The window is never taller than the screen: what is in it scrolls, and its head (the title and the ✕ to close) stays at the top.
+   (Written outside the layers so that it wins over a "my-8" or "max-h-[75vh]" of a window. The two-column windows have "flex-row" and look after themselves.) */
+@media screen {
+  .ui-dialog > :first-child:not([class*="flex-row"]) {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin-top: 0;
+    margin-bottom: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* a box inside that had a scroll of its own now scrolls with the window (one scroll, not two) */
+  .ui-dialog > :first-child:not([class*="flex-row"]):not([class*="flex-col"]) > [class*="max-h-"] {
+    max-height: none;
+    overflow-y: visible;
+  }
+  .ui-dialog > :first-child:not([class*="flex-row"]):not([class*="flex-col"]) > :first-child:not(:only-child) {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: var(--ui-surface-2) !important; /* solid, so that nothing shows through while it stays */
+  }
+  .dark .ui-dialog > :first-child:not([class*="flex-row"]):not([class*="flex-col"]) > :first-child:not(:only-child) {
+    background-color: #101828 !important;
+  }
+}
+
+/* ---------- Lists on a phone: every row of a table is a card (nothing to push sideways; ui/cardTables.ts writes the column names) ---------- */
+@media screen and (max-width: 639px) {
+  table[data-cards],
+  table[data-cards] > tbody,
+  table[data-cards] > tfoot { display: block; width: 100% !important; min-width: 0 !important; }
+  /* the line of headings is hidden from the eye only (a screen reader still has it) */
+  table[data-cards] > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table[data-cards] > tbody > tr,
+  table[data-cards] > tfoot > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0.6rem 0.75rem; padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--ui-border); }
+  table[data-cards] > tbody > tr:last-child { border-bottom: 0; }
+  table[data-cards] > tbody > tr > td,
+  table[data-cards] > tfoot > tr > td { display: block; width: auto !important; min-width: 0 !important; max-width: none !important; padding: 0 !important; border: 0 !important; text-align: left !important; white-space: normal !important; overflow-wrap: anywhere; }
+  table[data-cards] td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; margin-bottom: 0.15rem; font-family: var(--font-sans, inherit); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ui-muted); }
+  /* the first fact (whose row it is), a message over the whole row, and the buttons at the end have a line of their own */
+  table[data-cards] > tbody > tr > td:first-child,
+  table[data-cards] > tbody > tr > td:last-child,
+  table[data-cards] td[colspan] { grid-column: 1 / -1; }
+  table[data-cards] > tbody > tr > td:last-child > div { justify-content: flex-start; flex-wrap: wrap; }
+}
+
 /* on paper the page is white (written here: a class with "bg-white" in it would also match the dark mode rule for cards) */
 @media print { .app-shell { background: #ffffff !important; } }
