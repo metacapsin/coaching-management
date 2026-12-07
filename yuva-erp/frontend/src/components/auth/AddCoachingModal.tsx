@@ -197,7 +197,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
   return createPortal(
     <div className="theme-keep ac-modal fixed inset-0 z-[70] overflow-y-auto bg-[#060b11]/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="add-coaching-title">
       <div className="min-h-full flex items-center justify-center p-3 sm:p-6">
-        <div className="relative w-full max-w-4xl rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 grid md:grid-cols-[300px_1fr] bg-[#0f172a] text-white">
+        <div className="relative w-full max-w-4xl rounded-2xl overflow-clip border border-white/10 shadow-2xl shadow-black/50 grid md:grid-cols-[300px_1fr] bg-[#0f172a] text-white">
           {/* the left side: what this is, the three steps */}
           <aside className="relative hidden md:flex flex-col p-7 bg-gradient-to-b from-[#080f1e] to-[#0f172a] border-r border-white/10 overflow-hidden">
             <span className="absolute -top-24 -left-20 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
@@ -249,14 +249,17 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
 
           {/* the right side: the form */}
           <div className="relative flex flex-col min-h-[520px]">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors z-10"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            {/* the cross stays on the screen while a small or sideways phone scrolls the form (a line of no height that sticks to the top) */}
+            <div className="sticky top-0 z-10 h-0 flex justify-end items-start">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="shrink-0 mt-4 mr-4 p-2 rounded-lg text-slate-400 bg-[#0f172a] hover:text-white hover:bg-slate-700 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
             {done ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center px-6 sm:px-10 py-12">

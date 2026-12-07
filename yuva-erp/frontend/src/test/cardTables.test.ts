@@ -4,7 +4,7 @@ import { labelTables } from '../components/ui/cardTables';
 const page = (html: string) => {
   const box = document.createElement('div');
   box.innerHTML = html;
-  labelTables(box);
+  labelTables(box, 360); // a phone
   return box;
 };
 
@@ -17,6 +17,13 @@ describe('lists on a phone: every cell gets the name of its column', () => {
     const cells = [...box.querySelectorAll('td')].map(c => c.getAttribute('data-label'));
     expect(box.querySelector('table')!.hasAttribute('data-cards')).toBe(true);
     expect(cells).toEqual(['Student', 'Batch', 'Amount', 'Actions', '', 'Amount', 'Actions']);
+  });
+
+  it('keeps the table on a computer screen', () => {
+    const box = document.createElement('div');
+    box.innerHTML = '<table data-cards><thead><tr><th>a</th><th>b</th><th>c</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td></tr></tbody></table>';
+    labelTables(box, 1440);
+    expect(box.querySelector('table')!.hasAttribute('data-cards')).toBe(false);
   });
 
   it('leaves a small table, a grid with headings on the rows and a table that asks to stay', () => {

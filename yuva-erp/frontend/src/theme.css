@@ -290,8 +290,8 @@
   }
 }
 
-/* ---------- Lists on a phone: every row of a table is a card (nothing to push sideways; ui/cardTables.ts writes the column names) ---------- */
-@media screen and (max-width: 639px) {
+/* ---------- Lists on a small screen: every row of a table is a card, nothing to push sideways (ui/cardTables.ts decides where, and writes the column names) ---------- */
+@media screen {
   table[data-cards],
   table[data-cards] > tbody,
   table[data-cards] > tfoot { display: block; width: 100% !important; min-width: 0 !important; }
@@ -305,9 +305,17 @@
   table[data-cards] td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; margin-bottom: 0.15rem; font-family: var(--font-sans, inherit); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ui-muted); }
   /* the first fact (whose row it is), a message over the whole row, and the buttons at the end have a line of their own */
   table[data-cards] > tbody > tr > td:first-child,
-  table[data-cards] > tbody > tr > td:last-child,
+  table[data-cards] > tbody > tr > td:last-child:has(button, a),
   table[data-cards] td[colspan] { grid-column: 1 / -1; }
   table[data-cards] > tbody > tr > td:last-child > div { justify-content: flex-start; flex-wrap: wrap; }
+  /* the running number of a row is of no use on a card: the name after it comes first */
+  table[data-cards] > tbody > tr > td[data-label="#"] { display: none; }
+  table[data-cards] > tbody > tr > td[data-label="#"] + td { grid-column: 1 / -1; }
+}
+/* a wider screen (a phone held sideways, a tablet) has room for four facts in a line */
+@media screen and (min-width: 640px) {
+  table[data-cards] > tbody > tr,
+  table[data-cards] > tfoot > tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* on paper the page is white (written here: a class with "bg-white" in it would also match the dark mode rule for cards) */
