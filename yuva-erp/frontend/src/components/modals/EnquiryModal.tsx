@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Enquiry, EnquiryStatus } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
-import { normalizePhone } from '../utils/helpers';
+import { normalizePhone, isMobile } from '../utils/helpers';
 import { PhoneCall, Check, ChevronDown } from 'lucide-react';
 
 interface EnquiryModalProps {
@@ -74,7 +74,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
   const validate = () => {
     const errs: Record<string, string> = {};
     if (!form.name.trim()) errs.name = 'Name is required';
-    if (form.phone.replace(/\D/g, '').length < 10) errs.phone = 'Enter a valid 10-digit mobile number';
+    if (form.phone.replace(/\D/g, '').length < 10 || (form.phone !== enquiry?.phone && !isMobile(form.phone))) errs.phone = 'Enter a valid 10-digit mobile number';
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Enter a valid email address';
     setErrors(errs);
     return Object.keys(errs).length === 0;

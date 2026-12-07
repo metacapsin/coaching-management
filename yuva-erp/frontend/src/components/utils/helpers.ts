@@ -44,6 +44,20 @@ export const openWhatsApp = (phone: string, text: string) => {
   window.open(`https://wa.me/${toWhatsAppNumber(phone)}?text=${encodeURIComponent(text)}`, '_blank');
 };
 
+// An Indian mobile number has 10 digits and starts with 6, 7, 8 or 9. A number with the code of another country is left alone.
+export const isMobile = (phone: string): boolean => {
+  const digits = (phone || '').replace(/\D/g, '');
+  if (digits.length < 10) return false;
+  const indian = digits.length === 10 || (digits.length === 11 && digits.startsWith('0')) || (digits.length === 12 && digits.startsWith('91'));
+  return !indian || /^[6-9]/.test(digits.slice(-10));
+};
+
+// The biggest values a form takes (more is a slip of the finger)
+export const MAX_AMOUNT = 10000000; // one expense: 1 crore
+export const MAX_SALARY = 1000000; // a month: 10 lakh
+export const MAX_MARKS = 1000;
+export const MAX_NOTICE_TITLE = 120;
+
 // Stores a phone in one format: "+91 98765 43210" for 10-digit numbers.
 export const normalizePhone = (phone: string): string => {
   const digits = (phone || '').replace(/\D/g, '');

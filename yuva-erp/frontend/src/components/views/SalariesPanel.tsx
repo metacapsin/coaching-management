@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Salary } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
-import { formatINR, toLocalISODate } from '../utils/helpers';
+import { formatINR, toLocalISODate, MAX_SALARY } from '../utils/helpers';
 import { Users, Plus, Pencil, Trash2, CheckCircle2, Check, Wallet } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
 import { StatStrip } from '../ui/StatStrip';
@@ -20,7 +20,7 @@ const monthLabel = (key: string) => {
 };
 
 const SalaryModal: React.FC<{ salary: Salary | null; onClose: () => void }> = ({ salary, onClose }) => {
-  const { addSalary, updateSalary, profile } = useInstitute();
+  const { salaries, addSalary, updateSalary, profile } = useInstitute();
   const [form, setForm] = useState({
     name: salary?.name ?? '',
     role: salary?.role ?? ('teacher' as Salary['role']),
@@ -35,6 +35,11 @@ const SalaryModal: React.FC<{ salary: Salary | null; onClose: () => void }> = ({
     const amount = Number(form.monthlySalary);
     if (!form.name.trim()) return setError('Enter the name.');
     if (!Number.isFinite(amount) || amount <= 0) return setError('Enter the monthly salary (more than 0).');
+    if (amount > MAX_SALARY && amount !== salary?.monthlySalary) return setError('This salary is too big. Please check it.');
+    const wanted = form.name.trim().toLowerCase();
+    if (wanted !== (salary?.name || '').trim().toLowerCase() && salaries.some(s => s.id !== salary?.id && s.name.trim().toLowerCase() === wanted)) {
+      return setError('This person is already in the salary list.');
+    }
     const data = { name: form.name.trim(), role: form.role, monthlySalary: Math.round(amount * 100) / 100, active: form.active, notes: form.notes.trim() || undefined };
     if (salary) updateSalary(salary.id, data);
     else addSalary(data);

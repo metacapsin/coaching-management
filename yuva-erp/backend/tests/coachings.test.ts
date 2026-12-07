@@ -86,6 +86,9 @@ describe('Coachings', () => {
   it('02 a new coaching waits for approval', async () => {
     assert.equal((await call('POST', '/api/public/register-coaching', coaching('Alpha', 'a@x.com')))[0], 200);
     assert.equal((await call('POST', '/api/public/register-coaching', coaching('Dup', 'a@x.com')))[0], 409);
+    // the same name in the same city is the same coaching; in another city it is another one
+    assert.equal((await call('POST', '/api/public/register-coaching', coaching('  alpha ', 'a2@x.com')))[0], 409);
+    assert.equal((await call('POST', '/api/public/register-coaching', { ...coaching('Alpha', 'a3@x.com'), city: 'Ajmer' }))[0], 200);
     const [status, data] = await login('a@x.com');
     assert.equal(status, 403);
     assert.ok(data.error.includes('super admin'));

@@ -48,6 +48,12 @@ async function newCoaching(c: Ctx, b: any, status: string): Promise<[any, any]> 
   checkPassword(b.password);
   if (await emailTaken(c, email)) throw new HttpError(409, 'An account with this email already exists.');
 
+  // the same coaching is not written twice (the same name in another city is another coaching)
+  const plain = (v: unknown) => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  if ((await r.orgList()).some((o) => o.status !== 'rejected' && plain(o.name) === plain(name) && plain(o.city) === plain(text(b.city, 80)))) {
+    throw new HttpError(409, 'A coaching with this name is already registered in this city.');
+  }
+
   // The own Gmail of the coaching, right when it is made (optional): the principal gives the app password of the email he gives here.
   // It is checked first, so nothing is made when it is wrong. Then every email of this coaching goes out from this address.
   const appPassword = String(typeof b.appPassword === 'string' ? b.appPassword : '').replace(/\s+/g, '');

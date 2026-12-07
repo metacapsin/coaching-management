@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Expense, ExpenseCategory, PaymentMethod } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
-import { toLocalISODate } from '../utils/helpers';
+import { toLocalISODate, MAX_AMOUNT } from '../utils/helpers';
 import { Wallet, Check } from 'lucide-react';
 
 export const CATEGORY_LABEL: Record<ExpenseCategory, string> = {
@@ -43,7 +43,9 @@ export const ExpenseModal: React.FC<{ expense?: Expense | null; onClose: () => v
     const amount = Number(form.amount);
     if (!form.title.trim()) errs.title = 'What was it for?';
     if (!form.amount || !Number.isFinite(amount) || amount <= 0) errs.amount = 'Enter the amount (more than 0)';
+    else if (amount > MAX_AMOUNT && amount !== expense?.amount) errs.amount = 'This amount is too big. Please check it.';
     if (!form.date) errs.date = 'Pick the date';
+    else if (form.date > toLocalISODate() && form.date !== expense?.date) errs.date = 'The date of money spent cannot be after today';
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
@@ -109,7 +111,7 @@ export const ExpenseModal: React.FC<{ expense?: Expense | null; onClose: () => v
           </div>
           <div>
             <label htmlFor="expense-date" className="block text-xs font-medium text-slate-700 mb-1">Date</label>
-            <DateInput id="expense-date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className={inputClass(!!errors.date)} />
+            <DateInput id="expense-date" max={toLocalISODate()} value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className={inputClass(!!errors.date)} />
             {errors.date && <p className="text-xs text-rose-600 mt-1">{errors.date}</p>}
           </div>
           <div>

@@ -6,7 +6,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import { canManageInstitute } from '../../Context/Access';
 import { TeacherSelect, useTeacherOf } from '../ui/TeacherSelect';
-import { toLocalISODate } from '../utils/helpers';
+import { toLocalISODate, MAX_MARKS } from '../utils/helpers';
 import { X, Award, Check } from 'lucide-react';
 import { Dialog } from '../ui/Dialog';
 
@@ -15,6 +15,8 @@ interface CreateExamModalProps {
   onClose: () => void;
   onSuccess?: (told: number, mayTell: boolean, waitingFor?: string) => void; // how many were told about the test, may this person tell them, who has to confirm first
 }
+
+const oldestDate = () => toLocalISODate(new Date(Date.now() - 30 * 86400000));
 
 export const CreateExamModal: React.FC<CreateExamModalProps> = ({
   isOpen,
@@ -59,6 +61,15 @@ export const CreateExamModal: React.FC<CreateExamModalProps> = ({
     }
     if (!(Number(formData.maxMarks) > 0)) {
       setError('Maximum marks must be more than zero');
+      return;
+    }
+    if (Number(formData.maxMarks) > MAX_MARKS) {
+      setError(`Maximum marks cannot be more than ${MAX_MARKS}`);
+      return;
+    }
+    // a test of the last weeks may still be written down (to enter its marks), not an older one
+    if (formData.date < oldestDate()) {
+      setError('The test date cannot be more than 30 days old');
       return;
     }
     if (Number(formData.passMarks) < 0 || Number(formData.passMarks) > Number(formData.maxMarks)) {
@@ -176,7 +187,7 @@ export const CreateExamModal: React.FC<CreateExamModalProps> = ({
             </div>
             <div>
               <label htmlFor="createexam-test-date" className="block text-xs font-medium text-slate-700 mb-1">Test Date</label>
-              <DateInput id="createexam-test-date"
+              <DateInput id="createexam-test-date" min={oldestDate()}
                 value={formData.date}
                 onChange={e => setFormData({ ...formData, date: e.target.value })}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"

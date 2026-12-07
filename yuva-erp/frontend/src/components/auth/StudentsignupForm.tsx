@@ -1,3 +1,4 @@
+import { isMobile } from '../utils/helpers';
 import { useNameFilter } from '../ui/NameInput';
 import type { NameKind } from '../utils/names';
 import { Select } from '../ui/Pickers';
@@ -117,9 +118,9 @@ export const StudentSignupForm: React.FC = () => {
   const validate = () => {
     const errs: Record<string, string> = {};
     if (!name.trim()) errs.name = 'Full name is required';
-    if (phone.replace(/\D/g, '').length < 10) errs.phone = 'Enter a valid 10-digit mobile number';
+    if (!isMobile(phone)) errs.phone = 'Enter a valid 10-digit mobile number';
     if (!parentName.trim()) errs.parentName = 'Parent name is required';
-    if (parentPhone.replace(/\D/g, '').length < 10) errs.parentPhone = 'Enter a valid 10-digit mobile number';
+    if (!isMobile(parentPhone)) errs.parentPhone = 'Enter a valid 10-digit mobile number';
     if (!courseId) errs.courseId = 'Choose a program';
     if (!batchId) errs.batchId = 'Choose a batch';
 

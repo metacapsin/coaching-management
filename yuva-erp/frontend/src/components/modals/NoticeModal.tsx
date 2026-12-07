@@ -1,3 +1,4 @@
+import { MAX_NOTICE_TITLE } from '../utils/helpers';
 import { Select } from '../ui/Pickers';
 import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
@@ -39,6 +40,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (!form.title.trim()) errs.title = 'Title is required';
+    else if (form.title.trim().length > MAX_NOTICE_TITLE && form.title !== notice?.title) errs.title = `The title can have ${MAX_NOTICE_TITLE} letters at most`;
     if (!form.body.trim()) errs.body = 'Write the message';
     if (form.audience === 'batch' && !form.batchId) errs.batchId = 'Select a batch';
     setErrors(errs);
@@ -80,6 +82,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
             Title <span className="text-rose-500">*</span>
           </label>
           <input id="notice-title"
+            maxLength={MAX_NOTICE_TITLE}
             type="text"
             value={form.title}
             onChange={e => setForm({ ...form, title: e.target.value })}

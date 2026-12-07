@@ -127,6 +127,50 @@ const DeleteModal: React.FC<{ org: OrgSummary; onClose: () => void; onDone: (msg
   );
 };
 
+// For a principal who cannot get the code by email: the Super Admin sets a temporary password, tells it to the principal,
+// and the principal has to choose an own one at the next sign in
+const PrincipalPasswordModal: React.FC<{ org: OrgSummary; onClose: () => void; onDone: (msg: string) => void }> = ({ org, onClose, onDone }) => {
+  const [next, setNext] = useState('');
+  const [again, setAgain] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (next.length < 8 || !/[A-Za-z]/.test(next) || !/\d/.test(next)) return setError('At least 8 characters, with letters and numbers.');
+    if (next !== again) return setError('The two passwords are not the same.');
+    setBusy(true);
+    try {
+      await superApi.resetAdminPassword(org.id, next);
+      onDone(`The password of ${org.admin?.name || 'the principal'} is changed. Tell it to the principal: a new one is chosen at the next sign in.`);
+      onClose();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'It did not work. Please try again.');
+      setBusy(false);
+    }
+  };
+  return (
+    <ModalShell title="Principal password" icon={KeyRound} width="sm" onClose={onClose}>
+      <form onSubmit={submit} className="p-6 space-y-4">
+        <p className="text-sm text-ui-text-2">
+          <strong>{org.admin?.name}</strong> of {org.name}
+          {org.admin?.email ? ` (${org.admin.email})` : ''}. The principal is signed out everywhere and chooses an own password at the next sign in.
+        </p>
+        <Field label="Temporary password">
+          <PasswordInput id="principal-password" autoComplete="new-password" value={next} onChange={e => setNext(e.target.value)} className={inputCls} />
+        </Field>
+        <Field label="Write it again">
+          <PasswordInput id="principal-password-again" autoComplete="new-password" value={again} onChange={e => setAgain(e.target.value)} className={inputCls} />
+        </Field>
+        {error && <p role="alert" className="text-xs text-ui-danger">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="ui-btn ui-btn-secondary">Cancel</button>
+          <button type="submit" disabled={busy} className="ui-btn ui-btn-primary">Set password</button>
+        </div>
+      </form>
+    </ModalShell>
+  );
+};
+
 const MyPasswordModal: React.FC<{ onClose: () => void; onDone: (msg: string) => void }> = ({ onClose, onDone }) => {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -288,6 +332,7 @@ const Dashboard: React.FC<{ user: AuthUser; onSignOut: () => void }> = ({ user, 
   const [notice, setNotice] = useState<{ type: 'ok' | 'error'; text: string; wa?: string } | null>(null);
   const [modal, setModal] = useState<
     | { kind: 'delete'; org: OrgSummary }
+    | { kind: 'principal'; org: OrgSummary }
     | { kind: 'mine' }
     | null
   >(null);
@@ -631,6 +676,17 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
                           )}
                         </div>
                       </div>
+                      {o.admin?.email && (
+                        <button
+                          type="button"
+                          title="Set a new password for the principal"
+                          aria-label={`Set a new password for the principal of ${o.name}`}
+                          onClick={() => setModal({ kind: 'principal', org: o })}
+                          className="-mt-1 -mr-1 p-2 shrink-0 text-ui-muted hover:text-ui-text hover:bg-ui-surface-2 rounded-lg transition-colors"
+                        >
+                          <KeyRound className="w-4 h-4" />
+                        </button>
+                      )}
                       {o.id !== 'default' && (
                         <button
                           type="button"
@@ -718,6 +774,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
       <ActivityPanel stamp={`${done} ${orgs.map(o => o.id + o.status).join()}`} />
 
       {modal?.kind === 'delete' && <DeleteModal org={modal.org} onClose={() => setModal(null)} onDone={msg => { flash('ok', msg); reload(); }} />}
+      {modal?.kind === 'principal' && <PrincipalPasswordModal org={modal.org} onClose={() => setModal(null)} onDone={msg => { flash('ok', msg); reload(); }} />}
       {modal?.kind === 'mine' && <MyPasswordModal onClose={() => setModal(null)} onDone={msg => flash('ok', msg)} />}
     </Shell>
   );

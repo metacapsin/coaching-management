@@ -1,3 +1,4 @@
+import { isMobile } from '../utils/helpers';
 import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, ChevronDown, Eye, EyeOff, Loader2, Lock, Mail, MapPin, Phone, User, X } from 'lucide-react';
@@ -126,7 +127,7 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
       if (f.city.trim().length < 2) e.city = 'Write the city or area of your coaching';
     } else if (s === 1) {
       if (f.adminName.trim().length < 2) e.adminName = 'Write your name';
-      if (f.phone.length !== 10) e.phone = 'Write a mobile number of 10 digits';
+      if (f.phone.length !== 10 || !isMobile(f.phone)) e.phone = 'Write a mobile number of 10 digits';
       if (!EMAIL_RE.test(f.email.trim())) e.email = 'Write an email that works: you sign in with it';
     } else {
       if (f.password.length < 8 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) e.password = 'At least 8 characters, with letters and numbers';

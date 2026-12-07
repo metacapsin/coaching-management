@@ -1,7 +1,7 @@
 import { NameInput } from '../ui/NameInput';
 import { Select, DateInput } from '../ui/Pickers';
 import { PasswordInput } from '../ui/PasswordInput';
-import { toLocalISODate } from '../utils/helpers';
+import { toLocalISODate, isMobile } from '../utils/helpers';
 import { DialCodePicker } from '../ui/DialCodePicker';
 import { RulesText } from './RulesView';
 import { TeacherDetailsModal } from '../modals/TeacherDetailsModal';
@@ -489,11 +489,11 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
       setAError('Please write the first name and the last name of the teacher.');
       return;
     }
-    if (aPhone && aPhone.replace(/\D/g, '').length !== 10) {
+    if (aPhone && (aPhone.replace(/\D/g, '').length !== 10 || !isMobile(aPhone))) {
       setAError('The primary contact number must have exactly 10 digits.');
       return;
     }
-    if (aDetails.alternatePhone && aDetails.alternatePhone.length !== 10) {
+    if (aDetails.alternatePhone && (aDetails.alternatePhone.length !== 10 || !isMobile(aDetails.alternatePhone))) {
       setAError('The alternate contact number must have exactly 10 digits.');
       return;
     }

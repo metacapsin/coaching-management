@@ -130,7 +130,7 @@ export const NoticesView: React.FC = () => {
 
       {sorted.length === 0 ? (
         <div className="ui-card">
-          <EmptyState icon={Megaphone} title="No notices yet" hint={canWrite ? 'Publish the first notice.' : 'New notices will show here.'} />
+          <EmptyState icon={Megaphone} title={query.trim() ? 'No notice matches your search' : 'No notices yet'} hint={query.trim() ? 'Try other words, or clear the search.' : canWrite ? 'Publish the first notice.' : 'New notices will show here.'} />
         </div>
       ) : (
         <div className="space-y-3">

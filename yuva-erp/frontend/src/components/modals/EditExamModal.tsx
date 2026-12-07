@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
-import { toLocalISODate } from '../utils/helpers';
+import { toLocalISODate, MAX_MARKS } from '../utils/helpers';
 import { Award, Check } from 'lucide-react';
 
 interface EditExamModalProps {
@@ -45,6 +45,7 @@ export const EditExamModal: React.FC<EditExamModalProps> = ({ exam, onClose, onS
     const code = form.code.trim().toUpperCase();
     if (code && exams.some(e => e.id !== exam.id && e.code.toUpperCase() === code)) errs.code = `Test code ${code} is already used`;
     if (!(Number(form.maxMarks) > 0)) errs.maxMarks = 'Maximum marks must be more than zero';
+    else if (Number(form.maxMarks) > MAX_MARKS && Number(form.maxMarks) !== exam.maxMarks) errs.maxMarks = `Maximum marks cannot be more than ${MAX_MARKS}`;
     else if (Number(form.passMarks) < 0 || Number(form.passMarks) > Number(form.maxMarks)) {
       errs.passMarks = 'Cutoff must be between 0 and the maximum marks';
     } else {

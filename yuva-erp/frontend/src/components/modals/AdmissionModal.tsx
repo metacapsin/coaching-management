@@ -5,7 +5,7 @@ import { useEscape } from '../ui/useEscape';
 import { useInstitute, DEFAULT_PHOTO } from '../../Context/InstituteContext';
 import type { PaymentMethod, Student } from '../../types';
 import { resizeImageToDataUrl } from '../utils/Imageutils';
-import { formatDate, normalizePhone, toLocalISODate } from '../utils/helpers';
+import { formatDate, normalizePhone, toLocalISODate, isMobile } from '../utils/helpers';
 import { nextRollNumber } from '../utils/rollNo';
 import { X, UserPlus, Check, ImagePlus, Trash2, ChevronDown } from 'lucide-react';
 import { StudentLoginCard, generatePassword } from './StudentLoginCard';
@@ -239,8 +239,8 @@ export const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose,
     if (!formData.parentPhone.trim()) errs.parentPhone = 'Parent phone is required';
     if (!formData.batchId) errs.batchId = 'Batch assignment is required';
     if (formData.totalFees <= 0) errs.totalFees = 'Total fee must be positive';
-    if (formData.phone.length !== 10) errs.phone = 'Enter a valid 10-digit mobile number';
-    if (formData.parentPhone.length !== 10) errs.parentPhone = 'Enter a valid 10-digit mobile number';
+    if (formData.phone.length !== 10 || !isMobile(formData.phone)) errs.phone = 'Enter a valid 10-digit mobile number';
+    if (formData.parentPhone.length !== 10 || !isMobile(formData.parentPhone)) errs.parentPhone = 'Enter a valid 10-digit mobile number';
     if (makeLogin) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) errs.email = 'Enter the email the student will sign in with';
       else if (students.some(st => st.email.toLowerCase() === formData.email.trim().toLowerCase())) errs.email = 'Another student already uses this email';

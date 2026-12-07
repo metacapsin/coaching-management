@@ -72,6 +72,10 @@ export const CreateBatchModal: React.FC<CreateBatchModalProps> = ({
       setError('End time must be after the start time');
       return;
     }
+    if (batches.some(b => b.name.trim().toLowerCase() === formData.name.trim().toLowerCase())) {
+      setError('A batch with this name is already there');
+      return;
+    }
     const code = formData.code.trim().toUpperCase();
     if (code && batches.some(b => b.code.toUpperCase() === code)) {
       setError(`Batch code ${code} is already used`);

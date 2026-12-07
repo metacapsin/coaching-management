@@ -114,7 +114,7 @@ export const MaterialView: React.FC = () => {
 
       {list.length === 0 ? (
         <div className="ui-card">
-          <EmptyState icon={BookOpen} title="Nothing here yet" hint={canWrite ? 'Add the first note, link or homework.' : 'New material will show here.'} />
+          <EmptyState icon={BookOpen} title={query.trim() || batchFilter !== 'all' ? 'Nothing matches' : 'Nothing here yet'} hint={query.trim() || batchFilter !== 'all' ? 'Try clearing the search or the batch filter.' : canWrite ? 'Add the first note, link or homework.' : 'New material will show here.'} />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

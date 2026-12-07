@@ -1,3 +1,4 @@
+import { isMobile } from '../utils/helpers';
 import { NameInput } from '../ui/NameInput';
 import { DateInput, Select } from '../ui/Pickers';
 import React, { useState, useRef } from 'react';
@@ -93,6 +94,9 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({ student, onC
     if (!form.phone.trim()) errs.phone = 'Student phone is required';
     if (!form.parentName.trim()) errs.parentName = 'Parent name is required';
     if (!form.parentPhone.trim()) errs.parentPhone = 'Parent phone is required';
+    // only a number that is changed now is checked, so an older record can still be saved
+    if (!errs.phone && form.phone.trim() !== (student.phone || '').trim() && !isMobile(form.phone)) errs.phone = 'Enter a valid 10-digit mobile number';
+    if (!errs.parentPhone && form.parentPhone.trim() !== (student.parentPhone || '').trim() && !isMobile(form.parentPhone)) errs.parentPhone = 'Enter a valid 10-digit mobile number';
     if (!form.batchId) errs.batchId = 'Batch is required';
     if (!(Number(form.totalFees) > 0)) errs.totalFees = 'Total fee must be positive';
     if (Number(form.discount) < 0) errs.discount = 'Discount cannot be negative';

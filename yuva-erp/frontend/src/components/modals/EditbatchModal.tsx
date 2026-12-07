@@ -24,7 +24,7 @@ const inputClass = (hasError: boolean) =>
 
 export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled, onClose, onSaved }) => {
   useEscape(onClose);
-  const { courses, updateBatch } = useInstitute();
+  const { courses, batches, updateBatch } = useInstitute();
   // the teachers of the coaching (the principal sees them): one of them is the class teacher of the batch
   const { users } = useAuth();
   const teachers = users.filter(u => u.role === 'teacher' && (u.status || 'active') === 'active');
@@ -56,6 +56,9 @@ export const EditBatchModal: React.FC<EditBatchModalProps> = ({ batch, enrolled,
   const validate = () => {
     const errs: Record<string, string> = {};
     if (!form.name.trim()) errs.name = 'Batch name is required';
+    else if (form.name.trim().toLowerCase() !== batch.name.trim().toLowerCase() && batches.some(b => b.id !== batch.id && b.name.trim().toLowerCase() === form.name.trim().toLowerCase())) {
+      errs.name = 'A batch with this name is already there';
+    }
     if (form.scheduleDays.length === 0) errs.days = 'Select at least one lecture day';
     if (!TIME_REGEX.test(form.startTime.trim())) errs.startTime = 'Use the format 04:30 PM';
     if (!TIME_REGEX.test(form.endTime.trim())) errs.endTime = 'Use the format 07:45 PM';

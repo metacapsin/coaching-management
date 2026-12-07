@@ -359,7 +359,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
             aria-pressed={activeTab === 'defaulters'}
             className="ui-tab flex items-center gap-1.5 whitespace-nowrap"
           >
-            <span>Overdue Fee Accounts</span>
+            <span>Pending Fee Accounts</span>
             {defaultersList.length > 0 && (
               <span className="px-1.5 bg-rose-100 text-rose-700 font-bold rounded text-[10px]">{defaultersList.length}</span>
             )}
