@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { GraduationCap, Search, UserPlus, Phone, Mail, CalendarDays, IdCard, ShieldCheck } from 'lucide-react';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
@@ -56,6 +56,25 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
     setPickedKey(key);
     if (window.matchMedia?.('(max-width: 1279px)').matches) requestAnimationFrame(() => card.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
   };
+  // beside the list the card reaches the bottom of the window, wherever it starts (banner above, page scrolled or not)
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = card.current;
+      if (!el) return;
+      const beside = window.matchMedia?.('(min-width: 1280px)').matches;
+      el.style.maxHeight = beside ? `${Math.max(448, window.innerHeight - Math.max(el.getBoundingClientRect().top, 88) - 24)}px` : '';
+    };
+    fit();
+    const watcher = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    watcher?.observe(document.body);
+    window.addEventListener('resize', fit);
+    window.addEventListener('scroll', fit, { passive: true });
+    return () => {
+      watcher?.disconnect();
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('scroll', fit);
+    };
+  });
   const money = (n: number) => `${profile.currencySymbol}${formatINR(n)}`;
 
   const teachers = useMemo<Teacher[]>(
@@ -203,8 +222,8 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
             <aside
               ref={card}
               aria-label="Teacher profile"
-              // on every screen the card fits in the window: the name and the buttons stay, the details scroll
-              className="bg-white rounded-xl border border-slate-200 flex flex-col overflow-hidden scroll-mt-[8.5rem] md:scroll-mt-[5.5rem] max-h-[max(22rem,calc(100dvh-9.5rem))] md:max-h-[max(24rem,calc(100dvh-6.5rem))] xl:sticky xl:top-[5.5rem] xl:max-h-[max(28rem,calc(100vh-24.5rem))]"
+              // on every screen the card fits in the window (see above for a computer): the name and the buttons stay, the details scroll
+              className="bg-white rounded-xl border border-slate-200 flex flex-col overflow-hidden scroll-mt-[8.5rem] md:scroll-mt-[5.5rem] max-h-[max(22rem,calc(100dvh-9.5rem))] md:max-h-[max(24rem,calc(100dvh-6.5rem))] xl:sticky xl:top-[5.5rem]"
             >
               <div className="shrink-0 p-3 sm:p-4 space-y-2 sm:space-y-3 border-b border-slate-200">
               <div className="flex items-start justify-between">
