@@ -8,13 +8,13 @@ import { Wallet, Check } from 'lucide-react';
 
 export const CATEGORY_LABEL: Record<ExpenseCategory, string> = {
   salary: 'Salary',
-  rent: 'Rent',
-  electricity: 'Electricity and internet',
-  marketing: 'Marketing',
-  maintenance: 'Repair and maintenance',
   stationery: 'Stationery and printing',
   other: 'Other'
 };
+
+// The coaching is online: rent, electricity, marketing and repair are no types any more. Entries of those types that were saved
+// before stay in the database, but they are not listed and not counted.
+export const isShownExpense = (e: { category: string }) => e.category in CATEGORY_LABEL;
 
 const METHODS: PaymentMethod[] = ['Cash', 'UPI', 'Bank Transfer', 'Cheque', 'Card'];
 

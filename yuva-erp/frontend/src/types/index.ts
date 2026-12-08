@@ -227,7 +227,7 @@ export interface StudyMaterial {
 }
 
 // Money the coaching spends (salary, rent...). Only the principal sees it.
-export type ExpenseCategory = 'salary' | 'rent' | 'electricity' | 'marketing' | 'maintenance' | 'stationery' | 'other';
+export type ExpenseCategory = 'salary' | 'stationery' | 'other';
 
 export interface Expense {
   id: string;

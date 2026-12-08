@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
+import { isShownExpense } from '../modals/ExpenseModal';
 import { emailMonthlyAttendance } from '../utils/api';
 import { useAuth } from '../../Context/AuthContext';
 import { ExportMenu } from '../ui/ExportMenu';
@@ -260,7 +261,7 @@ export const ReportsView: React.FC = () => {
     const byMonth = new Map<string, { collected: number; spent: number }>();
     const row = (key: string) => byMonth.get(key) || { collected: 0, spent: 0 };
     for (const t of valid) byMonth.set(monthKey(t.date), { ...row(monthKey(t.date)), collected: row(monthKey(t.date)).collected + t.amount });
-    for (const e of expenses) byMonth.set(monthKey(e.date), { ...row(monthKey(e.date)), spent: row(monthKey(e.date)).spent + e.amount });
+    for (const e of expenses.filter(isShownExpense)) byMonth.set(monthKey(e.date), { ...row(monthKey(e.date)), spent: row(monthKey(e.date)).spent + e.amount });
     return [...byMonth.entries()]
       .sort((a, b) => b[0].localeCompare(a[0]))
       .map(([key, v]) => ({ key, ...v, profit: v.collected - v.spent }));

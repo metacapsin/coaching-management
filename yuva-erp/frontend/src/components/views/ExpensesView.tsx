@@ -2,7 +2,7 @@ import { Select } from '../ui/Pickers';
 import React, { useMemo, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Expense, ExpenseCategory } from '../../types';
-import { ExpenseModal, CATEGORY_LABEL } from '../modals/ExpenseModal';
+import { ExpenseModal, CATEGORY_LABEL, isShownExpense } from '../modals/ExpenseModal';
 import { Pager } from '../ui/Pager';
 import { SalariesPanel } from './SalariesPanel';
 import { StaffAttendancePanel } from './StaffAttendancePanel';
@@ -24,16 +24,13 @@ const monthLabel = (key: string) => {
 
 const BAR_COLOR: Record<ExpenseCategory, string> = {
   salary: 'bg-blue-800',
-  rent: 'bg-blue-600',
-  electricity: 'bg-blue-500',
-  marketing: 'bg-blue-400',
-  maintenance: 'bg-blue-300',
   stationery: 'bg-slate-500',
   other: 'bg-slate-400'
 };
 
 const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
-  const { expenses, transactions, profile, deleteExpense } = useInstitute();
+  const { expenses: saved, transactions, profile, deleteExpense } = useInstitute();
+  const expenses = useMemo(() => saved.filter(isShownExpense), [saved]);
   const cur = profile.currencySymbol;
 
   const thisMonth = monthKey(toLocalISODate());
