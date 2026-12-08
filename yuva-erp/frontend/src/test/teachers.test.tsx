@@ -7,7 +7,11 @@ const data = vi.hoisted(() => {
     institute: {
       batches: [{ id: 'b1', name: 'NEET Batch', classTeacherId: 'u1' }],
       students: [{ id: 's1', batchId: 'b1', status: 'active' }, { id: 's2', batchId: 'b1', status: 'inactive' }],
-      timetable: [{ id: 't1', dayOfWeek: 'Mon', startTime: '08:00 AM', endTime: '09:00 AM', batchName: 'NEET Batch', facultyName: 'Neha Gupta' }],
+      timetable: [
+        { id: 't1', dayOfWeek: 'Mon', startTime: '08:00 AM', endTime: '09:00 AM', batchId: 'b1', batchName: 'NEET Batch', subject: 'Organic', facultyName: 'Neha Gupta' },
+        { id: 't2', dayOfWeek: 'Tue', startTime: '08:00 AM', endTime: '09:00 AM', batchId: 'b1', batchName: 'NEET Batch', subject: 'Botany', facultyName: 'Other Person' },
+        { id: 't3', dayOfWeek: 'Wed', startTime: '08:00 AM', endTime: '09:00 AM', batchId: 'b9', batchName: 'Other Batch', subject: 'Zoology', facultyName: 'Neha Gupta' }
+      ],
       salaries: [{ id: 'p1', name: 'Neha Gupta', role: 'teacher', monthlySalary: 40000, active: true }, { id: 'p2', name: 'Rakesh Verma', role: 'teacher', monthlySalary: 50000, active: true, notes: 'Physics' }],
       staffAttendance: [{ id: 'd1', date: `${month}-01`, records: { p1: 'present' }, updatedAt: '' }],
       leaveRequests: [],
@@ -32,6 +36,8 @@ describe('Teachers page of the principal', () => {
     expect(profile.getByText('₹40,000')).toBeTruthy();
     expect(profile.getByText(/Present 1 · Half day 0/)).toBeTruthy();
     expect(profile.getByText(/Mon · 08:00 AM/)).toBeTruthy();
+    expect(profile.getByText('Botany · Other Person')).toBeTruthy(); // a class of the batch, taught by another person
+    expect(profile.queryByText(/Other Batch/)).toBeNull();
     expect(profile.getByText('All details')).toBeTruthy();
   });
 

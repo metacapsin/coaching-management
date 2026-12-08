@@ -4,7 +4,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import type { AuthUser } from '../../Context/AuthContext';
 import type { Salary } from '../../types';
-import { salaryOf, sameName } from '../utils/payPeople';
+import { salaryOf } from '../utils/payPeople';
 import { SalariesPanel } from './SalariesPanel';
 import { StaffAttendancePanel } from './StaffAttendancePanel';
 import { TeacherDetailsModal } from '../modals/TeacherDetailsModal';
@@ -16,7 +16,9 @@ import type { ExportData } from '../ui/ExportMenu';
 import { Pager } from '../ui/Pager';
 import { usePaged } from '../utils/usePaged';
 import { WhatsAppIcon } from '../ui/WhatsAppIcon';
-import { formatDate, formatINR, openWhatsApp, plural, toLocalISODate } from '../utils/helpers';
+import { formatDate, formatINR, openWhatsApp, plural, timeToMinutes, toLocalISODate } from '../utils/helpers';
+
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const Avatar: React.FC<{ name: string; src?: string; className: string }> = StudentAvatar;
 
@@ -72,7 +74,10 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
       batches: own,
       classTeacherOf: batches.filter(b => b.classTeacherId === t.account.id),
       students: students.filter(s => ids.includes(s.batchId) && s.status !== 'inactive').length,
-      classes: timetable.filter(x => sameName(x.facultyName, t.name)),
+      // every class of the teacher's batches, the same as the teacher's own dashboard shows
+      classes: timetable
+        .filter(x => ids.includes(x.batchId))
+        .sort((a, b) => WEEK.indexOf(a.dayOfWeek) - WEEK.indexOf(b.dayOfWeek) || timeToMinutes(a.startTime) - timeToMinutes(b.startTime)),
       leaves: leaveRequests.filter(l => l.role === 'teacher' && l.teacherId === t.account.id),
       subject: t.account.subject || t.salary?.notes || '',
       days
@@ -245,7 +250,10 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                 ) : (
                   <ul className="mt-1 space-y-1 text-[11px] text-slate-700">
                     {f.classes.map(c => (
-                      <li key={c.id}>{c.dayOfWeek} · {c.startTime} - {c.endTime} · {c.batchName}</li>
+                      <li key={c.id}>
+                        {c.dayOfWeek} · {c.startTime} - {c.endTime} · {c.batchName}
+                        <span className="block text-slate-500">{[c.subject, c.facultyName].filter(Boolean).join(' · ')}</span>
+                      </li>
                     ))}
                   </ul>
                 )}
