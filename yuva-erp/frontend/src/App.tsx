@@ -209,7 +209,7 @@ function MainApp() {
   useEffect(() => {
     document.title = `${pageName} · ${profile.name}`;
     return () => {
-      document.title = 'AcademiaOS - Coaching Institute Management SaaS';
+      document.title = 'BatchSetu - Coaching Institute Management SaaS';
     };
   }, [pageName, profile.name]);
 

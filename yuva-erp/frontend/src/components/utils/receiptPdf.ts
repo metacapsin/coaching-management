@@ -16,7 +16,7 @@ export const modeText = (method: PaymentMethod): string => {
   return m ? `${method} (${m.online ? 'online' : 'offline'})` : String(method);
 };
 
-// The receipt as a PDF: the same branded page as the reports (the logo and the name of AcademiaOS on top). Only the Latin letters can be written in this PDF,
+// The receipt as a PDF: the same branded page as the reports (the logo and the name of BatchSetu on top). Only the Latin letters can be written in this PDF,
 // so the rupee sign is written "Rs.".
 export function receiptTable(tx: FeeTransaction, student: Student | undefined, coaching: string, balanceDue: number, signatory?: { name: string; title: string }): PdfTable {
   const rs = (n: number) => `Rs. ${Number(n || 0).toLocaleString('en-IN')}`;

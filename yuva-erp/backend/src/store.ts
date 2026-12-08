@@ -520,7 +520,7 @@ export class Store {
    * not exist yet are added (nobody is removed, so the principal cannot be locked out). Returns a short report. */
   async restoreData(payload: any, accounts = true): Promise<any> {
     const institute = payload && typeof payload === 'object' ? payload.institute : null;
-    if (!institute || typeof institute !== 'object' || Array.isArray(institute)) throw new BackupError('This is not an AcademiaOS backup file.');
+    if (!institute || typeof institute !== 'object' || Array.isArray(institute)) throw new BackupError('This is not a BatchSetu backup file.');
 
     const report: any = { lists: {}, accounts_added: 0, photos: 0 };
     if (institute.profile && typeof institute.profile === 'object' && !Array.isArray(institute.profile)) await this.setProfile(institute.profile);

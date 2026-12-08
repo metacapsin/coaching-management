@@ -204,8 +204,8 @@ export const AddCoachingModal: React.FC<{ onClose: () => void }> = ({ onClose })
             <span className="absolute -top-24 -left-20 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
             <span className="absolute -bottom-24 -right-16 w-56 h-56 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
             <div className="relative flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#2563eb] text-white flex items-center justify-center font-extrabold">A</span>
-              <span className="font-bold text-lg tracking-tight">AcademiaOS</span>
+              <span className="w-9 h-9 rounded-xl bg-[#2563eb] text-white flex items-center justify-center font-extrabold">B</span>
+              <span className="font-bold text-lg tracking-tight">BatchSetu</span>
             </div>
             <h2 className="relative mt-8 text-2xl font-bold leading-tight tracking-tight">{t('Add your coaching')}</h2>
             <p className="relative mt-2 text-sm text-sky-100/70 leading-relaxed">{t('Three short steps. A Super Admin checks your request, then you sign in as the principal.')}</p>

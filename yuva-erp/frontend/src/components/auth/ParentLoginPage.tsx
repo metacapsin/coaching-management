@@ -76,7 +76,7 @@ const SeparateLoginPage: React.FC<{ kind: 'parent' }> = ({ kind }) => {
             <Icon className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-base font-bold tracking-tight leading-tight">AcademiaOS</div>
+            <div className="text-base font-bold tracking-tight leading-tight">BatchSetu</div>
             <div className="text-xs text-ui-muted">{look.brandSub}</div>
           </div>
         </div>
@@ -96,7 +96,7 @@ const SeparateLoginPage: React.FC<{ kind: 'parent' }> = ({ kind }) => {
             })}
           </ul>
         </div>
-        <div className="text-xs text-ui-muted">© {new Date().getFullYear()} AcademiaOS</div>
+        <div className="text-xs text-ui-muted">© {new Date().getFullYear()} BatchSetu</div>
       </div>
 
       <ThemeToggle className="fixed top-3 right-3 z-30 bg-ui-surface border border-ui-border" />
@@ -109,7 +109,7 @@ const SeparateLoginPage: React.FC<{ kind: 'parent' }> = ({ kind }) => {
               <Icon className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-base font-bold tracking-tight leading-tight">AcademiaOS</div>
+              <div className="text-base font-bold tracking-tight leading-tight">BatchSetu</div>
               <div className="text-xs text-ui-muted">{look.brandSub}</div>
             </div>
           </div>

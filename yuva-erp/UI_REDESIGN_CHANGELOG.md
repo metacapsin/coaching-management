@@ -1,4 +1,4 @@
-# AcademiaOS UI redesign: change log
+# BatchSetu UI redesign: change log
 
 Branch `design/final`. Compared: `f1675f6` (just before the 11 phases) with `2a9a97a` (end of Phase 10). Phase 11 changed no screen code; it added this file,
 `UI_REDESIGN_QA_REPORT.md` and the screenshots. Two changes came after it, asked by the user on 30 November: the layout of the student and parent home, and the

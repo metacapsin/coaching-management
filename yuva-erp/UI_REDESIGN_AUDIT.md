@@ -1,4 +1,4 @@
-# AcademiaOS: UI redesign audit (Phase 1)
+# BatchSetu: UI redesign audit (Phase 1)
 
 Date: 25 November 2026. Code audited: commit `f1675f6` (branch `design/final` was made from it).
 **Nothing in the application was changed in this phase.** This file is the only addition.

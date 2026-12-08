@@ -61,7 +61,7 @@ export const MailSettings: React.FC = () => {
   };
 
   const remove = async () => {
-    if (!window.confirm('Remove this Gmail? The emails of your coaching will go out from the AcademiaOS account again.')) return;
+    if (!window.confirm('Remove this Gmail? The emails of your coaching will go out from the BatchSetu account again.')) return;
     setMessage(null);
     setBusy(true);
     try {
@@ -93,7 +93,7 @@ export const MailSettings: React.FC = () => {
         </div>
       ) : (
         <p className="text-xs text-slate-600 leading-relaxed">
-          Now the emails of your coaching go out from the AcademiaOS account. Connect your own Gmail, and the receivers see <b>your</b> email as the sender.
+          Now the emails of your coaching go out from the BatchSetu account. Connect your own Gmail, and the receivers see <b>your</b> email as the sender.
         </p>
       )}
 

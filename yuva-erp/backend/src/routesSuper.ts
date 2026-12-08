@@ -132,7 +132,7 @@ route('/api/public/register-coaching', ['POST'], 'public', async (c) => {
       ['Coaching', org.name],
       ['City', org.city],
     ],
-    button: ['Visit AcademiaOS', c.siteUrl()],
+    button: ['Visit BatchSetu', c.siteUrl()],
     note: 'You will get an email as soon as your request is approved or rejected.',
     name: user.name,
   });
@@ -142,7 +142,7 @@ route('/api/public/register-coaching', ['POST'], 'public', async (c) => {
         admin.email,
         `New coaching request: ${org.name}`,
         'New coaching request',
-        ['A new coaching asked to join AcademiaOS and waits for your decision. Press Approve or Reject below (you will see the details once more and confirm), or sign in as Super Admin and decide on the Coachings page.'],
+        ['A new coaching asked to join BatchSetu and waits for your decision. Press Approve or Reject below (you will see the details once more and confirm), or sign in as Super Admin and decide on the Coachings page.'],
         {
           details: [
             ['Coaching', org.name],
@@ -332,16 +332,16 @@ route('/api/super/orgs', ['POST'], 'super', async (c) => {
   await c.store.audit(c.user, 'coaching-requested', `${org.name} (${user.email}) added by the Super Admin`);
   const [sent] = mail(
     user.email,
-    `Your coaching ${org.name} was added on AcademiaOS`,
+    `Your coaching ${org.name} was added on BatchSetu`,
     'Your coaching was added',
-    [`The Super Admin added ${org.name} on AcademiaOS for you. It is ready to be approved; you can sign in as soon as it is approved.`],
+    [`The Super Admin added ${org.name} on BatchSetu for you. It is ready to be approved; you can sign in as soon as it is approved.`],
     {
       details: [
         ['Coaching', org.name],
         ['City', org.city],
         ['Sign in with', user.email],
       ],
-      button: ['Visit AcademiaOS', c.siteUrl()],
+      button: ['Visit BatchSetu', c.siteUrl()],
       from: fromPerson(c.user), // the Super Admin who added it
       note: 'You will get another email when it is approved. The password was chosen by the Super Admin; you will be asked to choose your own at the first sign in.',
       name: user.name,
@@ -498,7 +498,7 @@ const esc = (v: any): string => String(v ?? '').replace(/&/g, '&amp;').replace(/
 /** A small page in the look of the app (dark, orange). */
 function decisionPage(title: string, bodyHtml: string): RawResponse {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>${esc(title)} - AcademiaOS</title>
+<meta name="robots" content="noindex"><title>${esc(title)} - BatchSetu</title>
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1220;color:#e2e8f0;font-family:system-ui,Segoe UI,Roboto,sans-serif;padding:16px}
 .card{width:100%;max-width:460px;background:#131d31;border:1px solid #1e293b;border-radius:16px;padding:28px}
@@ -605,7 +605,7 @@ route('/api/super/orgs/<org_id>', ['DELETE'], 'super', async (c) => {
     principal,
     `Your coaching ${org.name} was deleted`,
     'Your coaching was deleted',
-    [`Your coaching ${org.name} and all its data (students, fees, exams and accounts) were deleted from AcademiaOS by the Super Admin. This cannot be undone.`, 'If you did not expect this, press Reply to write to the Super Admin.'],
+    [`Your coaching ${org.name} and all its data (students, fees, exams and accounts) were deleted from BatchSetu by the Super Admin. This cannot be undone.`, 'If you did not expect this, press Reply to write to the Super Admin.'],
     {
       details: [
         ['Coaching', org.name],
@@ -680,7 +680,7 @@ route('/api/backup', ['GET'], 'admin', async (c) => {
   const s = c.store;
   const data = await s.exportData(true, true);
   await s.audit(c.user, 'backup-download');
-  return download(data, `academiaos-backup-${data.exportedAt.slice(0, 10)}.json`);
+  return download(data, `batchsetu-backup-${data.exportedAt.slice(0, 10)}.json`);
 });
 
 route('/api/backup/restore', ['POST'], 'admin', async (c) => {
@@ -703,7 +703,7 @@ route('/api/backups/<backup_id>', ['GET'], 'admin', async (c) => {
   const id = c.req.params.backup_id as string;
   const data = await c.store.getBackup(id);
   if (data === null) throw new HttpError(404, 'Backup not found.');
-  return download(data, `academiaos-backup-${id}.json`);
+  return download(data, `batchsetu-backup-${id}.json`);
 });
 
 route('/api/backups/<backup_id>/restore', ['POST'], 'admin', async (c) => {

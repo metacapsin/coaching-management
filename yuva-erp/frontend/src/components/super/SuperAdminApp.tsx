@@ -63,7 +63,7 @@ const Shell: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = 
           </span>
           <div className="min-w-0">
             <div className="text-sm font-bold leading-tight truncate">
-              <span className="hidden sm:inline">AcademiaOS </span>Super Admin
+              <span className="hidden sm:inline">BatchSetu </span>Super Admin
             </div>
             <div className="text-[11px] text-ui-muted truncate">All coachings of your area</div>
           </div>
@@ -449,7 +449,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
   }, [loaded, pending.length]);
 
   useEffect(() => {
-    const base = 'AcademiaOS - Coaching Institute Management SaaS';
+    const base = 'BatchSetu - Coaching Institute Management SaaS';
     document.title = pending.length ? `(${pending.length}) Approval waiting · ${base}` : base;
     return () => {
       document.title = base;
@@ -483,14 +483,14 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
                 weights: LIST_WIDTHS,
                 wrap: true,
                 summary: listSummary(),
-                brand: { name: 'AcademiaOS', tagline: 'Super Admin report' },
-                footer: 'AcademiaOS - Coaching institute management - this list is kept by the Super Admin',
+                brand: { name: 'BatchSetu', tagline: 'Super Admin report' },
+                footer: 'BatchSetu - Coaching institute management - this list is kept by the Super Admin',
                 colorize: (col, value) => (col === 2 ? STATUS_HEX[String(value)] : undefined)
               })
             }
             onExcel={() =>
               downloadXlsx(`coachings-${toLocalISODate()}.xlsx`, 'Coachings', LIST_HEAD, listRows(), [30, 14, 12, 18, 32, 16, 10, 10, 12], {
-                brand: 'AcademiaOS',
+                brand: 'BatchSetu',
                 title: 'Coachings',
                 subtitle: `List of the coachings - ${formatDate(toLocalISODate())} - kept by the Super Admin`,
                 colorize: (col, value) => (col === 2 ? STATUS_NAME[String(value)] : undefined)

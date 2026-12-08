@@ -45,8 +45,8 @@ export function rulesFor(coaching: string): Rules {
       {
         title: '4. Attendance and leave',
         items: [
-          'The teacher marks the attendance of the batch in AcademiaOS on the same day, as soon as the class is over. Absent and late students are marked correctly: the parents are told by email.',
-          'A teacher who needs leave asks for it in AcademiaOS (Apply for Leave) with the true reason. The principal answers it. A leave that is not given is a day of absence.',
+          'The teacher marks the attendance of the batch in BatchSetu on the same day, as soon as the class is over. Absent and late students are marked correctly: the parents are told by email.',
+          'A teacher who needs leave asks for it in BatchSetu (Apply for Leave) with the true reason. The principal answers it. A leave that is not given is a day of absence.',
           'A leave of more than one day, or a leave in the days of a test or of the end of a course, needs the permission of the principal before it begins.',
           'A leave because of sickness is told on the first day. A medical certificate may be asked for a leave of more than two days.',
         ],
@@ -63,9 +63,9 @@ export function rulesFor(coaching: string): Rules {
       {
         title: '6. Tests, marks and results',
         items: [
-          'The teacher takes the tests of the subject on the dates of the schedule, checks the answer sheets honestly and enters the marks in AcademiaOS in time.',
+          'The teacher takes the tests of the subject on the dates of the schedule, checks the answer sheets honestly and enters the marks in BatchSetu in time.',
           'A mark is never changed to please a student or a parent. A mistake in a mark is corrected openly and told to the principal.',
-          'The teacher tells the parents about the test, the homework and the result through the buttons of AcademiaOS, so that every parent gets the same message.',
+          'The teacher tells the parents about the test, the homework and the result through the buttons of BatchSetu, so that every parent gets the same message.',
           'The questions of a test are kept secret before the test. A teacher who tells the questions to a student before the test is dismissed.',
         ],
       },
@@ -73,17 +73,17 @@ export function rulesFor(coaching: string): Rules {
         title: '7. Homework and study material',
         items: [
           'Homework is given with a clear last date. The teacher checks the homework that is submitted and tells the students what to improve.',
-          'The study material shared in AcademiaOS (books, links, notes) must be correct and legal. The teacher does not share a copied book or a pirated file.',
+          'The study material shared in BatchSetu (books, links, notes) must be correct and legal. The teacher does not share a copied book or a pirated file.',
           'The material and the question banks made for the institute belong to the institute. They are not sold or given to another coaching.',
         ],
       },
       {
-        title: '8. Use of AcademiaOS and of the account',
+        title: '8. Use of BatchSetu and of the account',
         items: [
           'The login of a teacher is personal. The password is never told to anybody, not even to another teacher or to the principal. A teacher who thinks that somebody knows the password changes it at once.',
           'The first password is chosen by the principal. The teacher chooses an own password at the first sign in and keeps it safe.',
           'Everything done with the account of a teacher (attendance, marks, notices, leave) is recorded and is the responsibility of that teacher.',
-          'Notices and messages sent through AcademiaOS are polite and about the study. They are not used for advertising or for any personal matter.',
+          'Notices and messages sent through BatchSetu are polite and about the study. They are not used for advertising or for any personal matter.',
         ],
       },
       {
@@ -115,7 +115,7 @@ export function rulesFor(coaching: string): Rules {
           'A teacher who breaks a rule is first talked to. A serious or repeated break (misbehaviour with a student, dishonesty, leaking a test, taking money, sharing private data) can end the work at once.',
           'A teacher who wants to leave the work gives a notice of at least 30 days (or the notice agreed in the terms), and finishes the portion of the syllabus and the tests of that period.',
           'The institute can end the work with a notice of the same time, or without a notice for a serious break of the rules.',
-          'At the end of the work, the teacher returns all material and things of the institute, and the account in AcademiaOS is closed.',
+          'At the end of the work, the teacher returns all material and things of the institute, and the account in BatchSetu is closed.',
         ],
       },
     ],

@@ -1,4 +1,4 @@
-// AcademiaOS server (Express + MongoDB).
+// BatchSetu server (Express + MongoDB).
 
 import dns from 'node:dns';
 import fs from 'node:fs';

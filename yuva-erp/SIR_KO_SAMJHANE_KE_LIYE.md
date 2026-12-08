@@ -1,6 +1,6 @@
-# AcademiaOS: sir ko kya aur kaise samjhana hai
+# BatchSetu: sir ko kya aur kaise samjhana hai
 
-AcademiaOS ek website hai jisme **bahut saare coaching apna poora kaam** (admission, fees, attendance, tests, homework, notices) ek jagah chalate hain. Har coaching ka data **alag** rehta hai, ek coaching dusre ka data nahi dekh sakti.
+BatchSetu ek website hai jisme **bahut saare coaching apna poora kaam** (admission, fees, attendance, tests, homework, notices) ek jagah chalate hain. Har coaching ka data **alag** rehta hai, ek coaching dusre ka data nahi dekh sakti.
 
 ## 1. Kaun kaun use karta hai (5 role)
 

@@ -1,4 +1,4 @@
-# AcademiaOS
+# BatchSetu
 
 A coaching-institute management platform for a whole area. A **Super Admin** (for example one for a town)
 approves coachings; every **coaching** has its own principal and its own data: admissions, enquiries,
@@ -100,7 +100,7 @@ The first run downloads a MongoDB program once (about 800 MB, kept in your user 
 | Reports | Principal | Fees, attendance, exam results, admissions (profit and loss for the principal); CSV and print |
 | Parent Broadcasts | Principal | Templates and a message queue |
 | Team & Access | Principal | Teacher, student and parent accounts, batches, password reset |
-| **Public website** | Everybody | The first page before sign in: what AcademiaOS is, how it works, features, who uses it, security, FAQ. The sign in form (3 tabs) sits in the top part of the same page, so there is no separate login page. |
+| **Public website** | Everybody | The first page before sign in: what BatchSetu is, how it works, features, who uses it, security, FAQ. The sign in form (3 tabs) sits in the top part of the same page, so there is no separate login page. |
 | **Parent login** | Parent | A parent signs in on an own page, `/parent` (link under the main sign in form), or creates an account there, and sees the child's attendance, fees, results and notices (read only). The principal can also make it in the student's Dossier |
 | **Staff attendance** | Principal only | Tab in Expenses & Profit: teachers and staff present / half day / leave / absent, with a month count |
 | **Library** | Everybody reads; the principal adds | Books shared with a link (PDF, Drive, website): students and teachers press Read and it opens online |
@@ -134,25 +134,25 @@ A new coaching opens with sample data so every screen can be seen at once (`AUTO
 An email that comes from a person shows the NAME of that person as sender (for example "Danish Imam (Student, Sunrise Classes)") and the email of that
 person as Reply-To (and in the text), so the receiver sees who wrote and Reply writes to that person. The address in "From" stays the account of
 `SMTP_USER` / `SMTP_FROM`: Gmail and other services do not allow another address (it would be rewritten or end in spam). Emails without a person (a reset
-code...) show the name AcademiaOS.
+code...) show the name BatchSetu.
 When a student, a parent or a teacher forgets the password, the principal gets an email (from that person) when the code is asked for and when the new
 password was set; the code and the password are never in that email.
 
 ## An address of the product for the emails (free, no domain)
 
 Every email that has no own Gmail of a coaching goes out from the account in `backend/.env`. Do not use a personal or the Super Admin's Gmail there:
-make a **new free Gmail only for the product** (for example `academiaos.app@gmail.com`), turn on 2-Step Verification, make an app password and write:
+make a **new free Gmail only for the product** (for example `batchsetu.app@gmail.com`), turn on 2-Step Verification, make an app password and write:
 
 ```
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=academiaos.app@gmail.com
+SMTP_USER=batchsetu.app@gmail.com
 SMTP_PASSWORD=<the 16 letters of the app password>
-SMTP_FROM=AcademiaOS <academiaos.app@gmail.com>
+SMTP_FROM=BatchSetu <batchsetu.app@gmail.com>
 ```
 
-Then the inbox shows `AcademiaOS <academiaos.app@gmail.com>` as the sender (the same address in `SMTP_FROM` and `SMTP_USER` is needed: Gmail rewrites another one).
-Restart the backend after changing `.env`. (A real address on an own domain, like `noreply@academiaos.in`, needs a domain and an email service.)
+Then the inbox shows `BatchSetu <batchsetu.app@gmail.com>` as the sender (the same address in `SMTP_FROM` and `SMTP_USER` is needed: Gmail rewrites another one).
+Restart the backend after changing `.env`. (A real address on an own domain, like `noreply@your-domain.in`, needs a domain and an email service.)
 
 ## The own Gmail of a coaching
 

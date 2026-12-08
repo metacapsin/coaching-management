@@ -13,7 +13,7 @@ export const PublicRulesPage: React.FC<{ orgId: string }> = ({ orgId }) => (
           className="ui-btn ui-btn-primary"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to AcademiaOS
+          Back to BatchSetu
         </a>
       </div>
     </main>

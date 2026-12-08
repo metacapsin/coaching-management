@@ -34,8 +34,8 @@ export function studentRulesFor(coaching: string): Rules {
       {
         title: '3. Attendance and leave',
         items: [
-          'The student attends every class of the batch. The teacher marks the attendance in AcademiaOS and the parent is told by email when the student is absent or late.',
-          'A student who must be absent asks for leave in AcademiaOS (Apply for Leave) or the parent informs the institute, with the true reason, before the class when it is known.',
+          'The student attends every class of the batch. The teacher marks the attendance in BatchSetu and the parent is told by email when the student is absent or late.',
+          'A student who must be absent asks for leave in BatchSetu (Apply for Leave) or the parent informs the institute, with the true reason, before the class when it is known.',
           'A leave because of sickness is told on the first day. A medical certificate can be asked for an absence of more than two days.',
           'A student who is absent without a reason many days, or who is absent in the days of a test, is called by the institute. The parent is informed.',
           'The attendance of the student is looked at when the progress is checked. Very low attendance can stop the student from sitting in the tests.',
@@ -47,7 +47,7 @@ export function studentRulesFor(coaching: string): Rules {
           'The student reaches the class at least five minutes before the start and sits at the place. The class begins and ends at the time of the timetable.',
           'A student who comes late goes in quietly, without disturbing the class. Coming late again and again is noted and the parent is told.',
           'The student does not leave the class in the middle without the permission of the teacher.',
-          'A change of the timetable or of the batch is told in the Notice Board of AcademiaOS and by email. Please read the notices.',
+          'A change of the timetable or of the batch is told in the Notice Board of BatchSetu and by email. Please read the notices.',
         ],
       },
       {
@@ -63,7 +63,7 @@ export function studentRulesFor(coaching: string): Rules {
       {
         title: '6. Study, homework and tests',
         items: [
-          'The student does the homework that is given on time and marks it as done in AcademiaOS. The study material is for the own study of the student.',
+          'The student does the homework that is given on time and marks it as done in BatchSetu. The study material is for the own study of the student.',
           'The student sits in every test of the batch. The date of a test is told in advance in the Notice Board and by email.',
           'A student who misses a test because of a real reason (told in advance, or with a certificate) can get another chance when the principal allows it.',
           'The marks, the rank and the report card are kept in the login of the student. The parent sees them and can talk to the principal when something is not clear.',
@@ -107,7 +107,7 @@ export function studentRulesFor(coaching: string): Rules {
         ],
       },
       {
-        title: '11. The AcademiaOS login and privacy',
+        title: '11. The BatchSetu login and privacy',
         items: [
           'At the first sign in the student and the parent choose a password of their own. The password is kept private and is not given to any other person.',
           'Everything that is done with the login of a student is counted as done by that student. A student who finds that somebody else used the login tells the principal at once.',
@@ -120,7 +120,7 @@ export function studentRulesFor(coaching: string): Rules {
         items: [
           'A student who breaks a rule is first talked to. The parent is told. For a serious or repeated break (cheating, bullying, damage, harassment, dangerous things) the principal can give a warning, stop the classes for some days or cancel the admission.',
           'A student who wants to leave the institute tells the principal in writing. The fee already paid is dealt with as written in the rule of the fee above.',
-          'When the course is over or the student leaves, the library books and the identity card are returned, and the account in AcademiaOS can be closed.',
+          'When the course is over or the student leaves, the library books and the identity card are returned, and the account in BatchSetu can be closed.',
           'The principal can change a rule when it is needed for the good of the students. A new rule is told in the Notice Board and by email.',
         ],
       },

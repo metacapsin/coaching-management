@@ -1,4 +1,4 @@
-# AcademiaOS in one container: the app is built first, then the Node server serves it together with /api.
+# BatchSetu in one container: the app is built first, then the Node server serves it together with /api.
 # Used by Render (Runtime: Docker). The database (MongoDB Atlas) stays outside; its address comes in MONGODB_URI.
 
 FROM node:24-slim AS web

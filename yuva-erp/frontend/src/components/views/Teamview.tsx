@@ -624,7 +624,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
 
   const handleCopyCredentials = async () => {
     if (!credentials) return;
-    const text = `AcademiaOS login\nEmail: ${credentials.email}\nPassword: ${credentials.password}`;
+    const text = `BatchSetu login\nEmail: ${credentials.email}\nPassword: ${credentials.password}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);

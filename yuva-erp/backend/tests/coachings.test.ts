@@ -300,7 +300,7 @@ describe('Coachings', () => {
       mail.stop();
     }
     const tina = mail.sent.find((m) => m[0] === 'tina@x.com')!;
-    assert.ok(tina[1].includes('Your AcademiaOS account'));
+    assert.ok(tina[1].includes('Your BatchSetu account'));
     assert.ok(tina[2].includes('teacher'));
     assert.ok(tina[2].includes('Teach#12345')); // the first password the principal chose
     assert.ok(tina[2].includes('portal=member')); // the button opens the teacher / student form

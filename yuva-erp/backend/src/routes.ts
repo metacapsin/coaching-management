@@ -114,7 +114,7 @@ route('/api/auth/forgot-password', ['POST'], 'public', async (c) => {
     await s.audit(null, 'password-reset-requested', email);
     if (code) {
       // also by email: the person can set a new password at once with this code
-      mail(target.email, 'Your AcademiaOS password reset code', 'Your password reset code', ['Use this code to set a new password. It works for 15 minutes.'], {
+      mail(target.email, 'Your BatchSetu password reset code', 'Your password reset code', ['Use this code to set a new password. It works for 15 minutes.'], {
         code,
         details: [['Account', target.email]], // the account the code was asked for
         button: ['Open the sign in page', c.loginLink(portalOf(target.role, Boolean(target.isParent)))],
@@ -341,7 +341,7 @@ route('/api/auth/register-teacher', ['POST'], 'public', async (c) => {
         ['Coaching', coaching],
         ['Subject', user.subject],
       ],
-      button: ['Visit AcademiaOS', c.siteUrl()],
+      button: ['Visit BatchSetu', c.siteUrl()],
       name: user.name,
     },
   );
@@ -411,7 +411,7 @@ route('/api/auth/register-parent', ['POST'], 'public', async (c) => {
   await s.bump();
   await s.audit(user, 'register-parent', student.rollNo);
   const coaching = await coachingName(c, s);
-  mail(user.email, `Your AcademiaOS account for ${coaching}`, `Welcome to ${coaching}`, [`Your parent account is ready. You can follow the attendance, fees, tests and results of ${student.name} (read only).`], {
+  mail(user.email, `Your BatchSetu account for ${coaching}`, `Welcome to ${coaching}`, [`Your parent account is ready. You can follow the attendance, fees, tests and results of ${student.name} (read only).`], {
     details: [
       ['Coaching', coaching],
       ['Child', student.name],
@@ -471,7 +471,7 @@ route('/api/auth/register-student', ['POST'], 'public', async (c) => {
   await s.bump();
   await s.audit(user, 'register-student', student.rollNo);
   const coaching = await coachingName(c, s);
-  mail(user.email, `Your AcademiaOS account for ${coaching}`, `Welcome to ${coaching}`, ['Your account is ready. You can see your attendance, fees, results, notices and study material.'], {
+  mail(user.email, `Your BatchSetu account for ${coaching}`, `Welcome to ${coaching}`, ['Your account is ready. You can see your attendance, fees, results, notices and study material.'], {
     details: [
       ['Coaching', coaching],
       ['Sign in with', user.email],
@@ -656,7 +656,7 @@ route('/api/fees/notice-email', ['POST'], 'user', async (c) => {
         ['Coaching', coaching],
       ],
       from: fromPerson(c.user, coaching),
-      button: payLink ? [`Pay ${amount} now`, payLink] : ['Visit AcademiaOS', c.siteUrl()],
+      button: payLink ? [`Pay ${amount} now`, payLink] : ['Visit BatchSetu', c.siteUrl()],
       note: payLink
         ? 'The button opens your UPI app (GPay, PhonePe, Paytm...) with the amount already filled. After you pay, the office gives you a receipt.'
         : 'Please pay at the coaching office.',
@@ -789,7 +789,7 @@ route('/api/exams/notice-email', ['POST'], 'user', async (c) => {
           ['It covers', topics],
         ],
         from: fromPerson(c.user, coaching),
-        button: [r.portal === 'parent' ? 'Sign in as Parent' : 'Open AcademiaOS', c.loginLink(r.portal)],
+        button: [r.portal === 'parent' ? 'Sign in as Parent' : 'Open BatchSetu', c.loginLink(r.portal)],
         note: r.portal === 'parent' ? 'In the parent login you see the tests, the results, the attendance and the fees of your child.' : 'You see the tests and the results in your login.',
         name: r.name,
       },
@@ -909,7 +909,7 @@ async function mailHomework(c: any, s: any, work: any): Promise<{ sent: number; 
           ['Given by', work.teacherName || ''],
         ],
         from: fromPerson(c.user, coaching),
-        button: [r.portal === 'parent' ? 'Sign in as Parent' : 'Open AcademiaOS', c.loginLink(r.portal)],
+        button: [r.portal === 'parent' ? 'Sign in as Parent' : 'Open BatchSetu', c.loginLink(r.portal)],
         note: r.portal === 'parent' ? 'In the parent login you see the homework of your child and if it is done.' : 'You see the homework in your login.',
         name: r.name,
       },
@@ -935,7 +935,7 @@ async function mailNotices(c: any, s: any, known: string[], upsert: any[]): Prom
       mail(r.email, `Notice: ${title}`, title, [text(a.body, 2000)], {
         details: [['Coaching', coaching], ['For', a.audience === 'batch' ? a.batchName || 'a batch' : a.audience === 'teachers' ? 'The teachers' : 'Everybody']],
         from: fromPerson(c.user, coaching),
-        button: [r.portal === 'parent' ? 'Sign in as Parent' : 'Open AcademiaOS', c.loginLink(r.portal)],
+        button: [r.portal === 'parent' ? 'Sign in as Parent' : 'Open BatchSetu', c.loginLink(r.portal)],
         note: 'You find this notice on the Notice Board too.',
         name: r.name,
       });
@@ -1371,7 +1371,7 @@ route('/api/users/<user_id>/reject', ['POST'], 'admin', async (c) => {
     `Your request for ${coaching} was not approved`,
     'Your request was not approved',
     ['Sorry, the principal could not approve your request. You can ask the principal of the coaching for help.'],
-    { details: [['Coaching', coaching]], button: ['Visit AcademiaOS', c.siteUrl()], accent: RED, name: target.name, from: fromPerson(c.user, coaching) },
+    { details: [['Coaching', coaching]], button: ['Visit BatchSetu', c.siteUrl()], accent: RED, name: target.name, from: fromPerson(c.user, coaching) },
   );
   return ok();
 });
@@ -1539,10 +1539,10 @@ async function emailAboutLeave(c: any, leave: any, stage: 'asked' | 'approved' |
       }
       if (!isTeacherLeave) {
         for (const pr of parents) {
-          send(pr.email, `${who} has asked for leave ${days}`, `${who} has sent a notice to the principal and wants to take leave ${days}`, [reasonLine, 'The principal may call you to confirm the reason. If this is not true, please tell the principal.'], { details: detailRows, button: ['Open AcademiaOS', c.loginLink('parent')], name: pr.name });
+          send(pr.email, `${who} has asked for leave ${days}`, `${who} has sent a notice to the principal and wants to take leave ${days}`, [reasonLine, 'The principal may call you to confirm the reason. If this is not true, please tell the principal.'], { details: detailRows, button: ['Open BatchSetu', c.loginLink('parent')], name: pr.name });
         }
         for (const t of teachers) {
-          send(t.email, `${who} (${leave.batchName}) has asked for leave ${days}`, `${who} of ${leave.batchName || 'your batch'} may not be in the class ${days}`, [`${who} has asked the principal for leave. ${reasonLine}`, 'The principal has not answered yet. You get another email when the principal does.'], { details: detailRows, button: ['Open AcademiaOS', c.loginLink('member')], name: t.name });
+          send(t.email, `${who} (${leave.batchName}) has asked for leave ${days}`, `${who} of ${leave.batchName || 'your batch'} may not be in the class ${days}`, [`${who} has asked the principal for leave. ${reasonLine}`, 'The principal has not answered yet. You get another email when the principal does.'], { details: detailRows, button: ['Open BatchSetu', c.loginLink('member')], name: t.name });
         }
       }
       return;
@@ -1551,7 +1551,7 @@ async function emailAboutLeave(c: any, leave: any, stage: 'asked' | 'approved' |
     const approved = stage === 'approved';
     const answer = approved ? 'approved' : 'not given';
     const note = leave.decisionNote ? `Note of the principal: ${leave.decisionNote}` : '';
-    const look = (name: string, portal: string) => ({ details: detailRows, accent: approved ? GREEN : RED, button: ['Open AcademiaOS', c.loginLink(portal)] as [string, string], name });
+    const look = (name: string, portal: string) => ({ details: detailRows, accent: approved ? GREEN : RED, button: ['Open BatchSetu', c.loginLink(portal)] as [string, string], name });
     // the person who asked
     send(asker?.email, `Your leave ${days} is ${answer}`, approved ? `Your leave ${days} is approved` : `Your leave ${days} is not given`, [note || (approved ? 'You can take the leave.' : 'Please come as usual.')].filter(Boolean), look(asker?.name || who, isTeacherLeave ? 'member' : 'member'));
     if (!isTeacherLeave) {
@@ -1714,9 +1714,9 @@ route('/api/mail-settings', ['DELETE'], 'admin', async (c) => {
 route('/api/mail-settings/test', ['POST'], 'admin', async (c) => {
   const coaching = await coachingName(c, c.store);
   const v = await c.store.getMailSettings();
-  const [sent] = mail(c.user.email, `Test email from ${coaching}`, 'Your emails are working', [`This is a test email. The emails of ${coaching} go out from ${v ? v.email : 'the AcademiaOS account'}.`], {
-    details: [['Sent from', v ? v.email : 'the AcademiaOS account'], ['Coaching', coaching]],
-    button: ['Open AcademiaOS', c.siteUrl()],
+  const [sent] = mail(c.user.email, `Test email from ${coaching}`, 'Your emails are working', [`This is a test email. The emails of ${coaching} go out from ${v ? v.email : 'the BatchSetu account'}.`], {
+    details: [['Sent from', v ? v.email : 'the BatchSetu account'], ['Coaching', coaching]],
+    button: ['Open BatchSetu', c.siteUrl()],
   });
   return { sent, to: c.user.email };
 });

@@ -1,4 +1,4 @@
-// A small PDF writer without any library: a branded report (the logo and the name of AcademiaOS on top like the emails, a line of summary boxes,
+// A small PDF writer without any library: a branded report (the logo and the name of BatchSetu on top like the emails, a line of summary boxes,
 // a table with a coloured heading and every second row shaded, and a footer with the page number). Landscape A4, several pages when the list
 // is long. Only the Latin letters can be written (the standard font of the PDF); any other letter becomes a "?".
 
@@ -12,7 +12,7 @@ const ROW_H = 18;
 const HEAD_H = 20;
 const BAND_H = 62;
 
-// the colours of AcademiaOS (the same as in the emails), as "r g b" for the PDF
+// the colours of BatchSetu (the same as in the emails), as "r g b" for the PDF
 const rgb = (hex: string): string => {
   const n = parseInt(hex.slice(1), 16);
   return `${(((n >> 16) & 255) / 255).toFixed(3)} ${(((n >> 8) & 255) / 255).toFixed(3)} ${((n & 255) / 255).toFixed(3)}`;
@@ -62,7 +62,7 @@ export interface PdfTable {
 /** The table as the bytes of a PDF file. */
 export function buildTablePdf(t: PdfTable): Uint8Array {
   const { title, subtitle, headers, rows } = t;
-  const brand = t.brand ?? { name: 'AcademiaOS', tagline: 'Coaching institute management' };
+  const brand = t.brand ?? { name: 'BatchSetu', tagline: 'Coaching institute management' };
   const usable = PAGE_W - MARGIN * 2;
   const w = t.weights && t.weights.length === headers.length ? t.weights : headers.map(() => 1);
   const total = w.reduce((a, b) => a + b, 0);
@@ -109,7 +109,7 @@ export function buildTablePdf(t: PdfTable): Uint8Array {
     rect(0, PAGE_H - BAND_H, PAGE_W, BAND_H, PDF_COLORS.dark);
     rect(0, PAGE_H - BAND_H, PAGE_W, 3, PDF_COLORS.blue); // the line under the band, like the emails
     rounded(MARGIN, PAGE_H - BAND_H + 17, 30, 7, PDF_COLORS.blue);
-    text('A', MARGIN + 10.2, PAGE_H - BAND_H + 25.5, { bold: true, size: 17, color: '#ffffff' });
+    text('B', MARGIN + 10.2, PAGE_H - BAND_H + 25.5, { bold: true, size: 17, color: '#ffffff' });
     text(brand.name, MARGIN + 42, PAGE_H - BAND_H + 24, { bold: true, size: 20, color: '#ffffff' });
     const right = brand.tagline;
     text(right, PAGE_W - MARGIN - textWidth(right, 9), PAGE_H - BAND_H + 26, { size: 9, color: PDF_COLORS.light });

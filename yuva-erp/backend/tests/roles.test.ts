@@ -1215,7 +1215,7 @@ describe('Emails show WHO they come from: the name of the person as sender, Repl
     assert.deepEqual([phone[0], phone[4]!.name.startsWith('Tina (Teacher'), phone[4]!.replyTo], ['p@x.com', true, 't@x.com']);
   });
 
-  it('3 the account the principal makes: the welcome email comes FROM the principal; a reset code has no person (AcademiaOS)', async () => {
+  it('3 the account the principal makes: the welcome email comes FROM the principal; a reset code has no person (BatchSetu)', async () => {
     const mail = captureMail();
     try {
       assert.equal((await call('POST', '/api/users', { name: 'Neha', email: 'neha@x.com', password: PASSWORD, role: 'teacher', batchIds: [] }, admin))[0], 200);
@@ -1223,10 +1223,10 @@ describe('Emails show WHO they come from: the name of the person as sender, Repl
     } finally {
       mail.stop();
     }
-    const welcome = mail.sent.find((m) => m[1].includes('Your AcademiaOS account'))!;
+    const welcome = mail.sent.find((m) => m[1].includes('Your BatchSetu account'))!;
     assert.deepEqual([welcome[4]!.name.startsWith('Rakesh (Principal'), welcome[4]!.replyTo], [true, 'p@x.com']);
     const code = mail.sent.find((m) => m[1].includes('password reset code'))!;
-    assert.equal(code[4], undefined); // the system: AcademiaOS
+    assert.equal(code[4], undefined); // the system: BatchSetu
     assert.ok(!code[2].includes('press Reply'));
   });
 
@@ -1627,7 +1627,7 @@ describe('Rules and regulations of the teachers', () => {
     assert.equal(rules[0], 'r1@x.com');
     assert.ok(rules[2].includes('1. Appointment and conduct') && rules[2].includes('12. Discipline and end of the work'), 'every part of the rules is in the email');
     assert.ok(rules[2].length > 6000, 'it is a long text (two or three pages)');
-    assert.ok(mail.sent.some((m) => m[1].includes('Your AcademiaOS account')), 'and the welcome email with the first password');
+    assert.ok(mail.sent.some((m) => m[1].includes('Your BatchSetu account')), 'and the welcome email with the first password');
     // without the tick of the principal: nothing is added and nothing is sent
     const bad = captureMail();
     try {

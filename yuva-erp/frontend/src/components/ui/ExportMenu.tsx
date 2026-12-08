@@ -99,7 +99,7 @@ export interface ExportData {
 const columnSizes = (headers: string[], rows: (string | number)[][]): number[] =>
   headers.map((h, i) => Math.min(40, Math.max(7, h.length, ...rows.slice(0, 200).map(r => String(r[i] ?? '').length))));
 
-/** The "Download" button of a page that shows a list: it makes a PDF (with the logo and the name of AcademiaOS, the name of the coaching, the
+/** The "Download" button of a page that shows a list: it makes a PDF (with the logo and the name of BatchSetu, the name of the coaching, the
  * date) or an Excel file, and asks where to save it. `build` is called when a kind is chosen, so the list is always the one on the screen. */
 export const ExportMenu: React.FC<{
   /** the name of the file, without the kind: "student_directory" */
@@ -132,8 +132,8 @@ export const ExportMenu: React.FC<{
           rows: d.rows,
           weights: sizes,
           summary: d.summary,
-          brand: { name: 'AcademiaOS', tagline: coaching || 'Coaching institute management' },
-          footer: `${coaching ? `${coaching} - ` : ''}made by AcademiaOS`,
+          brand: { name: 'BatchSetu', tagline: coaching || 'Coaching institute management' },
+          footer: `${coaching ? `${coaching} - ` : ''}made by BatchSetu`,
           colorize: d.colorize ? (col, value) => {
             const tone = d.colorize!(col, value);
             return tone ? TONE_HEX[tone] : undefined;
@@ -143,7 +143,7 @@ export const ExportMenu: React.FC<{
       onExcel={() => {
         const d = build();
         void downloadXlsx(`${base}.xlsx`, title, d.headers, d.rows, columnSizes(d.headers, d.rows).map(n => n + 3), {
-          brand: 'AcademiaOS',
+          brand: 'BatchSetu',
           title: coaching ? `${coaching} - ${title}` : title,
           subtitle: note,
           colorize: d.colorize

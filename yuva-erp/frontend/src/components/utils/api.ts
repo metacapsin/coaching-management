@@ -22,7 +22,7 @@ import type {
 } from '../../types';
 import type { UserRole } from '../../Context/Access';
 
-// Talks to the AcademiaOS server (server/db-server.mjs).
+// Talks to the BatchSetu server (server/db-server.mjs).
 //
 // - every call goes to /api (the Vite dev server forwards it to the server, and the server itself
 //   answers it when the built app is opened from it)

@@ -394,7 +394,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
               <Crown className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-base font-bold tracking-tight leading-tight">AcademiaOS</div>
+              <div className="text-base font-bold tracking-tight leading-tight">BatchSetu</div>
               <div className="text-xs text-ui-muted">Super Admin</div>
             </div>
           </div>
@@ -411,7 +411,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
               ))}
             </ul>
           </div>
-          <div className="text-xs text-ui-muted">© {new Date().getFullYear()} AcademiaOS</div>
+          <div className="text-xs text-ui-muted">© {new Date().getFullYear()} BatchSetu</div>
         </div>
       )}
       {/* Left: brand panel */}
@@ -422,7 +422,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
             <GraduationCap className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-lg font-bold tracking-tight leading-tight">AcademiaOS</div>
+            <div className="text-lg font-bold tracking-tight leading-tight">BatchSetu</div>
             <div className="text-xs text-slate-400">Coaching Institute Management</div>
           </div>
         </div>
@@ -444,7 +444,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
           </ul>
         </div>
 
-        <div className="text-[11px] text-slate-500">© {new Date().getFullYear()} AcademiaOS · v2.4</div>
+        <div className="text-[11px] text-slate-500">© {new Date().getFullYear()} BatchSetu · v2.4</div>
       </div>
       )}
 
@@ -459,7 +459,7 @@ export const AuthPage: React.FC<{ embedded?: boolean; registerSignal?: number; o
               {only ? <Crown className="w-5 h-5" /> : <GraduationCap className="w-5 h-5" />}
             </div>
             <div>
-              <div className="text-base font-bold tracking-tight leading-tight">AcademiaOS</div>
+              <div className="text-base font-bold tracking-tight leading-tight">BatchSetu</div>
               <div className="text-[11px] text-slate-500">{only ? 'Super Admin' : 'Coaching Institute Management'}</div>
             </div>
           </div>

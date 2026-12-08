@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "./theme.css"; /* the design system: tokens and shared pieces */
 
-/* ---------- The colours of AcademiaOS: orange on a dark slate ----------
+/* ---------- The colours of BatchSetu: orange on a dark slate ----------
    The screens were written with the "blue" classes for the main colour. The blue scale is now the ORANGE scale (primary #F97316, hover #EA580C,
    dark #C2410C / #7C2D12), so every button, link, tab, chip and chart follows without changing the screens. "sky" and "indigo" (the other
    accents) follow it; "violet" and "purple" become amber. The neutral colours stay slate: main text #F8FAFC / secondary #94A3B8 / borders

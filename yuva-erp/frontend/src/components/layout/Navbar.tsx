@@ -402,7 +402,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        void downloadFromServer('/backup', 'academiaos-backup.json').catch(() => undefined);
+                        void downloadFromServer('/backup', 'batchsetu-backup.json').catch(() => undefined);
                         setProfileOpen(false);
                       }}
                       className="w-full px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"

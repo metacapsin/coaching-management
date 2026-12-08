@@ -1,4 +1,4 @@
-# AcademiaOS UI redesign: QA report (Phase 11, final regression)
+# BatchSetu UI redesign: QA report (Phase 11, final regression)
 
 Code tested: branch `design/final`, commit `2a9a97a`. Dates: 27 and 30 November 2026 (the code did not change between them).
 Browser tests ran on a **temporary database with made-up people** on its own port; emails were written to a file. No real data, mail account, payment or live site

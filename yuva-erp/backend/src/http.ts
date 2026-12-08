@@ -321,7 +321,7 @@ export function mail(to: string, subject: string, heading: string, lines: string
  * box at the top of the email, and in Reply-To (Reply writes to that email). */
 export function fromPerson(u: any, coaching?: string): { name: string; email?: string } {
   const role = u.role === 'super' ? 'Super Admin' : u.role === 'admin' ? 'Principal' : u.role === 'teacher' ? 'Teacher' : u.isParent ? 'Parent' : 'Student';
-  const where = u.role === 'super' ? 'AcademiaOS' : coaching;
+  const where = u.role === 'super' ? 'BatchSetu' : coaching;
   return { name: `${u.name} (${[role, where].filter(Boolean).join(', ')})`, email: u.email || undefined };
 }
 
@@ -374,7 +374,7 @@ export async function welcomeMail(c: Ctx, s: Store, user: any, password: string)
     [label, what] = ROLE_WORDS[role] ?? ['a member', ''];
   }
   const coaching = await coachingName(c, s);
-  mail(user.email, `Your AcademiaOS account for ${coaching}`, `Welcome to ${coaching}`, [`The principal added you as ${label}. ${what}`], {
+  mail(user.email, `Your BatchSetu account for ${coaching}`, `Welcome to ${coaching}`, [`The principal added you as ${label}. ${what}`], {
     details: [
       ['Coaching', coaching],
       ['Sign in with', user.email],

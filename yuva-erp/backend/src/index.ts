@@ -30,7 +30,7 @@ async function main(): Promise<void> {
     process.exit(1);
   });
   server.on('listening', async () => {
-    console.log(`AcademiaOS (Node + MongoDB) running on http://${cfg.host}:${cfg.port}`);
+    console.log(`BatchSetu (Node + MongoDB) running on http://${cfg.host}:${cfg.port}`);
     console.log(`Database: ${cfg.mongodbDb}`);
     if (fs.existsSync(`${cfg.distDir}/index.html`)) console.log(`App: open http://localhost:${cfg.port}`);
     startDailySnapshots(root); // one backup a day, kept inside MongoDB (Settings shows them)

@@ -1,5 +1,5 @@
 /* ================================================================================================================
-   AcademiaOS design system. ONE place for the colours, type, radius, shadows and the shared controls.
+   BatchSetu design system. ONE place for the colours, type, radius, shadows and the shared controls.
    - The tokens (--ui-*) have an explicit value for light and for dark. Nothing is calculated by turning colours around.
    - Inside the app (.app-shell) and its drop-down lists (.ui-layer) the grey "slate" names of the screens point at these tokens.
    - The website and the sign in pages keep their own look.

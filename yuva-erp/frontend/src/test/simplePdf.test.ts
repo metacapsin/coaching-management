@@ -10,7 +10,7 @@ describe('the PDF of a table', () => {
     expect(pdf.startsWith('%PDF-1.4')).toBe(true);
     expect(pdf.trimEnd().endsWith('%%EOF')).toBe(true);
     expect(pdf).toContain('(Coachings) Tj');
-    expect(pdf).toContain('(AcademiaOS) Tj'); // the name of the brand on the band
+    expect(pdf).toContain('(BatchSetu) Tj'); // the name of the brand on the band
     expect(pdf).toContain('(Page 1 of 1) Tj'); // the footer
     expect(pdf).toContain('(Apex ' + BS + '(Demo' + BS + ')) Tj'); // brackets and the backslash are escaped
     expect(pdf).toContain('(Improve ' + BS + BS + ' Centre) Tj');

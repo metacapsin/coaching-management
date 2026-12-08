@@ -100,7 +100,7 @@ export const SettingsView: React.FC = () => {
 
   const handleDownload = () =>
     run(async () => {
-      await downloadFromServer('/backup', 'academiaos-backup.json');
+      await downloadFromServer('/backup', 'batchsetu-backup.json');
       flash('ok', 'Backup file downloaded. It contains student data and accounts, so keep it safe.');
     }, 'Could not download the backup.');
 
@@ -124,7 +124,7 @@ export const SettingsView: React.FC = () => {
         setRestoreTarget({ label: file.name });
         setConfirmText('');
       } catch {
-        flash('error', 'This file is not a valid AcademiaOS backup (.json).');
+        flash('error', 'This file is not a valid BatchSetu backup (.json).');
       }
     };
     reader.readAsText(file);

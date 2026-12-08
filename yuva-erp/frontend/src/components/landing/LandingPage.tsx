@@ -38,7 +38,7 @@ import { useLang } from '../../i18n/LangContext';
 import { SITE_INFO, SOCIAL, SCREENSHOTS, TESTIMONIALS } from '../../data/siteInfo';
 import { CountUp, FloatingButtons, Reveal, prefersReducedMotion, useTicker } from './LandingMotion';
 
-// The public website of AcademiaOS: what it is, how it works, who uses it. It is shown before sign in.
+// The public website of BatchSetu: what it is, how it works, who uses it. It is shown before sign in.
 // Everything written here is true for the product (no invented clients, numbers or reviews).
 
 const NAV = [
@@ -134,7 +134,7 @@ const SECURITY: { icon: React.ElementType; title: string; text: string }[] = [
 ];
 
 const FAQ: { q: string; a: string }[] = [
-  { q: 'Who can use AcademiaOS?', a: 'Any coaching institute: the principal, the teachers, the students and their parents. The Super Admin runs the platform for many coachings.' },
+  { q: 'Who can use BatchSetu?', a: 'Any coaching institute: the principal, the teachers, the students and their parents. The Super Admin runs the platform for many coachings.' },
   { q: 'Does one coaching see the data of another?', a: 'No. Every coaching has its own data and its own principal login. Not even the Super Admin opens the data inside a coaching without the principal’s login.' },
   { q: 'How do I start?', a: 'Choose "Register your coaching" on the sign in page. After the Super Admin approves it you sign in, add a program, and admit the first student. The dashboard shows these steps.' },
   { q: 'Can the students and parents sign in?', a: 'Yes. The principal makes the logins (a student’s login is made together with the admission). They see only their own data, read only.' },
@@ -227,7 +227,7 @@ const AllCoachingsWindow: React.FC<{ coachings: PublicCoaching[]; onClose: () =>
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h2 className="text-xl font-bold text-white">All coachings</h2>
-            <p className="text-xs text-slate-400 mt-0.5">{coachings.length} coachings on AcademiaOS</p>
+            <p className="text-xs text-slate-400 mt-0.5">{coachings.length} coachings on BatchSetu</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-2 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg">
             <X className="w-5 h-5" />
@@ -313,7 +313,7 @@ const Logo: React.FC<{ className?: string }> = ({ className = '' }) => (
     <span className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
       <GraduationCap className="w-5 h-5" />
     </span>
-    <span className="hidden min-[360px]:inline text-lg sm:text-xl font-bold tracking-tight text-white">AcademiaOS</span>
+    <span className="hidden min-[360px]:inline text-lg sm:text-xl font-bold tracking-tight text-white">BatchSetu</span>
   </a>
 );
 
@@ -483,7 +483,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
       {/* Why: tabs */}
       <section id="why" className="scroll-mt-16 bg-[#0f172a]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div role="tablist" aria-label="Why AcademiaOS" className="flex overflow-x-auto -mx-4 sm:mx-0 border-b border-white/10" onMouseEnter={() => setTabHold(true)} onMouseLeave={() => setTabHold(false)}>
+          <div role="tablist" aria-label="Why BatchSetu" className="flex overflow-x-auto -mx-4 sm:mx-0 border-b border-white/10" onMouseEnter={() => setTabHold(true)} onMouseLeave={() => setTabHold(false)}>
             {WHY_TABS.map(t => (
               <button
                 key={t.id}
@@ -510,7 +510,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
           </div>
           <div key={tab} role="tabpanel" className="lp-slide py-14 grid lg:grid-cols-2 gap-10 items-center">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">{'— '}{tr('Why AcademiaOS')}{' —'}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">{'— '}{tr('Why BatchSetu')}{' —'}</p>
               <h2 className="text-3xl font-bold text-white mt-3 tracking-tight">{tr(active.title)}</h2>
               <p className="text-sky-100/80 mt-4 leading-relaxed">{tr(active.text)}</p>
             </div>
@@ -541,7 +541,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
       {coachings.length > 0 && (
         <section id="coachings" className="scroll-mt-16 bg-[#0f172a] pb-14">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">{'— '}{tr('Coachings on AcademiaOS')}{' —'}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">{'— '}{tr('Coachings on BatchSetu')}{' —'}</p>
             <Reveal stagger className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {coachings.slice(0, FEATURED_COACHINGS).map(co => (
                 <CoachingCard key={co.id} co={co} />
@@ -640,7 +640,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
       {SCREENSHOTS.length > 0 && (
         <section id="screens" className="scroll-mt-16 bg-[#111827] py-20">
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
-            <SectionHead kicker="The app" title={tr('See the real app')} text="Screens of AcademiaOS, with sample data." />
+            <SectionHead kicker="The app" title={tr('See the real app')} text="Screens of BatchSetu, with sample data." />
             <Carousel
               label={tr('See the real app')}
               ms={7000}
@@ -829,7 +829,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
         </div>
         <div className="border-t border-white/10">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-slate-400 flex flex-wrap justify-between gap-2">
-            <span>© {new Date().getFullYear()} AcademiaOS. {tr('All rights reserved.')}</span>
+            <span>© {new Date().getFullYear()} BatchSetu. {tr('All rights reserved.')}</span>
             <a href="#top" className="hover:text-white">
               {tr('Back to top')}
             </a>

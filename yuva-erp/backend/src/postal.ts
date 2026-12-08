@@ -50,7 +50,7 @@ const CITY_STATES: Record<string, string> = { SG: 'Singapore', MC: 'Monaco', VA:
 
 async function openStreetMap(fetchFn: FetchFn, iso: string, code: string): Promise<Place | null> {
   const url = `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(code)}&country=${iso.toLowerCase()}&format=jsonv2&addressdetails=1&limit=1&accept-language=en`;
-  const data = await getJson(fetchFn, url, { 'User-Agent': 'AcademiaOS-postal-lookup/1.0' });
+  const data = await getJson(fetchFn, url, { 'User-Agent': 'BatchSetu-postal-lookup/1.0' });
   const a = Array.isArray(data) ? data[0]?.address : null;
   if (!a) return null;
   const city = clean(a.city || a.town || a.village || a.municipality || a.suburb);

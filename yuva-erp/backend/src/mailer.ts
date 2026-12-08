@@ -9,7 +9,7 @@
 // WHO sends: Gmail (and most services) only lets an email go out from the account that signs in, so the address in "From" is always
 // the one of SMTP_USER / SMTP_FROM (a different address would be rewritten or end in spam). What CAN show the real person is the
 // NAME in "From" (for example "Danish Imam (Student, Improve Knowledge Center)") and "Reply-To" (the email of that person): the inbox
-// shows the name, and the button Reply writes to the person. Emails without a person (a reset code...) show AcademiaOS.
+// shows the name, and the button Reply writes to the person. Emails without a person (a reset code...) show BatchSetu.
 //
 // For development and tests nothing has to be sent: MAIL_LOG=<file> writes every email into that file instead,
 // and the tests plug in their own delivery with `setDelivery` (so a test run can never send a real email).
@@ -144,7 +144,7 @@ export function configured(): boolean {
 }
 
 function writeToLog(mail: Mail): boolean {
-  const entry = { at: new Date().toISOString(), to: mail.to, from: mail.sender?.name ?? mail.org?.fromName ?? 'AcademiaOS', fromAddress: mail.org?.email ?? 'platform account', replyTo: mail.sender?.replyTo ?? null, subject: mail.subject, text: mail.text, hasHtml: Boolean(mail.html) };
+  const entry = { at: new Date().toISOString(), to: mail.to, from: mail.sender?.name ?? mail.org?.fromName ?? 'BatchSetu', fromAddress: mail.org?.email ?? 'platform account', replyTo: mail.sender?.replyTo ?? null, subject: mail.subject, text: mail.text, hasHtml: Boolean(mail.html) };
   fs.appendFileSync(process.env.MAIL_LOG as string, JSON.stringify(entry) + '\n', 'utf-8');
   console.log(`[mail] logged for ${mail.to}: ${mail.subject}`);
   return true;
@@ -169,8 +169,8 @@ async function deliver(mail: Mail): Promise<boolean> {
     });
     // the address stays the one of the account; the name and Reply-To are the person's
     const address = /<([^>]+)>/.exec(s.sender)?.[1] ?? s.sender;
-    // (an email without a person shows the name AcademiaOS, unless SMTP_FROM already has a name)
-    const fallbackName = mail.org?.fromName || 'AcademiaOS';
+    // (an email without a person shows the name BatchSetu, unless SMTP_FROM already has a name)
+    const fallbackName = mail.org?.fromName || 'BatchSetu';
     const from = mail.sender?.name ? { name: mail.sender.name, address } : mail.org || !/<[^>]+>/.test(s.sender) ? { name: fallbackName, address } : s.sender;
     await transport.sendMail({ from, replyTo: mail.sender?.replyTo || undefined, to: mail.to, subject: mail.subject, text: mail.text, html: mail.html || undefined, attachments: mail.attachments });
     console.log(`[mail] sent to ${mail.to}: ${mail.subject}`);
