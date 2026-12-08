@@ -6,7 +6,7 @@ import { payPeople } from '../utils/payPeople';
 import type { PayPerson } from '../utils/payPeople';
 import type { Salary } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
-import { formatINR, toLocalISODate, MAX_SALARY } from '../utils/helpers';
+import { formatDate, formatINR, inWeekOrder, plural, toLocalISODate, MAX_SALARY } from '../utils/helpers';
 import { Users, Pencil, Trash2, CheckCircle2, Check, Wallet } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
 import { StatStrip } from '../ui/StatStrip';
@@ -21,23 +21,63 @@ const monthLabel = (key: string) => {
   return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 };
 
+// who is being paid: what the login and the batches already say about the teacher (nothing is typed again)
+const TeacherFacts: React.FC<{ account: NonNullable<PayPerson['account']> }> = ({ account }) => {
+  const { batches, students } = useInstitute();
+  const own = batches.filter(b => account.batchIds?.includes(b.id));
+  const studentsIn = (batchId: string) => students.filter(s => s.batchId === batchId && s.status !== 'inactive').length;
+  const facts = [
+    { label: 'Subject', value: account.subject },
+    { label: 'Mobile', value: account.phone },
+    { label: 'Email', value: account.email },
+    { label: 'Joined', value: account.createdAt && formatDate(account.createdAt) },
+    { label: 'Students', value: String(own.reduce((n, b) => n + studentsIn(b.id), 0)) },
+    { label: 'Class teacher of', value: batches.filter(b => b.classTeacherId === account.id).map(b => b.name).join(', ') }
+  ];
+  return (
+    <section aria-label="Teacher details" className="rounded-xl border border-slate-200 p-4 space-y-3">
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {facts.map(f => (
+          <div key={f.label} className="min-w-0">
+            <dt className="text-[11px] text-slate-500">{f.label}</dt>
+            <dd className="text-sm font-medium text-slate-900 break-words">{f.value || '—'}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="border-t border-slate-200 pt-3">
+        <p className="text-[11px] text-slate-500">Batches ({own.length})</p>
+        {own.length === 0 ? (
+          <p className="mt-1 text-xs text-slate-500">No batch given. Batches are given in Team &amp; Access.</p>
+        ) : (
+          <ul className="mt-1.5 space-y-1.5">
+            {own.map(b => (
+              <li key={b.id} className="rounded-lg bg-slate-50 px-3 py-2">
+                <div className="text-xs font-semibold text-slate-900">{b.name}</div>
+                <div className="text-[11px] text-slate-500">
+                  {[b.classroom, `${b.startTime} - ${b.endTime}`, inWeekOrder(b.scheduleDays ?? []).join(', '), plural(studentsIn(b.id), 'student')].filter(Boolean).join(' · ')}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+};
+
 // the name is never typed here: it is the name of the teacher's login
 const SalaryModal: React.FC<{ person: PayPerson; onClose: () => void }> = ({ person, onClose }) => {
   const { addSalary, updateSalary, profile } = useInstitute();
   const salary = person.salary;
-  const [form, setForm] = useState({
-    monthlySalary: salary ? String(salary.monthlySalary) : '',
-    active: salary?.active ?? true,
-    notes: salary?.notes ?? ''
-  });
+  const [value, setValue] = useState(salary ? String(salary.monthlySalary) : '');
   const [error, setError] = useState('');
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const amount = Number(form.monthlySalary);
+    const amount = Number(value);
     if (!Number.isFinite(amount) || amount <= 0) return setError('Enter the monthly salary (more than 0).');
     if (amount > MAX_SALARY && amount !== salary?.monthlySalary) return setError('This salary is too big. Please check it.');
-    const data = { name: person.name, role: person.role, monthlySalary: Math.round(amount * 100) / 100, active: form.active, notes: form.notes.trim() || undefined };
+    const data = { name: person.name, role: person.role, monthlySalary: Math.round(amount * 100) / 100, active: true, notes: salary?.notes };
     if (salary) updateSalary(salary.id, data);
     else addSalary(data);
     onClose();
@@ -46,20 +86,11 @@ const SalaryModal: React.FC<{ person: PayPerson; onClose: () => void }> = ({ per
   return (
     <ModalShell title={`${salary ? 'Edit' : 'Set'} salary of ${person.name}`} icon={Users} iconClass="bg-indigo-600" width="md" onClose={onClose}>
       <form onSubmit={submit} className="p-6 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="salaries-monthly-salary" className="block text-xs font-medium text-slate-700 mb-1">Monthly salary ({profile.currencySymbol})</label>
-            <input id="salaries-monthly-salary" autoFocus type="number" min="0" value={form.monthlySalary} onChange={e => setForm({ ...form, monthlySalary: e.target.value })} className={inputCls} />
-          </div>
-          <div>
-            <label htmlFor="salaries-note-subject-joined" className="block text-xs font-medium text-slate-700 mb-1">Note (subject, joined...)</label>
-            <input id="salaries-note-subject-joined" value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className={inputCls} />
-          </div>
+        {person.account && <TeacherFacts account={person.account} />}
+        <div>
+          <label htmlFor="salaries-monthly-salary" className="block text-xs font-medium text-slate-700 mb-1">Monthly salary ({profile.currencySymbol})</label>
+          <input id="salaries-monthly-salary" autoFocus type="number" min="0" value={value} onChange={e => setValue(e.target.value)} className={inputCls} />
         </div>
-        <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-          <input type="checkbox" checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} />
-          Still working here (untick when the person has left: no salary is due)
-        </label>
         {error && <p className="text-xs text-rose-600">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="ui-btn ui-btn-secondary">

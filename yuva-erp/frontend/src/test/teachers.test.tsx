@@ -47,6 +47,23 @@ describe('Teachers page of the principal', () => {
     expect(screen.getAllByText('Neha Gupta').length).toBeGreaterThan(0);
   });
 
+  it('shows the details and the batches of the teacher in the salary pop-up', () => {
+    render(<TeachersView onAddTeacher={() => {}} onOpenTeam={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Salaries' }));
+    fireEvent.click(screen.getByTitle('Edit'));
+    const details = within(screen.getByRole('region', { name: 'Teacher details' }));
+    expect(details.getByText('Chemistry')).toBeTruthy();
+    expect(details.getByText('9876543210')).toBeTruthy();
+    expect(details.getByText('neha@example.com')).toBeTruthy();
+    expect(details.getByText('Batches (1)')).toBeTruthy();
+    expect(details.getAllByText('NEET Batch').length).toBeGreaterThan(0);
+    // the salary is the only thing to fill
+    const pop = within(screen.getByRole('dialog'));
+    expect(pop.getByRole('spinbutton')).toBeTruthy();
+    expect(pop.queryByRole('textbox')).toBeNull();
+    expect(pop.queryByRole('checkbox')).toBeNull();
+  });
+
   it('has the salaries and the attendance of the teachers as its tabs', () => {
     render(<TeachersView onAddTeacher={() => {}} onOpenTeam={() => {}} />);
     expect(screen.getByRole('button', { name: 'Salaries' })).toBeTruthy();
