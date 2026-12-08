@@ -71,6 +71,15 @@ describe('Teachers page of the principal', () => {
     expect(pop.queryByRole('checkbox')).toBeNull();
   });
 
+  it('puts the teacher added last on top', () => {
+    data.auth.users.push({ id: 'u2', name: 'Zoya Khan', email: 'zoya@example.com', role: 'teacher', status: 'active', createdAt: '2026-03-01T10:00:00Z', phone: '', subject: 'Maths', batchIds: [] });
+    render(<TeachersView onAddTeacher={() => {}} onOpenTeam={() => {}} />);
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0].textContent).toContain('Zoya Khan');
+    expect(rows[1].textContent).toContain('Neha Gupta');
+    data.auth.users.pop();
+  });
+
   it('has the salaries and the attendance of the teachers as its tabs', () => {
     render(<TeachersView onAddTeacher={() => {}} onOpenTeam={() => {}} />);
     expect(screen.getByRole('button', { name: 'Salaries' })).toBeTruthy();

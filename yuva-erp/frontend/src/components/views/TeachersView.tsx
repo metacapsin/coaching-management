@@ -4,7 +4,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import type { AuthUser } from '../../Context/AuthContext';
 import type { Salary } from '../../types';
-import { salaryOf } from '../utils/payPeople';
+import { newestFirst, salaryOf } from '../utils/payPeople';
 import { SalariesPanel } from './SalariesPanel';
 import { StaffAttendancePanel } from './StaffAttendancePanel';
 import { TeacherDetailsModal } from '../modals/TeacherDetailsModal';
@@ -81,8 +81,8 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
     () =>
       users
         .filter(u => u.role === 'teacher')
-        .map(a => ({ key: a.id, name: a.name, account: a, salary: salaryOf(salaries, a.name) }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .sort(newestFirst)
+        .map(a => ({ key: a.id, name: a.name, account: a, salary: salaryOf(salaries, a.name) })),
     [users, salaries]
   );
 

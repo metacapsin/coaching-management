@@ -15,11 +15,14 @@ export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.t
 
 export const salaryOf = (salaries: Salary[], name: string) => salaries.find(s => s.role === 'teacher' && sameName(s.name, name));
 
+// the teacher added last stands on top
+export const newestFirst = (a: AuthUser, b: AuthUser) => (b.createdAt || '').localeCompare(a.createdAt || '');
+
 // The teachers with an approved login, then the staff / other people of the salary list (they never had a login)
 export const payPeople = (users: AuthUser[], salaries: Salary[]): PayPerson[] => [
   ...users
     .filter(u => u.role === 'teacher' && u.status === 'active')
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort(newestFirst)
     .map(account => {
       const salary = salaryOf(salaries, account.name);
       return { key: salary?.id ?? account.id, name: account.name, note: account.subject || salary?.notes || '', role: 'teacher' as const, account, salary };
