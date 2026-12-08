@@ -131,7 +131,7 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
         </span>
       </div>
 
-      <div className={`grid gap-5 items-start ${picked ? 'xl:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
+      <div className={`grid gap-5 items-start ${picked ? 'xl:grid-cols-[minmax(0,1fr)_360px]' : ''}`}>
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           {shown.length === 0 ? (
             <EmptyState
@@ -194,7 +194,12 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
           const a = picked.account;
           const s = picked.salary;
           return (
-            <aside aria-label="Teacher profile" className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+            <aside
+              aria-label="Teacher profile"
+              // beside the list the card keeps the height of the screen: the name and the buttons stay, the details scroll
+              className="bg-white rounded-xl border border-slate-200 flex flex-col overflow-hidden xl:sticky xl:top-[5.5rem] xl:max-h-[max(28rem,calc(100vh-24.5rem))]"
+            >
+              <div className="shrink-0 p-4 space-y-3 border-b border-slate-200">
               <div className="flex items-start justify-between">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Teacher profile</p>
                 <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${state(picked).tone}`}>{state(picked).label}</span>
@@ -206,7 +211,9 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                   <p className="text-[11px] text-slate-500 mt-0.5">{f.subject || 'Subject not written'}</p>
                 </div>
               </div>
+              </div>
 
+              <div key={picked.key} tabIndex={0} role="group" aria-label="Teacher details" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
               <div className="grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 text-center">
                 {[
                   { label: 'Batches', value: f.batches.length },
@@ -230,9 +237,19 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
 
               <div className="rounded-xl border border-slate-200 p-3">
                 <p className="text-[11px] text-slate-500">Attendance this month</p>
-                <p className="mt-1 text-xs text-slate-800">
-                  Present {f.days.present} · Half day {f.days.half} · Leave {f.days.leave} · Absent {f.days.absent}
-                </p>
+                <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
+                  {[
+                    { label: 'Present', value: f.days.present },
+                    { label: 'Half day', value: f.days.half },
+                    { label: 'Leave', value: f.days.leave },
+                    { label: 'Absent', value: f.days.absent }
+                  ].map(d => (
+                    <div key={d.label} aria-label={`${d.label} ${d.value}`} className="rounded-lg bg-slate-50 py-1.5">
+                      <p className="text-sm font-bold text-slate-900">{d.value}</p>
+                      <p className="text-[10px] text-slate-500">{d.label}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <dl className="space-y-1.5 text-xs">
@@ -248,9 +265,9 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                 {f.classes.length === 0 ? (
                   <p className="mt-1 text-[11px] text-slate-500">No class in the timetable.</p>
                 ) : (
-                  <ul className="mt-1 space-y-1 text-[11px] text-slate-700">
+                  <ul className="mt-1.5 space-y-1.5 text-[11px] text-slate-700">
                     {f.classes.map(c => (
-                      <li key={c.id}>
+                      <li key={c.id} className="rounded-lg bg-slate-50 px-3 py-2">
                         {c.dayOfWeek} · {c.startTime} - {c.endTime} · {c.batchName}
                         <span className="block text-slate-500">{[c.subject, c.facultyName].filter(Boolean).join(' · ')}</span>
                       </li>
@@ -272,7 +289,9 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2 [&>button]:grow [&>button]:basis-[calc(50%-0.25rem)]">
+              </div>
+
+              <div className="shrink-0 p-3 border-t border-slate-200 flex flex-wrap gap-2 [&>button]:grow [&>button]:basis-[calc(50%-0.25rem)]">
                 <button onClick={() => setDetailsOf(a)} className="ui-btn ui-btn-primary !basis-full">
                   <IdCard className="w-3.5 h-3.5" /> All details
                 </button>

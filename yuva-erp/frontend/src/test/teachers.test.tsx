@@ -34,7 +34,8 @@ describe('Teachers page of the principal', () => {
     expect(profile.getByText('Neha Gupta')).toBeTruthy();
     expect(profile.getByText('Chemistry')).toBeTruthy();
     expect(profile.getByText('₹40,000')).toBeTruthy();
-    expect(profile.getByText(/Present 1 · Half day 0/)).toBeTruthy();
+    expect(profile.getByLabelText('Present 1')).toBeTruthy();
+    expect(profile.getByLabelText('Half day 0')).toBeTruthy();
     expect(profile.getByText(/Mon · 08:00 AM/)).toBeTruthy();
     expect(profile.getByText('Botany · Other Person')).toBeTruthy(); // a class of the batch, taught by another person
     expect(profile.queryByText(/Other Batch/)).toBeNull();
