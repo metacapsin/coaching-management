@@ -59,18 +59,21 @@ export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tab
   return (
     <div className="space-y-6">
       <PageHeader title="Teacher attendance" subtitle={<>Who came, who took a leave and who was absent. The people come from the <strong>Salaries</strong> tab.</>}>
-          <div>
-            <label htmlFor="staffattendance-date" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
-            <DateInput id="staffattendance-date" value={date} onChange={e => setDate(e.target.value)} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+          {/* one row, the bottoms in one line: the button is as tall as the date box (not in the middle of "label + box") */}
+          <div className="flex flex-wrap items-end gap-2">
+            <div>
+              <label htmlFor="staffattendance-date" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
+              <DateInput id="staffattendance-date" value={date} onChange={e => setDate(e.target.value)} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <button
+              onClick={save}
+              disabled={people.length === 0}
+              className={`ui-btn ${saved ? 'bg-emerald-600 text-white' : 'ui-btn-primary'}`}
+            >
+              {saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
+              {saved ? 'Saved' : 'Save attendance'}
+            </button>
           </div>
-          <button
-            onClick={save}
-            disabled={people.length === 0}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-1.5 disabled:opacity-50 ${saved ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
-          >
-            {saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-            {saved ? 'Saved' : 'Save attendance'}
-          </button>
       </PageHeader>
 
       {tabs}
