@@ -30,6 +30,7 @@ import { LeavePage } from './components/views/LeavePage';
 import { MailBanner } from './components/layout/MailBanner';
 import { ReportsView } from './components/views/ReportsView';
 import { ExpensesView } from './components/views/ExpensesView';
+import { TeachersView } from './components/views/TeachersView';
 import { LibraryView } from './components/views/LibraryView';
 import { TeamView } from './components/views/Teamview';
 import { StudentPortalView } from './components/views/Studentportalview';
@@ -55,7 +56,7 @@ import { RecordPaymentModal } from './components/modals/RecordPaymentModal';
 import { PrintableFeeReceiptModal } from './components/modals/PrintableFeeReceiptModal';
 import { StudentDetailModal } from './components/modals/StudentDetailModal';
 
-import {
+import { GraduationCap,
   LayoutDashboard,
   Users,
   CalendarCheck,
@@ -175,7 +176,7 @@ function MainApp() {
     user?.isParent ? 'Parent Portal' : role === 'student' ? 'My Portal' : role === 'teacher' ? 'My Dashboard' : 'Dashboard';
 
   const NAV_GROUP: Record<string, 'main' | 'learn' | 'manage'> = {
-    dashboard: 'main', students: 'main', enquiries: 'main', attendance: 'main', fees: 'main', exams: 'main', batches: 'main',
+    dashboard: 'main', students: 'main', teachers: 'main', enquiries: 'main', attendance: 'main', fees: 'main', exams: 'main', batches: 'main',
     notifications: 'learn', notices: 'learn', material: 'learn', leave: 'learn', library: 'learn',
     rules: 'manage', reports: 'manage', expenses: 'manage', team: 'manage', settings: 'manage'
   };
@@ -184,6 +185,7 @@ function MainApp() {
   const navItems: { id: TabId; label: string; icon: LucideIcon; badge?: number; fresh?: boolean }[] = [
     { id: 'dashboard', label: dashboardLabel, icon: LayoutDashboard },
     { id: 'students', label: 'Admissions & Students', icon: Users },
+    { id: 'teachers', label: 'Teachers', icon: GraduationCap },
     { id: 'enquiries', label: 'Enquiries', icon: PhoneCall },
     { id: 'attendance', label: role === 'admin' ? 'Attendance History' : 'Daily Attendance', icon: CalendarCheck },
     { id: 'fees', label: 'Fees & Invoicing', icon: CreditCard },
@@ -251,6 +253,8 @@ function MainApp() {
             onSelectStudent={handleSelectStudent}
           />
         );
+      case 'teachers':
+        return <TeachersView onAddTeacher={openAddTeacher} onOpenTeam={() => setActiveTab('team')} />;
       case 'attendance':
         // the teachers mark the attendance (each the own subject); the principal sees the history
         return role === 'admin' ? <AttendanceHistoryView /> : <AttendanceView />;

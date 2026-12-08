@@ -3,11 +3,11 @@ import { canAccessTab, canManageInstitute } from '../Context/Access';
 
 describe('who may open which page', () => {
   it('lets the principal open everything of a coaching, including expenses and settings', () => {
-    for (const tab of ['dashboard', 'students', 'fees', 'expenses', 'settings', 'team'] as const) expect(canAccessTab('admin', tab)).toBe(true);
+    for (const tab of ['dashboard', 'students', 'teachers', 'fees', 'expenses', 'settings', 'team'] as const) expect(canAccessTab('admin', tab)).toBe(true);
   });
 
   it('keeps expenses, settings and the accounts away from a teacher', () => {
-    for (const tab of ['expenses', 'settings', 'fees', 'students'] as const) expect(canAccessTab('teacher', tab)).toBe(false);
+    for (const tab of ['expenses', 'settings', 'fees', 'students', 'teachers'] as const) expect(canAccessTab('teacher', tab)).toBe(false);
   });
 
   it('gives a teacher only the classroom pages', () => {

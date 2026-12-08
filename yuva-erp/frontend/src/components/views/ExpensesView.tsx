@@ -4,8 +4,6 @@ import { useInstitute } from '../../Context/InstituteContext';
 import type { Expense, ExpenseCategory } from '../../types';
 import { ExpenseModal, CATEGORY_LABEL, isShownExpense } from '../modals/ExpenseModal';
 import { Pager } from '../ui/Pager';
-import { SalariesPanel } from './SalariesPanel';
-import { StaffAttendancePanel } from './StaffAttendancePanel';
 import { usePaged } from '../utils/usePaged';
 import { ExportMenu, exportMoney } from '../ui/ExportMenu';
 import type { ExportData } from '../ui/ExportMenu';
@@ -27,7 +25,7 @@ const BAR_COLOR: Record<ExpenseCategory, string> = {
   other: 'bg-slate-400'
 };
 
-const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
+const ExpensesPanel: React.FC = () => {
   const { expenses: saved, transactions, profile, deleteExpense } = useInstitute();
   const expenses = useMemo(() => saved.filter(isShownExpense), [saved]);
   const cur = profile.currencySymbol;
@@ -96,8 +94,6 @@ const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
             Add Expense
           </button>
       </PageHeader>
-
-      {tabs}
 
       <div className="flex flex-wrap items-center gap-3">
         <Select value={period} onChange={e => setPeriod(e.target.value)} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -237,27 +233,5 @@ const ExpensesPanel: React.FC<{ tabs: React.ReactNode }> = ({ tabs }) => {
   );
 };
 
-// Two tabs: what the coaching spends, and the salaries (paying one writes an expense)
-export const ExpensesView: React.FC = () => {
-  const [tab, setTab] = useState<'expenses' | 'salaries' | 'attendance'>('expenses');
-  // the switch sits under the heading of the page that is open
-  const tabs = (
-    <div className="ui-tabs self-start print:hidden">
-      {([
-        { id: 'expenses', label: 'Expenses and profit' },
-        { id: 'salaries', label: 'Salaries' },
-        { id: 'attendance', label: 'Teacher attendance' }
-      ] as const).map(t => (
-        <button
-          key={t.id}
-          onClick={() => setTab(t.id)}
-          aria-pressed={tab === t.id}
-          className="ui-tab"
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  );
-  return tab === 'expenses' ? <ExpensesPanel tabs={tabs} /> : tab === 'salaries' ? <SalariesPanel tabs={tabs} /> : <StaffAttendancePanel tabs={tabs} />;
-};
+// What the coaching spends and the profit. (The salaries and the attendance of the teachers are on the Teachers page.)
+export const ExpensesView: React.FC = () => <ExpensesPanel />;

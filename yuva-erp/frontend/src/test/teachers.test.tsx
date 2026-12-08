@@ -1,0 +1,52 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+
+const data = vi.hoisted(() => {
+  const month = new Date().toISOString().slice(0, 7);
+  return {
+    institute: {
+      batches: [{ id: 'b1', name: 'NEET Batch', classTeacherId: 'u1' }],
+      students: [{ id: 's1', batchId: 'b1', status: 'active' }, { id: 's2', batchId: 'b1', status: 'inactive' }],
+      timetable: [{ id: 't1', dayOfWeek: 'Mon', startTime: '08:00 AM', endTime: '09:00 AM', batchName: 'NEET Batch', facultyName: 'Neha Gupta' }],
+      salaries: [{ id: 'p1', name: 'Neha Gupta', role: 'teacher', monthlySalary: 40000, active: true }, { id: 'p2', name: 'Rakesh Verma', role: 'teacher', monthlySalary: 50000, active: true, notes: 'Physics' }],
+      staffAttendance: [{ id: 'd1', date: `${month}-01`, records: { p1: 'present' }, updatedAt: '' }],
+      leaveRequests: [],
+      profile: { name: 'Test Coaching', currencySymbol: '₹' }
+    },
+    auth: { users: [{ id: 'u1', name: 'Neha Gupta', email: 'neha@example.com', role: 'teacher', status: 'active', createdAt: '2026-01-05T10:00:00Z', phone: '9876543210', subject: 'Chemistry', batchIds: ['b1'] }] }
+  };
+});
+vi.mock('../Context/InstituteContext', () => ({ useInstitute: () => data.institute }));
+vi.mock('../Context/AuthContext', () => ({ useAuth: () => data.auth }));
+
+import { TeachersView } from '../components/views/TeachersView';
+
+afterEach(cleanup);
+
+describe('Teachers page of the principal', () => {
+  it('shows the teacher with batches, students, classes, salary and attendance', () => {
+    render(<TeachersView onAddTeacher={() => {}} onOpenTeam={() => {}} />);
+    const profile = within(screen.getByRole('complementary', { name: 'Teacher profile' }));
+    expect(profile.getByText('Neha Gupta')).toBeTruthy();
+    expect(profile.getByText('Chemistry')).toBeTruthy();
+    expect(profile.getByText('₹40,000')).toBeTruthy();
+    expect(profile.getByText(/Present 1 · Half day 0/)).toBeTruthy();
+    expect(profile.getByText(/Mon · 08:00 AM/)).toBeTruthy();
+    expect(profile.getByText('All details')).toBeTruthy();
+  });
+
+  it('also lists a person who is only on the salary list, with no login', () => {
+    render(<TeachersView onAddTeacher={() => {}} onOpenTeam={() => {}} />);
+    fireEvent.click(screen.getByText('Rakesh Verma'));
+    const profile = within(screen.getByRole('complementary', { name: 'Teacher profile' }));
+    expect(profile.getByText('Physics')).toBeTruthy();
+    expect(profile.getByText('No login')).toBeTruthy();
+    expect(profile.queryByText('All details')).toBeNull();
+  });
+
+  it('has the salaries and the attendance of the teachers as its tabs', () => {
+    render(<TeachersView onAddTeacher={() => {}} onOpenTeam={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Salaries' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Teacher attendance' })).toBeTruthy();
+  });
+});

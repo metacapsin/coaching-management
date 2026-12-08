@@ -3,6 +3,7 @@
 export type TabId =
   | 'dashboard'
   | 'students'
+  | 'teachers'
   | 'enquiries'
   | 'attendance'
   | 'fees'
@@ -28,6 +29,7 @@ export const ROLE_TABS: Record<UserRole, TabId[]> = {
   admin: [
     'dashboard',
     'students',
+    'teachers',
     'enquiries',
     'attendance',
     'fees',

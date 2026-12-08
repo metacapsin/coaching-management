@@ -6,6 +6,7 @@ import type { TabId } from '../../Context/Access';
 export const TAB_PATHS: Record<TabId, string> = {
   dashboard: '/dashboard',
   students: '/admissions',
+  teachers: '/teachers',
   enquiries: '/enquiries',
   attendance: '/attendance',
   fees: '/fees',
