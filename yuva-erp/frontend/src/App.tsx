@@ -303,8 +303,8 @@ function MainApp() {
 
   return (
     <div className="app-shell min-h-screen bg-ui-bg flex flex-col md:flex-row text-ui-text font-sans antialiased">
-      {/* Mobile Top Header (hidden on print) */}
-      <div className="md:hidden bg-ui-sidebar text-ui-text px-4 py-2.5 flex items-center justify-between border-b border-ui-border print:hidden">
+      {/* Mobile Top Header (hidden on print). It stays on the screen while the page scrolls, so the menu button is always there; the top bar sticks under it */}
+      <div className="md:hidden sticky top-0 z-30 h-[3.75rem] shrink-0 bg-ui-sidebar text-ui-text px-4 flex items-center justify-between border-b border-ui-border print:hidden">
         <div className="flex items-center gap-2">
           <OrgLogo className="w-7 h-7 rounded-lg" fallbackClass="bg-blue-600 text-white font-bold text-xs" />
           <div>

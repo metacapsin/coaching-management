@@ -171,7 +171,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-ui-sidebar border-b border-ui-border print:hidden">
+    <header className="sticky top-[3.75rem] md:top-0 z-30 bg-ui-sidebar border-b border-ui-border print:hidden">
       {/* (on a very narrow screen the bar makes a second row for the search, and the buttons wrap: nothing sits on top of another) */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 md:px-5 lg:px-6 py-2 min-h-16">
         {/* Global student search. It always fills the free space of the bar (so there is never a blank gap): with enough room it is the search box (as on a

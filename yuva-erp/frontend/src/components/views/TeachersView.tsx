@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { GraduationCap, Search, UserPlus, Phone, Mail, CalendarDays, IdCard, ShieldCheck } from 'lucide-react';
 import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
@@ -50,6 +50,12 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
   const [pickedKey, setPickedKey] = useState('');
   const [detailsOf, setDetailsOf] = useState<AuthUser | null>(null);
   const month = toLocalISODate().slice(0, 7);
+  const card = useRef<HTMLElement>(null);
+  // on a phone or tablet the card is under the list: a tap on a teacher brings it into view
+  const pick = (key: string) => {
+    setPickedKey(key);
+    if (window.matchMedia?.('(max-width: 1279px)').matches) requestAnimationFrame(() => card.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+  };
   const money = (n: number) => `${profile.currencySymbol}${formatINR(n)}`;
 
   const teachers = useMemo<Teacher[]>(
@@ -158,7 +164,7 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                     return (
                       <tr
                         key={t.key}
-                        onClick={() => setPickedKey(t.key)}
+                        onClick={() => pick(t.key)}
                         className={`cursor-pointer transition-colors ${active ? 'bg-blue-50 shadow-[inset_3px_0_0_#2563eb]' : 'hover:bg-slate-50/70'}`}
                       >
                         <td className="px-4 py-3">
@@ -195,17 +201,18 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
           const s = picked.salary;
           return (
             <aside
+              ref={card}
               aria-label="Teacher profile"
-              // beside the list the card keeps the height of the screen: the name and the buttons stay, the details scroll
-              className="bg-white rounded-xl border border-slate-200 flex flex-col overflow-hidden xl:sticky xl:top-[5.5rem] xl:max-h-[max(28rem,calc(100vh-24.5rem))]"
+              // on every screen the card fits in the window: the name and the buttons stay, the details scroll
+              className="bg-white rounded-xl border border-slate-200 flex flex-col overflow-hidden scroll-mt-[8.5rem] md:scroll-mt-[5.5rem] max-h-[max(22rem,calc(100dvh-9.5rem))] md:max-h-[max(24rem,calc(100dvh-6.5rem))] xl:sticky xl:top-[5.5rem] xl:max-h-[max(28rem,calc(100vh-24.5rem))]"
             >
-              <div className="shrink-0 p-4 space-y-3 border-b border-slate-200">
+              <div className="shrink-0 p-3 sm:p-4 space-y-2 sm:space-y-3 border-b border-slate-200">
               <div className="flex items-start justify-between">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Teacher profile</p>
                 <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${state(picked).tone}`}>{state(picked).label}</span>
               </div>
               <div className="flex items-center gap-3">
-                <Avatar name={picked.name} className="w-14 h-14 shrink-0 rounded-full text-base ring-4 ring-blue-50" />
+                <Avatar name={picked.name} className="w-11 h-11 sm:w-14 sm:h-14 shrink-0 rounded-full text-base ring-4 ring-blue-50" />
                 <div className="min-w-0">
                   <h3 className="text-base font-bold text-slate-900 break-words">{picked.name}</h3>
                   <p className="text-[11px] text-slate-500 mt-0.5">{f.subject || 'Subject not written'}</p>
@@ -213,7 +220,7 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
               </div>
               </div>
 
-              <div key={picked.key} tabIndex={0} role="group" aria-label="Teacher details" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
+              <div key={picked.key} tabIndex={0} role="group" aria-label="Teacher details" className="min-h-0 flex-1 overflow-y-auto xl:overscroll-contain p-4 space-y-3">
               <div className="grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 text-center">
                 {[
                   { label: 'Batches', value: f.batches.length },
@@ -291,8 +298,8 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
 
               </div>
 
-              <div className="shrink-0 p-3 border-t border-slate-200 flex flex-wrap gap-2 [&>button]:grow [&>button]:basis-[calc(50%-0.25rem)]">
-                <button onClick={() => setDetailsOf(a)} className="ui-btn ui-btn-primary !basis-full">
+              <div className="shrink-0 p-3 border-t border-slate-200 grid grid-cols-2 gap-2 [&>button]:min-w-0 [&>button:last-child:nth-child(2)]:col-span-2">
+                <button onClick={() => setDetailsOf(a)} className="ui-btn ui-btn-primary col-span-2">
                   <IdCard className="w-3.5 h-3.5" /> All details
                 </button>
                 {a.phone && (
@@ -301,7 +308,7 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                   </button>
                 )}
                 <button onClick={onOpenTeam} className="ui-btn ui-btn-secondary">
-                  Batches and password
+                  Batches &amp; password
                 </button>
               </div>
             </aside>
