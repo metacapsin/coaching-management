@@ -17,7 +17,6 @@ import {
   Search,
   Download,
   Bell,
-  MessageSquare,
   Pencil,
   Archive,
   ArchiveRestore,
@@ -30,6 +29,7 @@ import {
   CalendarDays,
   Receipt
 } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { Dialog } from '../ui/Dialog';
 import { EmptyState } from '../ui/EmptyState';
 import { StudentAvatar } from '../ui/StudentAvatar';
@@ -519,7 +519,7 @@ export const AdmissionsView: React.FC<AdmissionsViewProps> = ({
                   </button>
                 )}
                 <button onClick={e => handleWhatsAppParent(e, picked)} className="px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-lg flex items-center justify-center gap-1.5">
-                  <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
+                  <WhatsAppIcon className="w-3.5 h-3.5" /> WhatsApp
                 </button>
                 {picked.status === 'trial' && (
                   <button onClick={() => { setConfirmMode(true); setEditing(picked); }} className="!basis-full px-3 py-2 text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg">

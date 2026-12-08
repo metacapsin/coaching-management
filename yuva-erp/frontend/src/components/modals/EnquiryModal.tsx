@@ -19,12 +19,12 @@ export const STATUS_LABEL: Record<EnquiryStatus, string> = {
   demo: 'Demo class',
   'follow-up': 'Follow-up',
   enrolled: 'Enrolled',
-  lost: 'Lost'
+  lost: 'Not joining'
 };
 
-// An enquiry is New until the student joins, then Enrolled: these two are the only choices. (An older enquiry with another status counts as New.)
-export const STATUS_CHOICES: EnquiryStatus[] = ['new', 'enrolled'];
-export const statusOf = (status: EnquiryStatus): EnquiryStatus => (status === 'enrolled' ? 'enrolled' : 'new');
+// An enquiry is New until the student joins, then Enrolled (by itself). The principal can mark one "Not joining" (saved as 'lost'):
+// it is then no longer open and asks for no follow-up. (An older enquiry with another status counts as New.)
+export const statusOf = (status: EnquiryStatus): EnquiryStatus => (status === 'enrolled' || status === 'lost' ? status : 'new');
 
 const GRADES = ['Class 9', 'Class 10', 'Class 11', 'Class 12', 'Dropper / Repeater'];
 
@@ -92,7 +92,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
       interestedCourseId: form.interestedCourseId || undefined,
       ...(enquiry?.source ? { source: enquiry.source } : {}), // (an old enquiry keeps what was written before)
       status: form.status,
-      followUpDate: form.followUpDate || undefined,
+      followUpDate: form.status === 'lost' ? undefined : form.followUpDate || undefined,
       notes: form.notes.trim()
     };
     if (enquiry) updateEnquiry(enquiry.id, data);
@@ -227,6 +227,19 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ enquiry, onClose, on
               className={inputClass(false)}
             />
           </div>
+          {enquiry && statusOf(enquiry.status) !== 'enrolled' && (
+            <div>
+              <label htmlFor="enquiry-status" className="block text-xs font-medium text-slate-700 mb-1">Status</label>
+              <Select id="enquiry-status"
+                value={form.status}
+                onChange={e => setForm({ ...form, status: e.target.value as EnquiryStatus })}
+                className={`${inputClass(false)} bg-white`}
+              >
+                <option value="new">{STATUS_LABEL.new}</option>
+                <option value="lost">{STATUS_LABEL.lost}</option>
+              </Select>
+            </div>
+          )}
         </div>
 
         <div>

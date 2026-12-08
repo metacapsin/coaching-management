@@ -12,10 +12,11 @@ import { emailFeeNotice } from '../utils/api';
 import { ExportMenu, exportMoney } from '../ui/ExportMenu';
 import type { ExportData } from '../ui/ExportMenu';
 import { daysBetween, fillTemplate, formatDate, openWhatsApp, payPageLink, plural, toLocalISODate, withPayLink } from '../utils/helpers';
-import { Search, Plus, Printer, MessageSquare, Mail, CheckCircle2, Download, Ban, Pencil, Trash2, AlertTriangle, Clock, Percent,
+import { Search, Plus, Printer, Mail, CheckCircle2, Download, Ban, Pencil, Trash2, AlertTriangle, Clock, Percent,
   Receipt,
   CreditCard
 } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { StatStrip } from '../ui/StatStrip';
 import { Dialog } from '../ui/Dialog';
 import { EmptyState } from '../ui/EmptyState';
@@ -525,7 +526,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
               disabled={shownDefaulters.length === 0}
               className="ui-btn ui-btn-primary"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
+              <WhatsAppIcon className="w-3.5 h-3.5" />
               Queue reminders for all ({shownDefaulters.length})
             </button>
             <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
@@ -617,7 +618,7 @@ export const FeesView: React.FC<FeesViewProps> = ({
                             className="px-2.5 py-1 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition-colors flex items-center gap-1"
                             title="Send WhatsApp Fee Reminder"
                           >
-                            <MessageSquare className="w-3 h-3" />
+                            <WhatsAppIcon className="w-3 h-3" />
                             Remind
                           </button>
                           <button

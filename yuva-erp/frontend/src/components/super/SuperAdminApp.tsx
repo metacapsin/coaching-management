@@ -22,6 +22,7 @@ import {
   Download,
   UserRound
 } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { ChangeEmailForm } from '../auth/ChangeEmailForm';
 import { ModalShell } from '../ui/ModalShell';
@@ -508,6 +509,7 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
           <span className="flex-1 min-w-0">{notice.text}</span>
           {notice.wa && (
             <a href={notice.wa} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-primary ui-btn-sm">
+              <WhatsAppIcon className="w-3.5 h-3.5" />
               Send on WhatsApp
             </a>
           )}

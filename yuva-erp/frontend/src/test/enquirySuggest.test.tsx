@@ -6,8 +6,9 @@ const students = [
   { id: 's2', name: 'Karan Bhatia', rollNo: '03', grade: 'Class 12', phone: '+91 99110 45678', email: '', parentName: 'Rajesh Bhatia' }
 ];
 const enquiries = [{ id: 'q1', name: 'Rina Shah', phone: '+91 97000 77889', email: '', parentName: '', grade: 'Class 9' }];
+const updateEnquiry = vi.hoisted(() => vi.fn());
 vi.mock('../Context/InstituteContext', () => ({
-  useInstitute: () => ({ courses: [{ id: 'c1', name: 'NEET Medical' }], students, enquiries, addEnquiry: vi.fn(), updateEnquiry: vi.fn() })
+  useInstitute: () => ({ courses: [{ id: 'c1', name: 'NEET Medical' }], students, enquiries, addEnquiry: vi.fn(), updateEnquiry })
 }));
 
 import { EnquiryModal } from '../components/modals/EnquiryModal';
@@ -49,5 +50,25 @@ describe('New enquiry: the name box suggests the names that are already in the i
     expect(screen.getByRole('listbox').textContent).not.toContain('Riya');
     fireEvent.change(name, { target: { value: 'Zzz' } });
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});
+
+describe('Edit enquiry: the status', () => {
+  const asked = { id: 'q9', name: 'Aman Roy', phone: '+91 98860 11223', grade: 'Class 10', status: 'new' as const, notes: '', createdAt: '2026-10-14T10:00:00Z', followUpDate: '2026-10-20' };
+
+  it('"Not joining" is saved, and the follow-up date goes away', () => {
+    render(<EnquiryModal enquiry={asked} onClose={() => {}} />);
+    fireEvent.click(screen.getByLabelText('Status'));
+    fireEvent.click(screen.getByRole('option', { name: 'Not joining' }));
+    fireEvent.click(screen.getByText('Save Changes'));
+    expect(updateEnquiry).toHaveBeenCalledWith('q9', expect.objectContaining({ status: 'lost', followUpDate: undefined }));
+  });
+
+  it('an enrolled enquiry and a new one have no status box', () => {
+    render(<EnquiryModal enquiry={{ ...asked, status: 'enrolled' }} onClose={() => {}} />);
+    expect(screen.queryByLabelText('Status')).toBeNull();
+    cleanup();
+    render(<EnquiryModal onClose={() => {}} />);
+    expect(screen.queryByLabelText('Status')).toBeNull();
   });
 });

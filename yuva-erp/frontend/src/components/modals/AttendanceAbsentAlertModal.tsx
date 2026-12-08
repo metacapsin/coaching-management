@@ -4,7 +4,8 @@ import { useInstitute } from '../../Context/InstituteContext';
 import type { Student } from '../../types';
 import { openWhatsApp, fillTemplate } from '../utils/helpers';
 import { lateNotice } from '../utils/parentNotices';
-import { X, Send, MessageSquare, CheckCircle, ShieldAlert } from 'lucide-react';
+import { X, Send, CheckCircle, ShieldAlert } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { Dialog } from '../ui/Dialog';
 
 interface AttendanceAbsentAlertModalProps {
@@ -148,7 +149,7 @@ export const AttendanceAbsentAlertModal: React.FC<AttendanceAbsentAlertModalProp
                         onClick={() => handleOpenIndividualWhatsApp(entry)}
                         className="px-2.5 py-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md flex items-center gap-1 transition-colors"
                       >
-                        <MessageSquare className="w-3 h-3" />
+                        <WhatsAppIcon className="w-3 h-3" />
                         WhatsApp
                       </button>
                     </div>

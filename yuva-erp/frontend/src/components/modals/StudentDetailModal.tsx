@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useEscape } from '../ui/useEscape';
 import { useInstitute } from '../../Context/InstituteContext';
 import { Student } from '../../types';
-import { X, MessageSquare, CreditCard, Printer, IdCard, UserPlus, CalendarX, Award, Bell, Ban } from 'lucide-react';
+import { X, CreditCard, Printer, IdCard, UserPlus, CalendarX, Award, Bell, Ban } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { formatDate } from '../utils/helpers';
 import { PrintableIdCardModal } from './PrintableIdCardModal';
 import { StudentLoginCard } from './StudentLoginCard';
@@ -163,7 +164,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               onClick={handleOpenWhatsApp}
               className="px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1.5 transition-colors"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
+              <WhatsAppIcon className="w-3.5 h-3.5" />
               WhatsApp Parent
             </button>
             <button

@@ -4,7 +4,8 @@ import { OrgLogo } from '../ui/OrgLogo';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam, Student } from '../../types';
 import { openWhatsApp, rankOf } from '../utils/helpers';
-import { X, Printer, Share2, Award } from 'lucide-react';
+import { X, Printer, Award } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { Dialog } from '../ui/Dialog';
 import { TypedSignature, useSignatoryName } from '../ui/TypedSignature';
 
@@ -78,7 +79,7 @@ export const PrintableReportCardModal: React.FC<PrintableReportCardModalProps> =
               onClick={handleShareWhatsApp}
               className="ui-btn ui-btn-secondary text-ui-success"
             >
-              <Share2 className="w-3.5 h-3.5" />
+              <WhatsAppIcon className="w-3.5 h-3.5" />
               WhatsApp Parent
             </button>
             <button

@@ -14,13 +14,13 @@ import {
   Plus,
   Search,
   Download,
-  MessageSquare,
   Trash2,
   CheckCircle2,
   AlertTriangle,
   CalendarClock,
   Pencil
 } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { StatStrip } from '../ui/StatStrip';
 import { Dialog } from '../ui/Dialog';
 import { EmptyState } from '../ui/EmptyState';
@@ -34,7 +34,7 @@ const STATUS_STYLE: Record<EnquiryStatus, string> = {
   lost: 'bg-slate-200 text-slate-600'
 };
 
-const isOpen = (e: Enquiry) => e.status !== 'enrolled';
+const isOpen = (e: Enquiry) => e.status !== 'enrolled' && e.status !== 'lost';
 
 export const EnquiriesView: React.FC = () => {
   const { enquiries, courses, profile, updateEnquiry, deleteEnquiry } = useInstitute();
@@ -98,7 +98,8 @@ export const EnquiriesView: React.FC = () => {
     summary: [
       { label: 'Enquiries', value: filtered.length },
       { label: 'Enrolled', value: filtered.filter(e => e.status === 'enrolled').length },
-      { label: 'New', value: filtered.filter(e => e.status !== 'enrolled').length }
+      { label: 'New', value: filtered.filter(isOpen).length },
+      { label: STATUS_LABEL.lost, value: filtered.filter(e => e.status === 'lost').length }
     ],
     colorize: (col, value) => (col === 6 ? (value === STATUS_LABEL.enrolled ? 'green' : undefined) : undefined)
   });
@@ -159,6 +160,7 @@ export const EnquiriesView: React.FC = () => {
           <option value="all">All</option>
           <option value="open">New (not admitted yet)</option>
           <option value="due">Follow-up due ({dueCount})</option>
+          <option value="lost">{STATUS_LABEL.lost}</option>
         </Select>
       </div>
 
@@ -204,7 +206,7 @@ export const EnquiriesView: React.FC = () => {
                       </td>
                       <td className="p-3.5">
                         <span
-                          title={statusOf(e.status) === 'enrolled' ? 'The student joined and signed in' : 'New until the student joins and signs in a few times: then it becomes Enrolled by itself'}
+                          title={statusOf(e.status) === 'enrolled' ? 'The student joined and signed in' : statusOf(e.status) === 'lost' ? 'Marked as not joining: no follow-up is asked' : 'New until the student joins and signs in a few times: then it becomes Enrolled by itself'}
                           className={`inline-block px-2.5 py-1 text-[11px] font-semibold rounded-md ${STATUS_STYLE[statusOf(e.status)]}`}
                         >
                           {STATUS_LABEL[statusOf(e.status)]}
@@ -232,7 +234,7 @@ export const EnquiriesView: React.FC = () => {
                             title="Message on WhatsApp"
                             className="p-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
                           >
-                            <MessageSquare className="w-3.5 h-3.5" />
+                            <WhatsAppIcon className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setEditing({ enquiry: e })}

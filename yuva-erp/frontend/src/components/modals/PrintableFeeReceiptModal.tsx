@@ -10,7 +10,8 @@ import { downloadTablePdf } from '../utils/simplePdf';
 import { receiptPdfBytes, receiptTable, toBase64 } from '../utils/receiptPdf';
 import { TypedSignature, useSignatoryName } from '../ui/TypedSignature';
 import { openWhatsApp } from '../utils/helpers';
-import { X, Printer, Mail, FileDown, MessageCircle, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { X, Printer, Mail, FileDown, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { Dialog } from '../ui/Dialog';
 
 interface PrintableFeeReceiptModalProps {
@@ -153,7 +154,7 @@ Thank you for choosing ${profile.name}.`;
                 title="Send the receipt to the phone number of the parent on WhatsApp (when the email of the parent is not known)"
                 className="px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1.5 transition-colors"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
+                <WhatsAppIcon className="w-3.5 h-3.5" />
                 WhatsApp
               </button>
             )}

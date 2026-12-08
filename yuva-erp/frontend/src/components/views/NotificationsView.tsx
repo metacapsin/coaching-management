@@ -6,7 +6,8 @@ import { fillTemplate, openWhatsApp, toLocalISODate, formatDate } from '../utils
 import { Pager } from '../ui/Pager';
 import { ApiError, emailBroadcast } from '../utils/api';
 import { usePaged } from '../utils/usePaged';
-import { AlertCircle, Bell, MessageSquare, Send, CheckCircle2, Edit3, Trash2 } from 'lucide-react';
+import { AlertCircle, Bell, Send, CheckCircle2, Edit3, Trash2 } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { PageHeader } from '../ui/PageHeader';
 
 export const NotificationsView: React.FC = () => {
@@ -389,7 +390,7 @@ export const NotificationsView: React.FC = () => {
                   disabled={unfilled.length > 0}
                   className="ui-btn ui-btn-primary"
                 >
-                  <MessageSquare className="w-3.5 h-3.5" />
+                  <WhatsAppIcon className="w-3.5 h-3.5" />
                   Launch WhatsApp to Parent
                 </button>
               )}
@@ -581,7 +582,7 @@ export const NotificationsView: React.FC = () => {
                           onClick={() => sendNow(log.id)}
                           className="ui-btn ui-btn-primary ui-btn-sm"
                         >
-                          <Send className="w-3 h-3" />
+                          <WhatsAppIcon className="w-3 h-3" />
                           Send now
                         </button>
                       ) : (

@@ -6,7 +6,8 @@ import { useInstitute } from '../../Context/InstituteContext';
 import type { PaymentMethod, FeeTransaction } from '../../types';
 import { openWhatsApp, toLocalISODate } from '../utils/helpers';
 import { PAYMENT_MODES, receiptWhatsAppMessage } from '../utils/receiptPdf';
-import { X, CreditCard, Check, AlertCircle, MessageCircle } from 'lucide-react';
+import { X, CreditCard, Check, AlertCircle } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { Dialog } from '../ui/Dialog';
 
 interface RecordPaymentModalProps {
@@ -318,7 +319,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               title={currentStudent?.parentPhone ? `Save the payment, make the receipt and open WhatsApp for ${currentStudent.parentPhone}` : 'This student has no parent phone number'}
               className="px-3 py-2 text-sm font-medium whitespace-nowrap text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <MessageCircle className="w-4 h-4" />
+              <WhatsAppIcon className="w-4 h-4" />
               Send on WhatsApp
             </button>
             <button

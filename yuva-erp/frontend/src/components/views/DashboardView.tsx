@@ -21,11 +21,11 @@ import {
   Activity,
   UserX,
   Layers,
-  MessageSquare,
   Cake,
   Wallet,
   PhoneCall
 } from 'lucide-react';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { nextBirthdays } from '../utils/helpers';
 import { useFeeNotice } from '../utils/useFeeNotice';
 import type { NoticeResult } from '../utils/useFeeNotice';
@@ -751,7 +751,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </>
                       ) : (
                         <>
-                          <MessageSquare className="w-3 h-3" />
+                          <WhatsAppIcon className="w-3 h-3" />
                           Alert Parent
                         </>
                       )}
