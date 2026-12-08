@@ -135,8 +135,8 @@ export const LeavePage: React.FC = () => {
       reset();
       setDone(
         isTeacher
-          ? 'Sent to the principal. The leave is yours only after he approves it.'
-          : 'Sent to the principal and to your parent. He may call your parent to check the reason. The leave is yours only after he approves it.'
+          ? 'Sent to the principal. The leave is yours only after the principal approves it.'
+          : 'Sent to the principal and to your parent. The principal may call your parent to check the reason. The leave is yours only after the principal approves it.'
       );
     } catch (err) {
       setError(errorText(err));
@@ -147,7 +147,7 @@ export const LeavePage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <PageHeader title={`Leave Application Form - ${profile.name}`} subtitle="The notice goes to the principal only. It is a leave only after he approves it." />
+      <PageHeader title={`Leave Application Form - ${profile.name}`} subtitle="The notice goes to the principal only. It is a leave only after the principal approves it." />
 
       <form onSubmit={submit} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {/* who asks: filled in, nothing to type */}

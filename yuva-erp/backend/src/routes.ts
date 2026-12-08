@@ -1465,7 +1465,7 @@ async function tellParentAboutLeave(c: any, leave: any, kind: 'asked' | 'approve
     const who = `your ward ${leave.studentName}${leave.rollNo ? ` (Roll No: ${leave.rollNo})` : ''}`;
     const content =
       kind === 'asked'
-        ? `${hello}${who} has sent a notice to the principal: ${leave.studentName} wants to take leave ${leaveDays(leave)} (${leave.kind ? `${leave.kind}; ` : ''}reason given: "${leave.reason}"). The principal may call you to confirm it. If this is not true, please tell him. - ${coaching}`
+        ? `${hello}${who} has sent a notice to the principal: ${leave.studentName} wants to take leave ${leaveDays(leave)} (${leave.kind ? `${leave.kind}; ` : ''}reason given: "${leave.reason}"). The principal may call you to confirm it. If this is not true, please tell the principal. - ${coaching}`
         : kind === 'approved'
         ? `${hello}the principal has approved the leave of ${who} ${leaveDays(leave)}, after confirming the reason. - ${coaching}`
         : `${hello}the principal did not give the leave to ${who} ${leaveDays(leave)}.${leave.decisionNote ? ` Reason: ${leave.decisionNote}.` : ''} Please send ${leave.studentName} to the class. - ${coaching}`;
@@ -1539,10 +1539,10 @@ async function emailAboutLeave(c: any, leave: any, stage: 'asked' | 'approved' |
       }
       if (!isTeacherLeave) {
         for (const pr of parents) {
-          send(pr.email, `${who} has asked for leave ${days}`, `${who} has sent a notice to the principal and wants to take leave ${days}`, [reasonLine, 'The principal may call you to confirm the reason. If this is not true, please tell him.'], { details: detailRows, button: ['Open AcademiaOS', c.loginLink('parent')], name: pr.name });
+          send(pr.email, `${who} has asked for leave ${days}`, `${who} has sent a notice to the principal and wants to take leave ${days}`, [reasonLine, 'The principal may call you to confirm the reason. If this is not true, please tell the principal.'], { details: detailRows, button: ['Open AcademiaOS', c.loginLink('parent')], name: pr.name });
         }
         for (const t of teachers) {
-          send(t.email, `${who} (${leave.batchName}) has asked for leave ${days}`, `${who} of ${leave.batchName || 'your batch'} may not be in the class ${days}`, [`${who} has asked the principal for leave. ${reasonLine}`, 'The principal has not answered yet. You get another email when he does.'], { details: detailRows, button: ['Open AcademiaOS', c.loginLink('member')], name: t.name });
+          send(t.email, `${who} (${leave.batchName}) has asked for leave ${days}`, `${who} of ${leave.batchName || 'your batch'} may not be in the class ${days}`, [`${who} has asked the principal for leave. ${reasonLine}`, 'The principal has not answered yet. You get another email when the principal does.'], { details: detailRows, button: ['Open AcademiaOS', c.loginLink('member')], name: t.name });
         }
       }
       return;

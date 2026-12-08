@@ -216,7 +216,7 @@ export const StudentPortalView: React.FC<{ onNavigate?: (tab: string) => void }>
                   ? `Last request: ${formatDate(leaveRequests[0].fromDate)}${leaveRequests[0].toDate !== leaveRequests[0].fromDate ? ` to ${formatDate(leaveRequests[0].toDate)}` : ''} · ${
                       { pending: 'waiting for the principal', approved: 'approved', rejected: 'not given', cancelled: 'taken back' }[leaveRequests[0].status]
                     }`
-                  : 'Send a notice to the principal with the dates and the reason. It is a leave only after he approves it.'}
+                  : 'Send a notice to the principal with the dates and the reason. It is a leave only after the principal approves it.'}
               </p>
             </div>
           </div>

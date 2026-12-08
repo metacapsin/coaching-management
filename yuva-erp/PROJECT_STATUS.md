@@ -95,15 +95,17 @@ Which modules are complete, which screens (UI) exist, what is still missing, and
 | Item | Why |
 | --- | --- |
 | Automatic WhatsApp / SMS sending | needs a paid account and a key. Now: ready message opens in WhatsApp + queue "Send now" |
-| Online payment (UPI / card gateway) | needs a paid account and a key. Receipts are written by hand |
-| Sending e-mails (password reset, notices) | needs an e-mail service. Now: the principal / Super Admin sets a new password |
-| Live on the internet (HTTPS, a real server) | written in README (Caddy) but never tried on a real server |
-| Automatic reminders while nobody has the app open | the daily queue runs when the principal opens the app (no background job) |
-| Merge into `main` | all work is on branch `feature/super-admin` |
+| Payment gateway (card, automatic confirmation) | needs a paid account and a key. Now: the fee email has a UPI "Pay now" button (when the coaching wrote its UPI ID); receipts are written by the office |
+| E-mails from the live site | the app sends e-mails over SMTP, but the free Render plan blocks the SMTP ports. Needs a paid plan or an e-mail service with a web API |
+| Automatic reminders while nobody has the app open | the daily queue runs when the principal opens the app. The server does only the daily backup and the monthly attendance e-mail by itself (and only while it is awake) |
+| Contact e-mail and phone on the website | not given yet (`frontend/src/data/siteInfo.ts`) |
+| Merge into `main` | the live site is built from branch `feature/node-backend`; `main` is old |
+
+Live: https://saas-project-7cia.onrender.com (Render, free plan, deployed by hand).
 
 ## 3. Where the API is
 
-All API code: `backend/src/routes.ts` and `routesSuper.ts` (50 routes). Who may call: public, any signed-in user, principal (admin), Super Admin.
+All API code: `backend/src/routes.ts` and `routesSuper.ts`. Who may call: public, any signed-in user, principal (admin), Super Admin.
 How the data modules (students, fees, attendance, exams, enquiries, expenses...) talk to the server: **two routes**, not one route per module:
 
 * `GET /api/sync?since=<version>`: the browser asks for the data it may see (the server sends each role only its own part; `backend/src/scope.ts`).
@@ -127,7 +129,7 @@ Every other route is about accounts, coachings, backups and photos:
 | Talking to the server | `frontend/src/components/utils/api.ts`, `frontend/src/components/super/superApi.ts` |
 | Backend start | `backend/src/index.ts` (Node + Express + MongoDB) |
 | Backend code | `backend/src/` (`routes.ts`, `routesSuper.ts`, `store.ts`, `scope.ts`, `auth.ts`, `mailer.ts`) |
-| Tests | `backend/tests/` (71 tests, run `npm test`) |
+| Tests | `backend/tests/` (181 tests, run `npm test`) and `frontend/src/test/` (168 tests, run `npm run test:ui`) |
 
 ## Website extras
 
