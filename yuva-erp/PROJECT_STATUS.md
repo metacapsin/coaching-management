@@ -99,7 +99,6 @@ Which modules are complete, which screens (UI) exist, what is still missing, and
 | E-mails from the live site | the app sends e-mails over SMTP, but the free Render plan blocks the SMTP ports. Needs a paid plan or an e-mail service with a web API |
 | Automatic reminders while nobody has the app open | the daily queue runs when the principal opens the app. The server does only the daily backup and the monthly attendance e-mail by itself (and only while it is awake) |
 | Contact e-mail and phone on the website | not given yet (`frontend/src/data/siteInfo.ts`) |
-| Merge into `main` | the live site is built from branch `feature/node-backend`; `main` is old |
 
 Live: https://saas-project-7cia.onrender.com (Render, free plan, deployed by hand).
 
