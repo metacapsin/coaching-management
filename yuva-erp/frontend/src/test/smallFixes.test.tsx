@@ -11,6 +11,7 @@ const institute = {
   deleteSalary: vi.fn()
 };
 vi.mock('../Context/InstituteContext', () => ({ useInstitute: () => institute }));
+vi.mock('../Context/AuthContext', () => ({ useAuth: () => ({ users: [{ id: 'u1', name: 'Ravi Kumar', role: 'teacher', status: 'active' }] }) }));
 
 import { inWeekOrder } from '../components/utils/helpers';
 import { cleanName, isGoodName } from '../components/utils/names';

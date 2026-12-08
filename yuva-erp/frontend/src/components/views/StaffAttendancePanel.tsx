@@ -1,6 +1,9 @@
 import { DateInput } from '../ui/Pickers';
 import React, { useEffect, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
+import { useAuth } from '../../Context/AuthContext';
+import { payPeople } from '../utils/payPeople';
+import type { PayPerson } from '../utils/payPeople';
 import type { StaffStatus } from '../../types';
 import { ExportMenu } from '../ui/ExportMenu';
 import type { ExportData } from '../ui/ExportMenu';
@@ -21,10 +24,14 @@ const monthLabel = (key: string) => {
   return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 };
 
-// The daily attendance of the teachers on the salary list, and a count for the month
+// a day marked before the salary was set is written under the id of the login
+const statusOf = (records: Record<string, StaffStatus> | undefined, p: PayPerson) => records?.[p.key] ?? (p.account ? records?.[p.account.id] : undefined);
+
+// The daily attendance of the teachers, and a count for the month
 export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) => {
   const { salaries, staffAttendance, saveStaffAttendance } = useInstitute();
-  const people = salaries.filter(s => s.active);
+  const { users } = useAuth();
+  const people = payPeople(users, salaries).filter(p => p.salary?.active !== false);
   const [date, setDate] = useState(toLocalISODate());
   const [local, setLocal] = useState<Record<string, StaffStatus>>({});
   const [saved, setSaved] = useState(false);
@@ -34,10 +41,10 @@ export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tab
   useEffect(() => {
     const row = staffAttendance.find(a => a.date === date);
     const next: Record<string, StaffStatus> = {};
-    for (const p of people) next[p.id] = row?.records[p.id] ?? 'present';
+    for (const p of people) next[p.key] = statusOf(row?.records, p) ?? 'present';
     setLocal(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, staffAttendance, salaries]);
+  }, [date, staffAttendance, salaries, users]);
 
   const save = () => {
     saveStaffAttendance(date, local);
@@ -47,18 +54,18 @@ export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tab
 
   // counts of the month for every person
   const monthRows = staffAttendance.filter(a => a.date.startsWith(month));
-  const count = (id: string, status: StaffStatus) => monthRows.filter(r => r.records[id] === status).length;
+  const count = (p: PayPerson, status: StaffStatus) => monthRows.filter(r => statusOf(r.records, p) === status).length;
 
   // the month as a table: for the PDF and for the Excel file
   const monthData = (): ExportData => ({
     headers: ['Name', 'Present', 'Half day', 'Leave', 'Absent'],
-    rows: people.map(p => [p.name, count(p.id, 'present'), count(p.id, 'half'), count(p.id, 'leave'), count(p.id, 'absent')]),
+    rows: people.map(p => [p.name, count(p, 'present'), count(p, 'half'), count(p, 'leave'), count(p, 'absent')]),
     colorize: (col, value) => (col === 4 && Number(value) > 0 ? 'red' : undefined)
   });
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Teacher attendance" subtitle={<>Who came, who took a leave and who was absent. The people come from the <strong>Salaries</strong> tab.</>}>
+      <PageHeader title="Teacher attendance" subtitle={<>Who came, who took a leave and who was absent. Only teachers who have a login are listed.</>}>
           {/* one row, the bottoms in one line: the button is as tall as the date box (not in the middle of "label + box") */}
           <div className="flex flex-wrap items-end gap-2">
             <div>
@@ -80,25 +87,25 @@ export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tab
 
       {people.length === 0 ? (
         <div className="ui-card">
-          <EmptyState icon={CalendarCheck} title="Nobody on the salary list yet" hint="Add the teachers in the Salaries tab first, then mark their attendance here." />
+          <EmptyState icon={CalendarCheck} title="No teacher with a login yet" hint="Press Add Teacher first, then mark the attendance here." />
         </div>
       ) : (
         <>
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <ul className="divide-y divide-slate-100">
               {people.map(p => (
-                <li key={p.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <li key={p.key} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <div className="text-sm font-semibold text-slate-900">{p.name}</div>
-                    {p.notes && <div className="text-[11px] text-slate-500">{p.notes}</div>}
+                    {p.note && <div className="text-[11px] text-slate-500">{p.note}</div>}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {STATUSES.map(s => (
                       <button
                         key={s.id}
                         type="button"
-                        onClick={() => setLocal(prev => ({ ...prev, [p.id]: s.id }))}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${local[p.id] === s.id ? s.on : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                        onClick={() => setLocal(prev => ({ ...prev, [p.key]: s.id }))}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${local[p.key] === s.id ? s.on : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                       >
                         {s.label}
                       </button>
@@ -127,12 +134,12 @@ export const StaffAttendancePanel: React.FC<{ tabs?: React.ReactNode }> = ({ tab
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {people.map(p => (
-                    <tr key={p.id}>
+                    <tr key={p.key}>
                       <td className="p-3.5 font-medium text-slate-900">{p.name}</td>
-                      <td className="p-3.5 text-center font-mono text-emerald-700">{count(p.id, 'present')}</td>
-                      <td className="p-3.5 text-center font-mono text-amber-700">{count(p.id, 'half')}</td>
-                      <td className="p-3.5 text-center font-mono text-sky-700">{count(p.id, 'leave')}</td>
-                      <td className="p-3.5 text-center font-mono text-rose-700">{count(p.id, 'absent')}</td>
+                      <td className="p-3.5 text-center font-mono text-emerald-700">{count(p, 'present')}</td>
+                      <td className="p-3.5 text-center font-mono text-amber-700">{count(p, 'half')}</td>
+                      <td className="p-3.5 text-center font-mono text-sky-700">{count(p, 'leave')}</td>
+                      <td className="p-3.5 text-center font-mono text-rose-700">{count(p, 'absent')}</td>
                     </tr>
                   ))}
                 </tbody>

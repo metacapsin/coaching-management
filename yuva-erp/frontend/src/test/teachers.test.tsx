@@ -35,13 +35,16 @@ describe('Teachers page of the principal', () => {
     expect(profile.getByText('All details')).toBeTruthy();
   });
 
-  it('also lists a person who is only on the salary list, with no login', () => {
+  it('does not list a name that is only on the salary list (no login), in any tab', () => {
     render(<TeachersView onAddTeacher={() => {}} onOpenTeam={() => {}} />);
-    fireEvent.click(screen.getByText('Rakesh Verma'));
-    const profile = within(screen.getByRole('complementary', { name: 'Teacher profile' }));
-    expect(profile.getByText('Physics')).toBeTruthy();
-    expect(profile.getByText('No login')).toBeTruthy();
-    expect(profile.queryByText('All details')).toBeNull();
+    expect(screen.queryByText('Rakesh Verma')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Salaries' }));
+    expect(screen.queryByText('Rakesh Verma')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Pay ₹50,000/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Pay ₹40,000/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Teacher attendance' }));
+    expect(screen.queryByText('Rakesh Verma')).toBeNull();
+    expect(screen.getAllByText('Neha Gupta').length).toBeGreaterThan(0);
   });
 
   it('has the salaries and the attendance of the teachers as its tabs', () => {

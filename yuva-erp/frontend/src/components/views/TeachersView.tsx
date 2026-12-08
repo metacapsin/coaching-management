@@ -4,6 +4,7 @@ import { useInstitute } from '../../Context/InstituteContext';
 import { useAuth } from '../../Context/AuthContext';
 import type { AuthUser } from '../../Context/AuthContext';
 import type { Salary } from '../../types';
+import { salaryOf, sameName } from '../utils/payPeople';
 import { SalariesPanel } from './SalariesPanel';
 import { StaffAttendancePanel } from './StaffAttendancePanel';
 import { TeacherDetailsModal } from '../modals/TeacherDetailsModal';
@@ -19,11 +20,11 @@ import { formatDate, formatINR, openWhatsApp, plural, toLocalISODate } from '../
 
 const Avatar: React.FC<{ name: string; src?: string; className: string }> = StudentAvatar;
 
-// One row of the directory: a teacher with a login, or a person who is only on the salary list (no login yet)
+// One row of the directory: a teacher with a login (a name only on the salary list is not a teacher here)
 interface Teacher {
   key: string;
   name: string;
-  account?: AuthUser;
+  account: AuthUser;
   salary?: Salary;
 }
 
@@ -31,8 +32,6 @@ interface Props {
   onAddTeacher: () => void;
   onOpenTeam: () => void; // batches, password and removing of an account stay in Team & Access
 }
-
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 const Line: React.FC<{ icon: React.ElementType; label: string; children: React.ReactNode }> = ({ icon: Icon, label, children }) => (
   <div className="flex items-center gap-2 text-slate-700">
@@ -51,46 +50,42 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
   const month = toLocalISODate().slice(0, 7);
   const money = (n: number) => `${profile.currencySymbol}${formatINR(n)}`;
 
-  const teachers = useMemo<Teacher[]>(() => {
-    const accounts = users.filter(u => u.role === 'teacher');
-    const withLogin: Teacher[] = accounts.map(a => ({ key: a.id, name: a.name, account: a, salary: salaries.find(s => s.role === 'teacher' && sameName(s.name, a.name)) }));
-    const onlySalary: Teacher[] = salaries
-      .filter(s => s.role === 'teacher' && !accounts.some(a => sameName(a.name, s.name)))
-      .map(s => ({ key: s.id, name: s.name, salary: s }));
-    return [...withLogin, ...onlySalary].sort((a, b) => a.name.localeCompare(b.name));
-  }, [users, salaries]);
+  const teachers = useMemo<Teacher[]>(
+    () =>
+      users
+        .filter(u => u.role === 'teacher')
+        .map(a => ({ key: a.id, name: a.name, account: a, salary: salaryOf(salaries, a.name) }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [users, salaries]
+  );
 
   // what the pages of the coaching know about one teacher
   const factsOf = (t: Teacher) => {
-    const ids = t.account?.batchIds ?? [];
+    const ids = t.account.batchIds ?? [];
     const own = batches.filter(b => ids.includes(b.id));
     const days = { present: 0, half: 0, leave: 0, absent: 0 };
-    if (t.salary) {
-      for (const day of staffAttendance) {
-        const status = day.date.startsWith(month) ? day.records[t.salary.id] : undefined;
-        if (status) days[status] += 1;
-      }
+    for (const day of staffAttendance) {
+      const status = day.date.startsWith(month) ? day.records[t.salary?.id ?? ''] ?? day.records[t.account.id] : undefined;
+      if (status) days[status] += 1;
     }
     return {
       batches: own,
-      classTeacherOf: batches.filter(b => !!t.account && b.classTeacherId === t.account.id),
+      classTeacherOf: batches.filter(b => b.classTeacherId === t.account.id),
       students: students.filter(s => ids.includes(s.batchId) && s.status !== 'inactive').length,
       classes: timetable.filter(x => sameName(x.facultyName, t.name)),
-      leaves: leaveRequests.filter(l => l.role === 'teacher' && !!t.account && l.teacherId === t.account.id),
-      subject: t.account?.subject || t.salary?.notes || '',
+      leaves: leaveRequests.filter(l => l.role === 'teacher' && l.teacherId === t.account.id),
+      subject: t.account.subject || t.salary?.notes || '',
       days
     };
   };
 
   const state = (t: Teacher) =>
-    !t.account
-      ? { label: 'No login', tone: 'bg-slate-200 text-slate-600' }
-      : t.account.status === 'pending'
+    t.account.status === 'pending'
       ? { label: 'Awaiting approval', tone: 'bg-amber-100 text-amber-700' }
       : { label: 'Active', tone: 'bg-emerald-100 text-emerald-700' };
 
   const q = query.trim().toLowerCase();
-  const shown = teachers.filter(t => !q || `${t.name} ${t.account?.email ?? ''} ${t.account?.phone ?? ''} ${factsOf(t).subject}`.toLowerCase().includes(q));
+  const shown = teachers.filter(t => !q || `${t.name} ${t.account.email} ${t.account.phone ?? ''} ${factsOf(t).subject}`.toLowerCase().includes(q));
   const paged = usePaged(shown, 20, q);
   const picked = shown.find(t => t.key === pickedKey) ?? paged.items[0] ?? null;
 
@@ -98,7 +93,7 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
     headers: ['Name', 'Subject', 'Mobile', 'Email', 'Batches', 'Monthly salary', 'Login'],
     rows: shown.map(t => {
       const f = factsOf(t);
-      return [t.name, f.subject, t.account?.phone ?? '', t.account?.email ?? '', f.batches.map(b => b.name).join(', '), t.salary?.monthlySalary ?? '', state(t).label];
+      return [t.name, f.subject, t.account.phone ?? '', t.account.email, f.batches.map(b => b.name).join(', '), t.salary?.monthlySalary ?? '', state(t).label];
     }),
     summary: [{ label: 'Teachers', value: shown.length }]
   });
@@ -172,8 +167,8 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                         </td>
                         <td className="px-4 py-3 hidden md:table-cell text-slate-800">{f.batches.map(b => b.name).join(', ') || <span className="text-slate-400">—</span>}</td>
                         <td className="px-4 py-3 hidden lg:table-cell">
-                          <div className="font-mono text-slate-800">{t.account?.phone || '—'}</div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">{t.account?.email}</div>
+                          <div className="font-mono text-slate-800">{t.account.phone || '—'}</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">{t.account.email}</div>
                         </td>
                         <td className="px-4 py-3 font-mono text-slate-800">{t.salary ? money(t.salary.monthlySalary) : <span className="text-slate-400">—</span>}</td>
                         <td className="px-4 py-3 hidden sm:table-cell">
@@ -225,7 +220,7 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                   <span>Monthly salary</span>
                   <span>{s ? (s.lastPaidMonth === month ? 'Paid this month' : 'Not paid this month') : ''}</span>
                 </div>
-                <p className="mt-1 text-lg font-bold font-mono text-slate-900">{s ? money(s.monthlySalary) : 'Not on the salary list'}</p>
+                <p className="mt-1 text-lg font-bold font-mono text-slate-900">{s ? money(s.monthlySalary) : 'Not set'}</p>
               </div>
 
               <div className="rounded-xl border border-slate-200 p-3">
@@ -236,11 +231,11 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
               </div>
 
               <dl className="space-y-1.5 text-xs">
-                <Line icon={Phone} label="Mobile">{a?.phone || '—'}</Line>
-                <Line icon={Mail} label="Email">{a?.email || '—'}</Line>
-                <Line icon={CalendarDays} label="Joined">{a ? formatDate(a.createdAt) : '—'}</Line>
+                <Line icon={Phone} label="Mobile">{a.phone || '—'}</Line>
+                <Line icon={Mail} label="Email">{a.email || '—'}</Line>
+                <Line icon={CalendarDays} label="Joined">{formatDate(a.createdAt)}</Line>
                 <Line icon={GraduationCap} label="Class teacher of">{f.classTeacherOf.map(b => b.name).join(', ') || '—'}</Line>
-                <Line icon={ShieldCheck} label="Rules agreed">{a?.rulesAcceptedAt ? formatDate(a.rulesAcceptedAt) : '—'}</Line>
+                <Line icon={ShieldCheck} label="Rules agreed">{a.rulesAcceptedAt ? formatDate(a.rulesAcceptedAt) : '—'}</Line>
               </dl>
 
               <div>
@@ -269,23 +264,19 @@ const Directory: React.FC<Props & { tabs: React.ReactNode }> = ({ tabs, onAddTea
                 )}
               </div>
 
-              {a ? (
-                <div className="flex flex-wrap gap-2 [&>button]:grow [&>button]:basis-[calc(50%-0.25rem)]">
-                  <button onClick={() => setDetailsOf(a)} className="ui-btn ui-btn-primary !basis-full">
-                    <IdCard className="w-3.5 h-3.5" /> All details
+              <div className="flex flex-wrap gap-2 [&>button]:grow [&>button]:basis-[calc(50%-0.25rem)]">
+                <button onClick={() => setDetailsOf(a)} className="ui-btn ui-btn-primary !basis-full">
+                  <IdCard className="w-3.5 h-3.5" /> All details
+                </button>
+                {a.phone && (
+                  <button onClick={() => openWhatsApp(a.phone!, `Hello ${a.name}, - ${profile.name}`)} className="ui-btn ui-btn-secondary">
+                    <WhatsAppIcon className="w-3.5 h-3.5" /> WhatsApp
                   </button>
-                  {a.phone && (
-                    <button onClick={() => openWhatsApp(a.phone!, `Hello ${a.name}, - ${profile.name}`)} className="ui-btn ui-btn-secondary">
-                      <WhatsAppIcon className="w-3.5 h-3.5" /> WhatsApp
-                    </button>
-                  )}
-                  <button onClick={onOpenTeam} className="ui-btn ui-btn-secondary">
-                    Batches and password
-                  </button>
-                </div>
-              ) : (
-                <p className="text-[11px] text-slate-500">This person is only on the salary list. Press New Teacher (with the same name) to give a login.</p>
-              )}
+                )}
+                <button onClick={onOpenTeam} className="ui-btn ui-btn-secondary">
+                  Batches and password
+                </button>
+              </div>
             </aside>
           );
         })()}
