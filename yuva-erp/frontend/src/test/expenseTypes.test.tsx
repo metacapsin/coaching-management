@@ -15,8 +15,8 @@ import { CATEGORY_LABEL } from '../components/modals/ExpenseModal';
 afterEach(cleanup);
 
 describe('Expense types of an online coaching', () => {
-  it('has no rent, electricity, marketing or repair type', () => {
-    expect(Object.values(CATEGORY_LABEL)).toEqual(['Salary', 'Stationery and printing', 'Other']);
+  it('has only salary and other', () => {
+    expect(Object.values(CATEGORY_LABEL)).toEqual(['Salary', 'Other']);
   });
 
   it('does not list or count an old entry of a removed type', () => {

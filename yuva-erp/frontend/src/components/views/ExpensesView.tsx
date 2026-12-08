@@ -24,7 +24,6 @@ const monthLabel = (key: string) => {
 
 const BAR_COLOR: Record<ExpenseCategory, string> = {
   salary: 'bg-blue-800',
-  stationery: 'bg-slate-500',
   other: 'bg-slate-400'
 };
 
