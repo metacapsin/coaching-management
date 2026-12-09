@@ -208,7 +208,7 @@ export const ExamsView: React.FC = () => {
         </div>
       )}
 
-      <PageHeader title="Exams & Reports" subtitle="Tests, marks, ranks and report cards.">
+      <PageHeader title="Exams & Results" subtitle="Tests, marks, ranks and report cards.">
         <button
           onClick={() => setIsCreateModalOpen(true)}
           className="ui-btn ui-btn-primary"
