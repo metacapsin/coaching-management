@@ -46,13 +46,15 @@ export interface MonthMailResult { sent: number; noEmail: number; already: numbe
 export async function sendMonthlyAttendance(store: Store, coaching: string, month: string, from: any, loginLink: string): Promise<MonthMailResult> {
   const stats = monthStats(await store.find('attendance'), month);
   const students = (await store.find('students')).filter((st: any) => st.status !== 'inactive' && stats.has(st.id));
+  // the email of the parent: the one on the student, or else the email of the parent's login of that student
+  const parentLogins = (await store.usersAll()).filter((u: any) => (u.status || 'active') === 'active' && u.role === 'student' && u.isParent);
   let sent = 0;
   let noEmail = 0;
   let already = 0;
   let failed = 0;
   const noEmailNames: string[] = [];
   for (const st of students) {
-    const to = text(st.parentEmail, 150).toLowerCase();
+    const to = text(st.parentEmail || parentLogins.find((u: any) => u.studentId === st.id)?.email, 150).toLowerCase();
     if (!to.includes('@')) {
       noEmail++;
       noEmailNames.push(st.name);
