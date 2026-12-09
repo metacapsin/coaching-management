@@ -8,7 +8,7 @@ import { formatINR, toLocalISODate } from '../utils/helpers';
 import { Download, Printer } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
 
-type ReportId = 'fees' | 'profit' | 'attendance' | 'exams' | 'admissions' | 'batches' | 'ledger' | 'studentAtt';
+type ReportId = 'fees' | 'profit' | 'attendance' | 'exams' | 'admissions' | 'batches' | 'ledger';
 
 const REPORTS: { id: ReportId; label: string }[] = [
   { id: 'fees', label: 'Fee Collection' },
@@ -17,8 +17,7 @@ const REPORTS: { id: ReportId; label: string }[] = [
   { id: 'exams', label: 'Exam Results' },
   { id: 'admissions', label: 'Admissions' },
   { id: 'batches', label: 'Batch comparison' },
-  { id: 'ledger', label: 'Fees by student' },
-  { id: 'studentAtt', label: 'Attendance by student' }
+  { id: 'ledger', label: 'Fees by student' }
 ];
 
 const monthKey = (iso: string) => iso.slice(0, 7);
@@ -240,30 +239,6 @@ export const ReportsView: React.FC = () => {
     [students, batches]
   );
 
-  // every student: days present, late, absent
-  const studentAtt = useMemo(
-    () =>
-      [...students]
-        .filter(x => x.status !== 'inactive')
-        .sort((a, b) => a.rollNo.localeCompare(b.rollNo, undefined, { numeric: true }))
-        .map(x => {
-          let present = 0;
-          let late = 0;
-          let absent = 0;
-          let excused = 0;
-          for (const r of attendance) {
-            const st = r.records[x.id];
-            if (st === 'present') present++;
-            else if (st === 'late') late++;
-            else if (st === 'absent') absent++;
-            else if (st === 'excused') excused++;
-          }
-          const days = present + late + absent + excused;
-          return { roll: x.rollNo, name: x.name, batch: batches.find(b => b.id === x.batchId)?.name || '-', present, late, absent, excused, pct: days ? Math.round(((present + late) / days) * 100) : '-' };
-        }),
-    [students, attendance, batches]
-  );
-
   // month by month: what came in, what went out
   const pl = useMemo(() => {
     const byMonth = new Map<string, { collected: number; spent: number }>();
@@ -305,11 +280,6 @@ export const ReportsView: React.FC = () => {
       head: ['Roll no', 'Student', 'Batch', `Fee (${cur})`, `Paid (${cur})`, `Due (${cur})`],
       rows: ledger.map(l => [l.roll, l.name, l.batch, formatINR(l.net), formatINR(l.paid), formatINR(l.due)]) as (string | number)[][],
       right: [3, 4, 5]
-    },
-    studentAtt: {
-      head: ['Roll no', 'Student', 'Batch', 'Present', 'Late', 'Absent', 'Excused', 'Attendance %'],
-      rows: studentAtt.map(a => [a.roll, a.name, a.batch, a.present, a.late, a.absent, a.excused, a.pct === '-' ? '-' : `${a.pct}%`]) as (string | number)[][],
-      right: [3, 4, 5, 6, 7]
     },
     admissions: {
       head: ['Month', 'Name', 'Roll no', 'Batch', 'Date joined', 'Status'],
