@@ -4,6 +4,8 @@ import { request } from '../utils/api';
 import { formatDate } from '../utils/helpers';
 import type { AuthUser } from '../../Context/AuthContext';
 import { Dialog } from '../ui/Dialog';
+import { PayoutEditor } from '../ui/Payout';
+import type { Payout } from '../ui/Payout';
 
 interface Details {
   name: string;
@@ -12,6 +14,7 @@ interface Details {
   subject: string;
   createdAt: string;
   rulesAcceptedAt: string | null;
+  payout?: Payout | null;
   details: null | {
     idImage?: string;
     firstName?: string; middleName?: string; lastName?: string; guardianName?: string; alternatePhone?: string; country?: string; countryCode?: string;
@@ -35,6 +38,8 @@ export const TeacherDetailsModal: React.FC<{ teacher: AuthUser; onClose: () => v
   const [data, setData] = useState<Details | null>(null);
   const [error, setError] = useState('');
   const [showId, setShowId] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
+  const [editAccount, setEditAccount] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -47,6 +52,12 @@ export const TeacherDetailsModal: React.FC<{ teacher: AuthUser; onClose: () => v
   }, [teacher.id]);
 
   const d = data?.details;
+  const payout = data?.payout;
+  const saveAccount = async (next: Payout) => {
+    const r = await request<{ payout: Payout | null }>('PUT', `/users/${teacher.id}/payout`, next);
+    setData(prev => (prev ? { ...prev, payout: r.payout } : prev));
+    setEditAccount(false);
+  };
   const id = d?.idNumber ?? '';
   const idShown = !id ? '' : showId ? id.replace(/(.{4})/g, '$1 ').trim() : `${'X'.repeat(Math.max(0, id.length - 4))}${id.slice(-4)}`.replace(/(.{4})/g, '$1 ').trim();
   const address = d?.address ? [d.address.line, d.address.district, d.address.state, d.address.pin].filter(Boolean).join(', ') : '';
@@ -142,6 +153,38 @@ export const TeacherDetailsModal: React.FC<{ teacher: AuthUser; onClose: () => v
               <h3 className="text-[11px] font-bold uppercase tracking-wider text-blue-700 pt-4 pb-1.5 border-b border-slate-200">Agreement &amp; terms</h3>
               <Row label="Pay">{d?.payType ? `${PAY[d.payType] ?? d.payType}${d.payAmount != null ? ` - ${d.payAmount.toLocaleString('en-IN')}` : ''}` : ''}</Row>
               <Row label="Other terms &amp; notes">{d?.payNotes}</Row>
+
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-blue-700 pt-4 pb-1.5 border-b border-slate-200">Salary account (UPI / bank)</h3>
+              {editAccount ? (
+                <div className="pt-3">
+                  <PayoutEditor id="details-payout" start={payout ?? null} save={saveAccount} onCancel={() => setEditAccount(false)} />
+                </div>
+              ) : (
+                <>
+                  <Row label="UPI ID">{payout?.upiId}</Row>
+                  <Row label="Account holder">{payout?.holder}</Row>
+                  <Row label="Account number">
+                    {payout?.accountNumber ? (
+                      <span className="inline-flex items-center gap-2">
+                        <span className="font-mono">{showAccount ? payout.accountNumber : `XXXX ${payout.accountNumber.slice(-4)}`}</span>
+                        <button type="button" onClick={() => setShowAccount(v => !v)} className="text-xs text-blue-600 hover:underline inline-flex items-center gap-1">
+                          {showAccount ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          {showAccount ? 'Hide' : 'Show'}
+                        </button>
+                      </span>
+                    ) : (
+                      ''
+                    )}
+                  </Row>
+                  <Row label="IFSC code">{payout?.ifsc}</Row>
+                  <Row label="Bank name">{payout?.bankName}</Row>
+                  <div className="pt-2">
+                    <button type="button" onClick={() => setEditAccount(true)} className="ui-btn ui-btn-secondary ui-btn-sm">
+                      {payout ? 'Change account' : 'Add UPI / bank account'}
+                    </button>
+                  </div>
+                </>
+              )}
             </dl>
           )}
         </div>

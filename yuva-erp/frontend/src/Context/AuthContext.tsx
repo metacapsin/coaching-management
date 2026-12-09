@@ -38,6 +38,7 @@ export interface NewAccountInput {
   acceptRules?: boolean; // a student or a parent: the rules and regulations are read and agreed to at the first sign in
   // the registration details of a teacher (personal data, qualification, agreement)
   details?: Record<string, unknown>;
+  payout?: Record<string, unknown>; // a teacher: the UPI id / bank account for the salary
 }
 
 export interface NewStudentInput {

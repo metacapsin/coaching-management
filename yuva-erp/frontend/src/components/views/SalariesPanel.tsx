@@ -6,6 +6,7 @@ import { payPeople } from '../utils/payPeople';
 import type { PayPerson } from '../utils/payPeople';
 import type { Salary } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
+import { SalaryPayModal } from '../modals/SalaryPayModal';
 import { formatDate, formatINR, inWeekOrder, plural, toLocalISODate, MAX_SALARY } from '../utils/helpers';
 import { Users, Pencil, Trash2, CheckCircle2, Check, Wallet } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
@@ -108,13 +109,13 @@ const SalaryModal: React.FC<{ person: PayPerson; onClose: () => void }> = ({ per
 
 // Who is paid how much every month, and "Pay" for the month (it becomes an expense, so the profit stays right)
 export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) => {
-  const { salaries, profile, paySalary, deleteSalary } = useInstitute();
+  const { salaries, profile, deleteSalary } = useInstitute();
   const { users } = useAuth();
   const cur = profile.currencySymbol;
   const month = toLocalISODate().slice(0, 7);
   const [editing, setEditing] = useState<PayPerson | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Salary | null>(null);
-  const [payTarget, setPayTarget] = useState<Salary | null>(null);
+  const [payTarget, setPayTarget] = useState<PayPerson | null>(null);
 
   const people = payPeople(users, salaries);
   const active = people.flatMap(p => (p.salary?.active ? [p.salary] : []));
@@ -123,7 +124,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Salaries" subtitle={<>Teachers who have a login. Press <strong>Pay</strong> for the month: it is written as an expense.</>} />
+      <PageHeader title="Salaries" subtitle={<>Teachers who have a login. Press <strong>Pay</strong>: you see the UPI QR / bank account, and after paying it is written as an expense.</>} />
 
       {tabs}
 
@@ -181,7 +182,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
                           </span>
                         ) : (
                           <button
-                            onClick={() => setPayTarget(s)}
+                            onClick={() => setPayTarget(p)}
                             className="ui-btn ui-btn-primary ui-btn-sm"
                           >
                             Pay {cur}
@@ -237,30 +238,7 @@ export const SalariesPanel: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) =>
         </Dialog>
       )}
 
-      {payTarget && (
-        <Dialog label="Pay this salary?" onEscape={() => setPayTarget(null)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl p-6 text-slate-900">
-            <h2 className="text-lg font-semibold">Pay this salary?</h2>
-            <p className="text-sm text-slate-600 mt-2">
-              <strong>{cur}{formatINR(payTarget.monthlySalary)}</strong> to <strong>{payTarget.name}</strong> for {monthLabel(month)}. It is written in the expenses as paid today.
-            </p>
-            <div className="pt-5 flex justify-end gap-2">
-              <button onClick={() => setPayTarget(null)} className="ui-btn ui-btn-secondary">
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  paySalary(payTarget.id, month);
-                  setPayTarget(null);
-                }}
-                className="ui-btn ui-btn-primary"
-              >
-                Yes, pay
-              </button>
-            </div>
-          </div>
-        </Dialog>
-      )}
+      {payTarget && <SalaryPayModal person={payTarget} month={month} monthName={monthLabel(month)} onClose={() => setPayTarget(null)} />}
     </div>
   );
 };

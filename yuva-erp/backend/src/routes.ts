@@ -31,6 +31,7 @@ import {
 import { nextRollNumber } from './rollno.ts';
 import { monthName, sendMonthlyAttendance } from './attendanceMail.ts';
 import { cleanTeacherDetails, cleanTeacherPhone } from './teacherDetails.ts';
+import { cleanPayout } from './payout.ts';
 import { lookupPostal } from './postal.ts';
 import { rulesAsLines, rulesFor } from './rules.ts';
 import { studentRulesFor } from './studentRules.ts';
@@ -1080,6 +1081,8 @@ route('/api/users', ['POST'], 'admin', async (c) => {
     }
   }
 
+  const payout = role === 'teacher' ? cleanPayout(b.payout) : null; // where the salary goes (optional)
+
   const isParent = role === 'student' && b.isParent === true;
   if (role === 'student') {
     const studentId = b.studentId;
@@ -1105,6 +1108,7 @@ route('/api/users', ['POST'], 'admin', async (c) => {
     'active',
   );
   user.mustChangePassword = true; // the principal chose this password, so the person has to choose an own one
+  if (payout) user.payout = payout; // (not in the public list of the accounts)
   if (details) {
     user.details = details; // (never in the public list of the accounts: only the principal can read it, below)
     user.mustAcceptRules = true; // the teacher reads and agrees to the rules and regulations at the first sign in
@@ -1227,7 +1231,42 @@ route('/api/users/<user_id>/details', ['GET'], 'admin', async (c) => {
   const target = await c.store.userById(c.req.params.user_id as string);
   if (!target || target.role !== 'teacher') throw new HttpError(404, 'Teacher not found.');
   await c.store.audit(c.user, 'teacher-details-read', target.email);
-  return { name: target.name, email: target.email, phone: target.phone ?? '', subject: target.subject ?? '', createdAt: target.createdAt ?? '', rulesAcceptedAt: target.rulesAcceptedAt ?? null, details: target.details ?? null };
+  return { name: target.name, email: target.email, phone: target.phone ?? '', subject: target.subject ?? '', createdAt: target.createdAt ?? '', rulesAcceptedAt: target.rulesAcceptedAt ?? null, details: target.details ?? null, payout: target.payout ?? null };
+});
+
+// ---------- where the salary of a teacher is sent (UPI id / bank account) ----------
+
+async function teacherOf(c: any): Promise<any> {
+  const target = await c.store.userById(c.req.params.user_id as string);
+  if (!target || target.role !== 'teacher') throw new HttpError(404, 'Teacher not found.');
+  return target;
+}
+
+async function savePayout(c: any, target: any, raw: any): Promise<{ payout: Record<string, string> | null }> {
+  const payout = cleanPayout(raw);
+  if (payout) target.payout = payout;
+  else target.payout = null;
+  await c.store.saveUser(target);
+  await c.store.audit(c.user, 'salary-account', `${target.email}: ${payout ? 'saved' : 'removed'}`); // (never the numbers)
+  return { payout };
+}
+
+/** The principal reads and writes it for any teacher of the coaching. */
+route('/api/users/<user_id>/payout', ['GET'], 'admin', async (c) => ({ payout: (await teacherOf(c)).payout ?? null }));
+route('/api/users/<user_id>/payout', ['PUT'], 'admin', async (c) => savePayout(c, await teacherOf(c), c.body()));
+
+/** A teacher reads and writes only the own one. A change needs the password (the salary goes there) and the principal is told. */
+route('/api/auth/payout', ['GET'], 'user', async (c) => {
+  if (c.user.role !== 'teacher') throw new HttpError(403, 'Only a teacher has a salary account.');
+  return { payout: c.user.payout ?? null };
+});
+route('/api/auth/payout', ['PUT'], 'user', async (c) => {
+  if (c.user.role !== 'teacher') throw new HttpError(403, 'Only a teacher has a salary account.');
+  const b = c.body();
+  if (!auth.verifyPassword(c.user, typeof b.currentPassword === 'string' ? b.currentPassword : '')) throw new HttpError(400, 'Current password is incorrect.');
+  const out = await savePayout(c, c.user, b);
+  await tellPrincipalAboutAccount(c, 'the salary account (UPI / bank)', [], ['Please check the new details on the Salaries page before the next payment.']);
+  return out;
 });
 
 /** The rules and regulations for students and parents go by email to the student and to the parent of one student (the admission form has a box for it). */

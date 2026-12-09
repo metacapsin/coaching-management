@@ -251,7 +251,7 @@ interface InstituteContextType {
   updateSalary: (id: string, updated: Partial<Omit<Salary, 'id'>>) => void;
   deleteSalary: (id: string) => void;
   // Pays one person for a month: writes the expense and remembers the month
-  paySalary: (id: string, month: string) => void;
+  paySalary: (id: string, month: string, method?: PaymentMethod, reference?: string) => void;
   // The daily attendance of the teachers and staff (principal only)
   saveStaffAttendance: (date: string, records: Record<string, StaffStatus>) => void;
 
@@ -879,7 +879,7 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   // Paying a salary is an expense too (so the profit is right) and the month is remembered
-  const paySalary = (id: string, month: string) => {
+  const paySalary = (id: string, month: string, method: PaymentMethod = 'Bank Transfer', reference = '') => {
     const person = salaries.find(s => s.id === id);
     if (!person || person.lastPaidMonth === month) return;
     const [y, m] = month.split('-').map(Number);
@@ -889,7 +889,8 @@ export const InstituteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       title: `Salary of ${person.name} (${label})`,
       category: 'salary',
       amount: person.monthlySalary,
-      paymentMethod: 'Bank Transfer'
+      paymentMethod: method,
+      notes: reference ? `Transaction no. ${reference}` : undefined
     });
     updateSalary(id, { lastPaidMonth: month });
   };

@@ -1,6 +1,6 @@
 // Small faults found by using every role: several mentors in one box, the days of a batch in the order of the week, a question
 // before a salary is paid, and a downloaded list that cuts nothing.
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const paySalary = vi.fn();
@@ -10,6 +10,7 @@ const institute = {
   paySalary,
   deleteSalary: vi.fn()
 };
+vi.mock('../components/utils/api', async original => ({ ...(await original<object>()), request: vi.fn().mockResolvedValue({ payout: null }) }));
 vi.mock('../Context/InstituteContext', () => ({ useInstitute: () => institute }));
 vi.mock('../Context/AuthContext', () => ({ useAuth: () => ({ users: [{ id: 'u1', name: 'Ravi Kumar', role: 'teacher', status: 'active' }] }) }));
 
@@ -37,7 +38,7 @@ describe('the mentors and the days of a batch', () => {
 });
 
 describe('paying a salary', () => {
-  it('asks first: Cancel pays nothing, "Yes, pay" pays once', () => {
+  it('asks first: Cancel pays nothing, "I have paid" pays once', async () => {
     render(<SalariesPanel />);
     expect(screen.getByText('1 person')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₹40,000/ }));
@@ -45,7 +46,9 @@ describe('paying a salary', () => {
     expect(paySalary).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₹40,000/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, pay' }));
+    const paid = screen.getByRole('button', { name: /I have paid ₹40,000/ }) as HTMLButtonElement;
+    await waitFor(() => expect(paid.disabled).toBe(false));
+    fireEvent.click(paid);
     expect(paySalary).toHaveBeenCalledTimes(1);
     expect(paySalary.mock.calls[0][0]).toBe('p1');
   });
