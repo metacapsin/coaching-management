@@ -84,21 +84,6 @@ export const RulesView: React.FC = () => {
             : 'The rules and regulations of your coaching. You agreed to them at your first sign in.'
         }
       >
-        {user?.role === 'admin' && (
-          <div className="ui-tabs">
-            {(['teacher', 'student'] as const).map(a => (
-              <button
-                key={a}
-                type="button"
-                onClick={() => setAudience(a)}
-                aria-pressed={audience === a}
-                className="ui-tab"
-              >
-                {a === 'teacher' ? 'For teachers' : 'For students & parents'}
-              </button>
-            ))}
-          </div>
-        )}
         {user?.role !== 'admin' && data?.acceptedAt && (
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -106,6 +91,21 @@ export const RulesView: React.FC = () => {
           </p>
         )}
       </PageHeader>
+      {user?.role === 'admin' && (
+        <div className="ui-tabs" role="group" aria-label="Rules for">
+          {(['teacher', 'student'] as const).map((a, i) => (
+            <button
+              key={a}
+              type="button"
+              onClick={() => setAudience(a)}
+              aria-pressed={audience === a}
+              className="ui-tab"
+            >
+              Step {i + 1}: {a === 'teacher' ? 'For teachers' : 'For students & parents'}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="bg-white rounded-xl border border-slate-200 p-6 max-w-4xl">
         <RulesText onLoaded={setData} audience={audience} />
       </div>
