@@ -6,7 +6,6 @@ import { DialCodePicker } from '../ui/DialCodePicker';
 import { RulesText } from './RulesView';
 import { TeacherDetailsModal } from '../modals/TeacherDetailsModal';
 import { MySalaryAccount } from '../ui/MySalaryAccount';
-import { PayoutFields, emptyPayout, payoutError } from '../ui/Payout';
 import { smallImage } from '../utils/smallImage';
 import { countryForPostalCode } from '../utils/countries';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -337,7 +336,6 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
     payType: 'monthly', payAmount: '', payNotes: ''
   });
   const [aDetails, setADetails] = useState(emptyDetails);
-  const [aPayout, setAPayout] = useState(emptyPayout); // where the salary of the new teacher is sent
   const [aDegrees, setADegrees] = useState<string[]>(['']); // the highest degree, and the other degrees (the + button adds one)
   const [detailsOf, setDetailsOf] = useState<AuthUser | null>(null); // the registration details of a teacher
   const [idError, setIdError] = useState(''); // the photo of the ID could not be used
@@ -447,7 +445,6 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
     setASubject('');
     setAStudentId('');
     setABatchIds([]);
-    setAPayout(emptyPayout());
     setADetails(emptyDetails());
     setADegrees(['']);
     setAAgree(false);
@@ -505,11 +502,6 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
       setAError('The teacher must agree to the terms and conditions of the coaching (tick the box at the bottom).');
       return;
     }
-    const wrongAccount = aRole === 'teacher' ? payoutError(aPayout) : '';
-    if (wrongAccount) {
-      setAError(wrongAccount);
-      return;
-    }
     setABusy(true);
     try {
       const result = await addUser({
@@ -538,8 +530,7 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
           payType: aDetails.payType,
           payAmount: aDetails.payAmount,
           payNotes: aDetails.payNotes,
-        } : undefined,
-        payout: aRole === 'teacher' ? { ...aPayout } : undefined
+        } : undefined
       });
       if (!result.ok) {
         setAError(result.error);
@@ -1274,11 +1265,6 @@ export const TeamView: React.FC<{ addTeacherSignal?: number; handledSignal?: Rea
             <div>
                   <label htmlFor="team-other-terms-amp-notes" className="block text-xs font-medium text-slate-700 mb-1">Other Terms &amp; Notes</label>
                   <textarea id="team-other-terms-amp-notes" rows={3} value={aDetails.payNotes} onChange={e => setD('payNotes', e.target.value)} placeholder="Write anything else that was agreed with the teacher: the payment date and how the payment is made, working hours, leave rules, notice period..." className={inputClass} />
-            </div>
-            <div className="rounded-lg border border-slate-200 p-3 space-y-2">
-              <p className="text-xs font-semibold text-slate-900">Salary account (UPI / bank)</p>
-              <p className="text-[11px] text-slate-500">Where the salary is sent. Optional: the teacher can also add it later in My Account.</p>
-              <PayoutFields id="team-payout" value={aPayout} onChange={setAPayout} />
             </div>
             <label className="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
               <input type="checkbox" checked={aAgree} onChange={e => setAAgree(e.target.checked)} className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 shrink-0" />
