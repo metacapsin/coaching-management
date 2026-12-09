@@ -43,7 +43,8 @@ export const ExamsView: React.FC = () => {
   const [gradingExam, setGradingExam] = useState<Exam | null>(null);
   const [reportCardStudent, setReportCardStudent] = useState<Student | null>(null);
   const [broadcastSentExamId, setBroadcastSentExamId] = useState<string | null>(null);
-  const [testNotice, setTestNotice] = useState<{ examId: string; text: string } | null>(null);
+  const [testNotice, setTestNotice] = useState<{ examId: string; text: string; problem?: boolean } | null>(null);
+  const [sendingResult, setSendingResult] = useState(false);
   const [scheduledNotice, setScheduledNotice] = useState('');
 
   const currentExam = exams.find(e => e.id === selectedExamId) || exams[0];
@@ -119,50 +120,63 @@ export const ExamsView: React.FC = () => {
   })();
 
   const handleBroadcastResults = async (exam: Exam) => {
+    if (sendingResult) return;
     const template = templates.find(t => t.type === 'exam_result') || templates[0];
-    if (!template) return;
+    setSendingResult(true);
+    let queued = 0;
+    if (template) {
+      rankedStudents.forEach(item => {
+        if (!item.isGraded || item.rank === null) return; // absent / not graded: nothing to report
+        const st = item.student;
 
-    rankedStudents.forEach(item => {
-      if (!item.isGraded || item.rank === null) return; // absent / not graded: nothing to report
-      const st = item.student;
-
-      sendNotification({
-        type: 'exam_result',
-        channel: 'whatsapp',
-        recipientName: st.parentName,
-        recipientPhone: st.parentPhone,
-        studentName: st.name,
-        studentId: st.id,
-        content: fillTemplate(template.templateBody, {
-          parent_name: st.parentName,
-          student_name: st.name,
-          exam_name: exam.title,
-          exam_date: exam.date,
-          marks_obtained: item.score,
-          max_marks: exam.maxMarks,
-          batch_rank: item.rank,
-          remarks: item.remarks || 'Good attempt'
-        }),
-        status: 'pending'
+        sendNotification({
+          type: 'exam_result',
+          subject: exam.subject, // (the server takes a teacher's message only with the subject of the teacher)
+          channel: 'whatsapp',
+          recipientName: st.parentName,
+          recipientPhone: st.parentPhone,
+          studentName: st.name,
+          studentId: st.id,
+          content: fillTemplate(template.templateBody, {
+            parent_name: st.parentName,
+            student_name: st.name,
+            exam_name: exam.title,
+            exam_date: exam.date,
+            marks_obtained: item.score,
+            max_marks: exam.maxMarks,
+            batch_rank: item.rank,
+            remarks: item.remarks || 'Good attempt'
+          }),
+          status: 'pending'
+        });
+        queued++;
       });
-    });
-
-    setBroadcastSentExamId(exam.id);
-    setTimeout(() => setBroadcastSentExamId(null), 4000);
+    }
 
     // and the parents get the result by email too (each parent the marks of the own child), when the parent has an email
+    let sent = 0;
+    let emailPart = '';
+    let problem = false;
     if (office || user?.role === 'teacher') {
       try {
         const r = await emailTestResult(exam.id);
-        setTestNotice({
-          examId: exam.id,
-          text: r.sent > 0 ? `The result was also emailed to ${r.sent} parent${r.sent === 1 ? '' : 's'}${r.noEmail ? ` (${r.noEmail} without an email)` : ''}.` : 'No parent has an email, so no email was sent.'
-        });
+        sent = r.sent;
+        emailPart = r.sent > 0 ? `The result was emailed to ${r.sent} parent${r.sent === 1 ? '' : 's'}${r.noEmail ? ` (${r.noEmail} without an email)` : ''}.` : 'No email was sent: no parent has an email.';
       } catch (err) {
-        setTestNotice({ examId: exam.id, text: err instanceof Error ? err.message : 'The result email could not be sent.' });
+        problem = true;
+        emailPart = `No email was sent: ${err instanceof Error ? err.message : 'the result email could not be sent.'}`;
       }
-      setTimeout(() => setTestNotice(null), 6000);
     }
+
+    const queuedPart = queued > 0 ? `${queued} WhatsApp message${queued === 1 ? ' waits' : 's wait'} in Parent Broadcasts: press "Send now" there.` : '';
+    setSendingResult(false);
+    // "Dispatched" only when something really left or waits to be sent
+    if (queued > 0 || sent > 0) {
+      setBroadcastSentExamId(exam.id);
+      setTimeout(() => setBroadcastSentExamId(null), 4000);
+    }
+    setTestNotice({ examId: exam.id, text: [queuedPart, emailPart].filter(Boolean).join(' ') || 'Nothing was sent.', problem: problem || (queued === 0 && sent === 0) });
+    setTimeout(() => setTestNotice(null), 8000);
   };
 
   // "Tell parents": the parents of the batch get the date of the test, what it covers and the marks, by WhatsApp (queued in
@@ -395,20 +409,25 @@ export const ExamsView: React.FC = () => {
                     </button>
                   )}
 
-                  {currentExam.status === 'published' && (
+                  {currentExam.status === 'published' && mayTellAbout(currentExam.subject) && (
                     <button
                       onClick={() => void handleBroadcastResults(currentExam)}
+                      disabled={sendingResult || Object.keys(currentExam.results).length === 0}
+                      title={Object.keys(currentExam.results).length === 0 ? 'Enter the marks first' : 'Send the result to the parents'}
                       className={`ui-btn ${broadcastSentExamId === currentExam.id ? 'bg-emerald-600 text-white' : 'ui-btn-secondary text-ui-success'}`}
                     >
                       <Send className="w-3.5 h-3.5" />
-                      {broadcastSentExamId === currentExam.id ? 'Dispatched to Parents!' : 'Dispatch to Parents (and email)'}
+                      {sendingResult ? 'Sending...' : broadcastSentExamId === currentExam.id ? 'Dispatched to Parents!' : 'Dispatch to Parents (and email)'}
                     </button>
+                  )}
+                  {currentExam.status === 'published' && mayTellAbout(currentExam.subject) && Object.keys(currentExam.results).length === 0 && (
+                    <p className="basis-full text-[11px] text-slate-500">Enter the marks first, then the result can be sent to the parents.</p>
                   )}
                 </div>
               </div>
 
               {testNotice && testNotice.examId === currentExam.id && (
-                <div className="mt-3 p-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg">{testNotice.text}</div>
+                <div role="status" className={`mt-3 p-2.5 text-xs border rounded-lg ${testNotice.problem ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-emerald-800 bg-emerald-50 border-emerald-200'}`}>{testNotice.text}</div>
               )}
 
               {/* Exam KPI Stats */}
