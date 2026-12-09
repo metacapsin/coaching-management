@@ -198,7 +198,7 @@ export interface Announcement {
   id: string;
   title: string;
   body: string;
-  audience: 'all' | 'batch' | 'teachers'; // 'teachers': only the teachers (for example a meeting)
+  audience: 'all' | 'batch' | 'teachers' | 'students'; // 'teachers': only the teachers (for example a meeting); 'students': the students and the parents (of the own batches for a teacher)
   batchId?: string;
   batchName?: string;
   pinned?: boolean;

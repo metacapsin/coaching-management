@@ -82,7 +82,8 @@ const teacherIds = async (store: Store): Promise<string[]> => (await store.users
 
 /** For a parent: leave out the notices that a teacher wrote (also the old ones that have no author role: the author is known). */
 const parentOnly = (user: any, teachers: string[], query: any): any =>
-  user.isParent ? { $and: [query, { authorRole: { $ne: 'teacher' } }, { authorId: { $nin: teachers } }] } : query;
+  // (a notice written for the "students & parents" is meant for the parents too, also when a teacher wrote it)
+  user.isParent ? { $and: [query, { $or: [{ audience: 'students' }, { authorRole: { $ne: 'teacher' }, authorId: { $nin: teachers } }] }] } : query;
 
 async function newStudentLogsFor(user: any, store: Store, ids: string[]): Promise<any[]> {
   const logs = await store.find('notificationLogs', { type: 'new_student', batchId: { $exists: true } });
@@ -136,7 +137,7 @@ export async function scopeInstitute(user: any, store: Store): Promise<any> {
       staffAttendance: [],
       books: await store.find('books'),
       // for everybody, for the teachers (a meeting) and for the own batches
-      announcements: await store.find('announcements', { $or: [{ audience: 'all' }, { audience: 'teachers' }, { batchId: { $in: ids } }] }),
+      announcements: await store.find('announcements', { $or: [{ audience: 'all' }, { audience: 'teachers' }, { batchId: { $in: ids } }, { audience: 'students', authorId: user.id }] }),
       materials,
       submissions: await store.find('submissions', { materialId: { $in: (await store.find('materials', { batchId: { $in: ids } })).map((m) => m.id) } }),
       // a teacher gets only the own leave requests (never the leave of a student)
@@ -222,7 +223,7 @@ export async function scopeInstitute(user: any, store: Store): Promise<any> {
     notificationLogs: logs,
     // never the notices for the teachers only; and a PARENT does not get the notices that a teacher wrote (a holiday, anything else): a
     // teacher tells the parents only about homework and tests (those are messages, above)
-    announcements: await store.find('announcements', parentOnly(user, await teacherIds(store), { $or: [{ audience: 'all' }, { audience: 'batch', batchId: orNull(me.batchId) }] })),
+    announcements: await store.find('announcements', parentOnly(user, await teacherIds(store), { $or: [{ audience: 'all' }, { audience: 'batch', batchId: orNull(me.batchId) }, { audience: 'students', $or: [{ batchIds: { $exists: false } }, { batchIds: orNull(me.batchId) }] }] })),
     materials: await store.find('materials', { batchId: orNull(me.batchId) }),
     books: user.isParent ? [] : await store.find('books'), // (the library is for the principal, the teachers and the students, not for a parent)
     submissions: await store.find('submissions', { studentId: me.id }),
@@ -308,9 +309,12 @@ async function teacherPlan(name: string, change: Plan, user: any, store: Store):
     const existing = await store.getMany('announcements', [...change.upsert.map((a) => a.id), ...change.remove]);
     const upsert: any[] = [];
     for (const a of change.upsert) {
-      if (a.audience !== 'batch' || !ids.includes(a.batchId)) throw new HttpError(403, 'You can only post notices to your own batches.');
+      const forStudents = a.audience === 'students'; // the students and the parents of all the own batches
+      if (!forStudents && (a.audience !== 'batch' || !ids.includes(a.batchId))) throw new HttpError(403, 'You can only post notices to your own batches.');
+      if (forStudents && ids.length === 0) throw new HttpError(403, 'You have no batch yet.');
       if (a.id in existing && existing[a.id].authorId !== user.id) throw new HttpError(403, 'You can only change your own notices.');
-      upsert.push({ ...a, authorId: user.id, authorName: user.name, authorRole: 'teacher' });
+      const { batchIds: _ignored, ...clean } = a;
+      upsert.push({ ...clean, ...(forStudents ? { batchIds: [...ids], batchId: undefined, batchName: undefined } : {}), authorId: user.id, authorName: user.name, authorRole: 'teacher' });
     }
     for (const rid of change.remove) {
       if (rid in existing && existing[rid].authorId !== user.id) throw new HttpError(403, 'You can only remove your own notices.');

@@ -665,6 +665,18 @@ describe('What a teacher may tell the parents and the students', () => {
     assert.deepEqual(await ids(student), ['principal-note', 'teacher-note']);
     assert.deepEqual(await ids(parent), ['principal-note']); // the parent does not get the notice of the teacher
   });
+
+  it('4 a teacher can write a notice for the "students & parents" of the own batches: both see it; the others do not', async () => {
+    const sp = { id: 'sp-note', title: 'sp', body: 'text', audience: 'students', createdAt: '2026-11-06T09:00:00.000Z', authorId: 'x', authorName: 'x' };
+    assert.equal((await put({ announcements: { upsert: [sp] } }, teacher))[0], 200);
+    const ids = async (token: string) => ((await call('GET', '/api/sync', null, token))[1].institute.announcements as any[]).map((a) => a.id);
+    assert.ok((await ids(student)).includes('sp-note'));
+    assert.ok((await ids(parent)).includes('sp-note')); // the parent gets it too (unlike the other notices of a teacher)
+    assert.ok((await ids(teacher)).includes('sp-note')); // the author sees it
+    assert.ok((await ids(admin)).includes('sp-note'));
+    // a notice for everybody is still not for a teacher to write
+    assert.equal((await put({ announcements: { upsert: [{ ...sp, id: 'sp2', audience: 'all' }] } }, teacher))[0], 403);
+  });
 });
 
 describe('Absent and late students: only the class teacher or the principal tells the parents', () => {

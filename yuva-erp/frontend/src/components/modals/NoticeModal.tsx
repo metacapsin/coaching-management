@@ -30,7 +30,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
   const [form, setForm] = useState({
     title: notice?.title ?? '',
     body: notice?.body ?? '',
-    audience: (office ? notice?.audience : 'batch') ?? ('all' as 'all' | 'batch' | 'teachers'),
+    audience: (office ? notice?.audience : notice?.audience === 'students' ? 'students' : 'batch') ?? ('all' as 'all' | 'batch' | 'teachers' | 'students'),
     batchId: notice?.batchId ?? myBatches[0]?.id ?? '',
     pinned: notice?.pinned ?? false
   });
@@ -67,6 +67,10 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
       subtitle={
         form.audience === 'teachers'
           ? 'Only the teachers see it (login and email)'
+          : form.audience === 'students'
+          ? office
+            ? 'The students and the parents see it in their login and get an email too'
+            : 'The students and the parents of all your batches see it in their login and get an email too'
           : form.audience === 'batch'
           ? 'The students, the parents and the teachers of the batch see it in their login and get an email too'
           : 'The teachers, the students and the parents see it in their login and get an email too'
@@ -110,12 +114,12 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose, onSav
             <label htmlFor="notice-who-should-see-it" className="block text-xs font-medium text-slate-700 mb-1">Who should see it?</label>
             <Select id="notice-who-should-see-it"
               value={form.audience}
-              disabled={!office}
-              onChange={e => setForm({ ...form, audience: e.target.value as 'all' | 'batch' | 'teachers' })}
+              onChange={e => setForm({ ...form, audience: e.target.value as 'all' | 'batch' | 'teachers' | 'students' })}
               className={`${inputClass()} bg-white`}
             >
               {office && <option value="all">Everybody (teachers, students and parents)</option>}
               {office && <option value="teachers">Teachers only (for example a meeting)</option>}
+              <option value="students">{office ? 'Students and parents only' : 'Students and parents (of all my batches)'}</option>
               <option value="batch">One batch (its students, parents and teachers)</option>
             </Select>
           </div>

@@ -718,9 +718,9 @@ interface Receiver { email: string; name: string; portal: string; }
 
 /** Who gets the email of a batch (or of the whole coaching): the students (the email of the admission and of the login), the parents
  * (the parent email of the admission and of a parent login) and the teachers. One address once; `except` (the sender) is left out. */
-async function receiversOf(s: any, scope: { batchId?: string; students?: boolean; parents?: boolean; teachers?: boolean }, except: string): Promise<{ list: Receiver[]; noEmail: number }> {
+async function receiversOf(s: any, scope: { batchId?: string; batchIds?: string[]; students?: boolean; parents?: boolean; teachers?: boolean }, except: string): Promise<{ list: Receiver[]; noEmail: number }> {
   const users = (await s.usersAll()).filter((u: any) => (u.status || 'active') === 'active');
-  const kids = (await s.find('students')).filter((x: any) => x.status !== 'inactive' && (!scope.batchId || x.batchId === scope.batchId));
+  const kids = (await s.find('students')).filter((x: any) => x.status !== 'inactive' && (!scope.batchId || x.batchId === scope.batchId) && (!scope.batchIds || scope.batchIds.includes(x.batchId)));
   const seen = new Set<string>([except.toLowerCase()]);
   const list: Receiver[] = [];
   const add = (email: any, name: any, portal: string): boolean => {
@@ -929,12 +929,14 @@ async function mailNotices(c: any, s: any, known: string[], upsert: any[]): Prom
   const coaching = await coachingName(c, s);
   for (const a of fresh) {
     if (a.audience === 'batch' && !a.batchId) continue;
-    const scope = a.audience === 'teachers' ? { students: false, parents: false } : a.audience === 'batch' ? { batchId: a.batchId } : {};
+    const mine = Array.isArray(a.batchIds) ? a.batchIds.filter((x: any) => typeof x === 'string') : undefined;
+    const scope: any =
+      a.audience === 'teachers' ? { students: false, parents: false } : a.audience === 'batch' ? { batchId: a.batchId } : a.audience === 'students' ? { teachers: false, batchIds: mine } : {};
     const { list } = await receiversOf(s, scope, c.user.email || '');
     const title = text(a.title, 200);
     for (const r of list) {
       mail(r.email, `Notice: ${title}`, title, [text(a.body, 2000)], {
-        details: [['Coaching', coaching], ['For', a.audience === 'batch' ? a.batchName || 'a batch' : a.audience === 'teachers' ? 'The teachers' : 'Everybody']],
+        details: [['Coaching', coaching], ['For', a.audience === 'batch' ? a.batchName || 'a batch' : a.audience === 'teachers' ? 'The teachers' : a.audience === 'students' ? 'The students and the parents' : 'Everybody']],
         from: fromPerson(c.user, coaching),
         button: [r.portal === 'parent' ? 'Sign in as Parent' : 'Open BatchSetu', c.loginLink(r.portal)],
         note: 'You find this notice on the Notice Board too.',

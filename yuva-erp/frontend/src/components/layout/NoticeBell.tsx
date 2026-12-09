@@ -85,7 +85,7 @@ export const NoticeBell: React.FC<{ onOpen: (tab: TabId) => void }> = ({ onOpen 
       .map(a => ({
         id: a.id,
         kind: 'notice' as const,
-        label: a.audience === 'all' ? 'Everybody' : a.audience === 'teachers' ? 'Teachers' : a.batchName || 'Batch',
+        label: a.audience === 'all' ? 'Everybody' : a.audience === 'teachers' ? 'Teachers' : a.audience === 'students' ? 'Students & parents' : a.batchName || 'Batch',
         tone: TONE.info,
         title: a.title,
         body: a.body,
