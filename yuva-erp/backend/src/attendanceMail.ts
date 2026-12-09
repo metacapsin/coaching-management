@@ -39,7 +39,42 @@ export function monthStats(attendance: any[], month: string): Map<string, MonthS
 
 /** `marked`: the students that have attendance in the month; `failed`: the emails that could not go out (they can be tried again);
  * `noEmailNames`: the students whose parent has no email. */
-export interface MonthMailResult { sent: number; noEmail: number; already: number; marked: number; failed: number; noEmailNames: string[] }
+export interface MonthMailResult { sent: number; noEmail: number; already: number; marked: number; failed: number; noEmailNames: string[]; bell: number }
+
+/** The same news is a line in the bell (and on the Notice Board) of the PARENT login of each student, also when the parent has no email.
+ * One line for a student and a month (a second press adds nothing). A courtesy: a failure never breaks the emails. Returns the new lines. */
+async function tellParentsInTheBell(store: Store, coaching: string, month: string, students: any[], stats: Map<string, MonthStat>): Promise<number> {
+  try {
+    const ids = students.map((st) => `log-attmonth-${month}-${st.id}`);
+    const known = await store.getMany('notificationLogs', ids);
+    const d = new Date();
+    const p = (n: number) => String(n).padStart(2, '0');
+    const timestamp = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    const logs = students
+      .filter((st, i) => !(ids[i] in known))
+      .map((st) => {
+        const m = stats.get(st.id)!;
+        return {
+          id: `log-attmonth-${month}-${st.id}`,
+          timestamp,
+          type: 'general_announcement',
+          channel: 'whatsapp',
+          recipientName: st.parentName || 'Parent',
+          recipientPhone: st.parentPhone || '',
+          studentId: st.id,
+          studentName: st.name,
+          content: `Dear ${st.parentName || 'Parent'}, ${st.name} was present in ${m.pct}% of the classes marked in ${monthName(month)} (${m.present} present, ${m.late} late, ${m.absent} absent${m.excused ? `, ${m.excused} excused` : ''}; ${m.total} days marked). - ${coaching}`,
+          status: 'sent',
+        };
+      });
+    if (logs.length === 0) return 0;
+    await store.applyList('notificationLogs', logs, []);
+    await store.bump();
+    return logs.length;
+  } catch {
+    return 0; /* a courtesy */
+  }
+}
 
 /** Sends the attendance of `month` to the parents of the coaching `store` belongs to. `from` is the principal; `loginLink` is the link
  * of the button (empty: no button). Returns how many parents got it, how many had no email, how many already had it. */
@@ -93,5 +128,6 @@ export async function sendMonthlyAttendance(store: Store, coaching: string, mont
       await store.unclaimAbsenceMail(`att-month:${month}:${st.id}`); // (nothing went out: it can be tried again)
     }
   }
-  return { sent, noEmail, already, marked: students.length, failed, noEmailNames };
+  const bell = await tellParentsInTheBell(store, coaching, month, students, stats);
+  return { sent, noEmail, already, marked: students.length, failed, noEmailNames, bell };
 }

@@ -40,11 +40,12 @@ describe('Email the attendance of a month to the parents', () => {
 
   it('names the students whose parent has no email, and the failed ones', async () => {
     m.records = [{ id: 'x', date: `${lastMonth}-05`, batchId: 'b', records: { s1: 'present' } }];
-    m.email.mockResolvedValue({ sent: 1, noEmail: 1, already: 0, marked: 3, failed: 1, noEmailNames: ['Sahil'] });
+    m.email.mockResolvedValue({ sent: 1, noEmail: 1, already: 0, marked: 3, failed: 1, noEmailNames: ['Sahil'], bell: 3 });
     open();
     const note = await screen.findByRole('status');
     expect(note.textContent).toContain('emailed to 1 parent');
     expect(note.textContent).toContain('Sahil');
+    expect(note.textContent).toContain('3 parents also got it in the bell');
     expect(note.textContent).toContain('1 email could not be sent');
     expect(note.className).toContain('amber');
   });

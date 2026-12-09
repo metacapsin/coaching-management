@@ -96,9 +96,10 @@ export const ReportsView: React.FC = () => {
       const parts: string[] = [];
       if (r.sent > 0) parts.push(`The attendance of ${label} was emailed to ${r.sent} parent${r.sent === 1 ? '' : 's'}.`);
       if (r.already) parts.push(r.sent > 0 ? `${r.already} had it already.` : `${r.already} parent${r.already === 1 ? '' : 's'} already got the attendance of ${label}.`);
+      if (r.bell) parts.push(`${r.bell} parent${r.bell === 1 ? '' : 's'} also got it in the bell of the parent login.`);
       if (r.noEmail) parts.push(`No email address of the parent: ${r.noEmailNames?.length ? r.noEmailNames.join(', ') : r.noEmail}. Add it in the student's details.`);
       if (r.failed) parts.push(`${r.failed} email${r.failed === 1 ? '' : 's'} could not be sent (check the email settings of the coaching), press the button again to try them once more.`);
-      setMailState({ type: r.sent > 0 && !r.failed && !r.noEmail ? 'ok' : r.sent > 0 || r.already ? 'warn' : 'error', text: parts.join(' ') || `No email was sent for ${label}.` });
+      setMailState({ type: r.sent > 0 && !r.failed && !r.noEmail ? 'ok' : r.sent > 0 || r.already || r.bell ? 'warn' : 'error', text: parts.join(' ') || `No email was sent for ${label}.` });
     } catch (err) {
       setMailState({ type: 'error', text: err instanceof Error ? err.message : 'The emails could not be sent.' });
     } finally {

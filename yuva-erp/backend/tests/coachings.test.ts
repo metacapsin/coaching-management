@@ -552,11 +552,13 @@ describe('Coachings', () => {
     let a = await month('2026-10', adminA);
     assert.deepEqual([a.status, a.data.sent, a.data.noEmail], [200, 2, 0]); // (Kid rd has no marks of attendance in the month)
     assert.deepEqual([a.data.marked, a.data.failed, a.data.noEmailNames], [2, 0, []]); // (the answer says how many were marked, and who has no email)
+    assert.equal(a.data.bell, 2); // and the parents of the two get a line in the bell of the parent login
     assert.deepEqual(a.mails.map((x) => x[0]).sort(), ['r1p@x.com', 'r2p@x.com']);
     assert.ok(a.mails.find((x) => x[0] === 'r1p@x.com')![1].includes('100%'), 'present + late = 100%');
     assert.ok(a.mails.find((x) => x[0] === 'r2p@x.com')![2].includes('October 2026'));
     a = await month('2026-10', adminA);
     assert.deepEqual([a.data.sent, a.data.already], [0, 2]); // the second time nobody gets it again
+    assert.equal(a.data.bell, 0); // (and no second line in the bell)
     // at the start of a new month the server does it by itself for the last month, once
     const { monthlyAttendanceIfDue } = await import('../src/scheduler.ts');
     const capture = captureMail();
