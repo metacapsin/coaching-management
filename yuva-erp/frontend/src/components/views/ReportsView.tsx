@@ -77,21 +77,28 @@ export const ReportsView: React.FC = () => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   })();
   const [mailMonth, setMailMonth] = useState(lastMonth);
-  const [mailState, setMailState] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+  const [mailState, setMailState] = useState<{ type: 'ok' | 'warn' | 'error'; text: string } | null>(null);
   const [mailBusy, setMailBusy] = useState(false);
   const sendMonthMail = async () => {
+    const label = monthLabel(mailMonth);
+    // no attendance in the month: say it, and say which months have attendance (before asking the server)
+    if (!attendance.some(a => a.date.startsWith(mailMonth) && Object.keys(a.records ?? {}).length > 0)) {
+      const have = [...new Set(attendance.filter(a => Object.keys(a.records ?? {}).length > 0).map(a => a.date.slice(0, 7)))].sort().reverse();
+      setMailState({
+        type: 'warn',
+        text: `No attendance is marked in ${label}, so there is nothing to email.${have.length ? ` Attendance is marked in: ${have.slice(0, 4).map(monthLabel).join(', ')}.` : ''}${have.includes(lastMonth.slice(0, 7)) || !have.includes(new Date().toISOString().slice(0, 7)) ? '' : ' The month that is running can be emailed after it ends (the server also sends it by itself).'}`
+      });
+      return;
+    }
     setMailBusy(true);
     try {
       const r = await emailMonthlyAttendance(mailMonth);
-      setMailState({
-        type: 'ok',
-        text:
-          r.sent > 0
-            ? `The attendance of ${mailMonth} was emailed to ${r.sent} parent${r.sent === 1 ? '' : 's'}${r.noEmail ? ` (${r.noEmail} without an email)` : ''}${r.already ? ` (${r.already} had it already)` : ''}.`
-            : r.already > 0
-            ? 'Every parent already got the attendance of this month.'
-            : 'No email was sent: no attendance is marked in this month, or the parents have no email.'
-      });
+      const parts: string[] = [];
+      if (r.sent > 0) parts.push(`The attendance of ${label} was emailed to ${r.sent} parent${r.sent === 1 ? '' : 's'}.`);
+      if (r.already) parts.push(r.sent > 0 ? `${r.already} had it already.` : `${r.already} parent${r.already === 1 ? '' : 's'} already got the attendance of ${label}.`);
+      if (r.noEmail) parts.push(`No email address of the parent: ${r.noEmailNames?.length ? r.noEmailNames.join(', ') : r.noEmail}. Add it in the student's details.`);
+      if (r.failed) parts.push(`${r.failed} email${r.failed === 1 ? '' : 's'} could not be sent (check the email settings of the coaching), press the button again to try them once more.`);
+      setMailState({ type: r.sent > 0 && !r.failed && !r.noEmail ? 'ok' : r.sent > 0 || r.already ? 'warn' : 'error', text: parts.join(' ') || `No email was sent for ${label}.` });
     } catch (err) {
       setMailState({ type: 'error', text: err instanceof Error ? err.message : 'The emails could not be sent.' });
     } finally {
@@ -402,7 +409,7 @@ export const ReportsView: React.FC = () => {
               {mailBusy ? 'Sending…' : 'Email to parents'}
             </button>
             <span className="text-[11px] text-slate-400">The server also does it by itself for the last month, when a new month starts.</span>
-            {mailState && <p className={`w-full text-xs ${mailState.type === 'ok' ? 'text-emerald-700' : 'text-rose-600'}`}>{mailState.text}</p>}
+            {mailState && <p role="status" className={`w-full text-xs ${mailState.type === 'ok' ? 'text-emerald-700' : mailState.type === 'warn' ? 'text-amber-700' : 'text-rose-600'}`}>{mailState.text}</p>}
           </div>
         )}
 

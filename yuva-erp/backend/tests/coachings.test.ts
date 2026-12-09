@@ -551,6 +551,7 @@ describe('Coachings', () => {
     assert.equal((await month('bad', adminA)).status, 400);
     let a = await month('2026-10', adminA);
     assert.deepEqual([a.status, a.data.sent, a.data.noEmail], [200, 2, 0]); // (Kid rd has no marks of attendance in the month)
+    assert.deepEqual([a.data.marked, a.data.failed, a.data.noEmailNames], [2, 0, []]); // (the answer says how many were marked, and who has no email)
     assert.deepEqual(a.mails.map((x) => x[0]).sort(), ['r1p@x.com', 'r2p@x.com']);
     assert.ok(a.mails.find((x) => x[0] === 'r1p@x.com')![1].includes('100%'), 'present + late = 100%');
     assert.ok(a.mails.find((x) => x[0] === 'r2p@x.com')![2].includes('October 2026'));

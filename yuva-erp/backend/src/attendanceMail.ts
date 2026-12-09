@@ -37,18 +37,25 @@ export function monthStats(attendance: any[], month: string): Map<string, MonthS
   return out;
 }
 
+/** `marked`: the students that have attendance in the month; `failed`: the emails that could not go out (they can be tried again);
+ * `noEmailNames`: the students whose parent has no email. */
+export interface MonthMailResult { sent: number; noEmail: number; already: number; marked: number; failed: number; noEmailNames: string[] }
+
 /** Sends the attendance of `month` to the parents of the coaching `store` belongs to. `from` is the principal; `loginLink` is the link
  * of the button (empty: no button). Returns how many parents got it, how many had no email, how many already had it. */
-export async function sendMonthlyAttendance(store: Store, coaching: string, month: string, from: any, loginLink: string): Promise<{ sent: number; noEmail: number; already: number }> {
+export async function sendMonthlyAttendance(store: Store, coaching: string, month: string, from: any, loginLink: string): Promise<MonthMailResult> {
   const stats = monthStats(await store.find('attendance'), month);
   const students = (await store.find('students')).filter((st: any) => st.status !== 'inactive' && stats.has(st.id));
   let sent = 0;
   let noEmail = 0;
   let already = 0;
+  let failed = 0;
+  const noEmailNames: string[] = [];
   for (const st of students) {
     const to = text(st.parentEmail, 150).toLowerCase();
     if (!to.includes('@')) {
       noEmail++;
+      noEmailNames.push(st.name);
       continue;
     }
     if (!(await store.claimAbsenceMail(`att-month:${month}:${st.id}`))) {
@@ -79,7 +86,10 @@ export async function sendMonthlyAttendance(store: Store, coaching: string, mont
       },
     );
     if (ok) sent++;
-    else await store.unclaimAbsenceMail(`att-month:${month}:${st.id}`); // (nothing went out: it can be tried again)
+    else {
+      failed++;
+      await store.unclaimAbsenceMail(`att-month:${month}:${st.id}`); // (nothing went out: it can be tried again)
+    }
   }
-  return { sent, noEmail, already };
+  return { sent, noEmail, already, marked: students.length, failed, noEmailNames };
 }
