@@ -28,6 +28,9 @@ describe('Admit card', () => {
     expect(sheet().querySelectorAll('dl')).toHaveLength(1);
     expect(sheet().textContent).toContain('Karan');
     expect(sheet().textContent).not.toContain('Sahil');
+    expect(sheet().textContent).toContain('Signature of student');
+    // the student's name is written as the signature of the student, like the signature of the principal
+    expect(sheet().textContent!.match(/Karan/g)!.length).toBeGreaterThanOrEqual(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Student' }));
     fireEvent.click(screen.getByRole('option', { name: /Sahil/ }));

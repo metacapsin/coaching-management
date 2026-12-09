@@ -74,7 +74,7 @@ export const PrintableAdmitCardModal: React.FC<PrintableAdmitCardModalProps> = (
               <li>Mobile phones and notes are not allowed in the hall.</li>
             </ul>
             <div className="mt-6 flex justify-between text-[11px] text-slate-600">
-              <span className="border-t border-slate-500 pt-1 px-4">Signature of student</span>
+              <TypedSignature name={s.name} title="Signature of student" />
               <TypedSignature name={signatory} title={profile.signatoryTitle} />
             </div>
           </div>
