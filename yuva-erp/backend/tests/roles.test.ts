@@ -1920,3 +1920,50 @@ describe('The fee receipt goes to the parent as a PDF', () => {
     assert.equal(data.reason, 'no-email');
   });
 });
+
+describe('The attendance of the month: each parent gets only the record of the own child', () => {
+  let admin = '';
+  let parentA = '';
+  let parentB = '';
+  let parentC = '';
+  const s = withServer(async (api) => {
+    admin = (await api.call('POST', '/api/auth/setup', { name: 'P', email: 'p@x.com', password: PASSWORD }))[1].token;
+    const kids = STUDENTS.map((st: any) => ({ ...st, parentEmail: `parent-of-${st.id}@x.com`, parentName: `Parent of ${st.name}` }));
+    const days = ['2026-10-05', '2026-10-06'].map((date, i) => ({
+      id: `att-${i}`, date, batchId: 'b1', records: { s1: 'present', s2: i === 0 ? 'absent' : 'present' },
+    }));
+    await api.call('PUT', '/api/institute', { changes: { batches: { upsert: BATCHES }, students: { upsert: kids }, attendance: { upsert: days } } }, admin);
+    await api.call('POST', '/api/users', { name: 'Mrs Alice', email: 'pa@x.com', password: PASSWORD, role: 'student', studentId: 's1', isParent: true }, admin);
+    await api.call('POST', '/api/users', { name: 'Mr Bob', email: 'pb@x.com', password: PASSWORD, role: 'student', studentId: 's2', isParent: true }, admin);
+    await api.call('POST', '/api/users', { name: 'Mrs Carol', email: 'pc@x.com', password: PASSWORD, role: 'student', studentId: 's3', isParent: true }, admin); // another batch
+    parentA = await tokenOf(api, 'pa@x.com', 'parent');
+    parentB = await tokenOf(api, 'pb@x.com', 'parent');
+    parentC = await tokenOf(api, 'pc@x.com', 'parent');
+  });
+  const call = (...a: Parameters<Api['call']>) => s.api.call(...a);
+  const logs = async (token: string) => ((await call('GET', '/api/sync', null, token))[1].institute.notificationLogs as any[]).filter((l) => String(l.id).startsWith('log-attmonth-'));
+
+  it('1 the email and the bell of a parent are about the own child only', async () => {
+    const mail = captureMail();
+    let out: any;
+    try {
+      out = (await call('POST', '/api/attendance/monthly-email', { month: '2026-10' }, admin))[1];
+    } finally {
+      mail.stop();
+    }
+    assert.equal(out.bell, 2);
+    // the emails: each goes to the own parent, and says nothing about the other child
+    const toA = mail.sent.filter((x) => x[0] === 'parent-of-s1@x.com');
+    const toB = mail.sent.filter((x) => x[0] === 'parent-of-s2@x.com');
+    assert.equal(toA.length, 1);
+    assert.equal(toB.length, 1);
+    assert.ok(!toA[0][2].includes('Bob') && !toA[0][2].includes('Carol'));
+    assert.ok(!toB[0][2].includes('Alice') && !toB[0][2].includes('Carol'));
+    assert.equal(mail.sent.length, 2); // nobody else got one
+    // the bell: the parent of Alice reads only the line of Alice, the parent of Bob only that of Bob, another batch nothing
+    assert.deepEqual((await logs(parentA)).map((l) => [l.studentId, l.studentName]), [['s1', 'Alice']]);
+    assert.deepEqual((await logs(parentB)).map((l) => [l.studentId, l.studentName]), [['s2', 'Bob']]);
+    assert.deepEqual(await logs(parentC), []);
+    assert.ok(!(await logs(parentA))[0].content.includes('Bob'));
+  });
+});
