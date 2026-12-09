@@ -74,7 +74,7 @@ export const MaterialView: React.FC = () => {
             className="ui-btn ui-btn-primary"
           >
             <Plus className="w-4 h-4" />
-            Add Material
+            Add Homework
           </button>
         )}
       </PageHeader>

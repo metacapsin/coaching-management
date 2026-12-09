@@ -116,6 +116,6 @@ describe('the homework of a student', () => {
     isParent = true;
     render(<MaterialView />);
     expect(screen.getByText('Not done yet')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: /Mark as done|Add Material|Edit|Delete/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Mark as done|Add Homework|Edit|Delete/ })).toBeNull();
   });
 });
