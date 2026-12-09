@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam } from '../../types';
 import { ModalShell } from '../ui/ModalShell';
+import { Select } from '../ui/Pickers';
 import { formatDate, plural } from '../utils/helpers';
 import { TypedSignature, useSignatoryName } from '../ui/TypedSignature';
 import { Printer, Ticket } from 'lucide-react';
@@ -11,42 +12,43 @@ interface PrintableAdmitCardModalProps {
   onClose: () => void;
 }
 
-// Admit cards for every student of the exam's batch (two on a page)
+// The admit card of ONE student at a time: the student is chosen in the list, and only that card is shown and printed
 export const PrintableAdmitCardModal: React.FC<PrintableAdmitCardModalProps> = ({ exam, onClose }) => {
   const { profile, students, batches } = useInstitute();
   const signatory = useSignatoryName();
   const batch = batches.find(b => b.id === exam.batchId);
   const list = students.filter(s => s.batchId === exam.batchId && s.status !== 'inactive');
+  const [pickedId, setPickedId] = useState('');
+  const s = list.find(x => x.id === pickedId) ?? list[0]; // (the first student until another one is chosen)
 
   return (
     <ModalShell
-      title="Admit Cards"
+      title="Admit Card"
       subtitle={`${exam.title} · ${plural(list.length, 'student')}`}
       icon={Ticket}
       iconClass="bg-blue-600"
       width="xl"
       onClose={onClose}
     >
-      <div className="px-6 py-3 border-b border-slate-100 flex justify-between items-center print:hidden">
-        <span className="text-xs text-slate-500">Print all cards, or save them as PDF from the print window.</span>
-        <button
-          onClick={() => window.print()}
-          disabled={list.length === 0}
-          className="ui-btn ui-btn-primary"
-        >
+      <div className="px-6 py-3 border-b border-slate-100 flex flex-wrap gap-3 justify-between items-end print:hidden">
+        <div className="flex-1 min-w-[14rem] max-w-sm">
+          <label htmlFor="admit-student" className="block text-xs font-medium text-slate-700 mb-1">Student</label>
+          <Select id="admit-student" value={s?.id ?? ''} onChange={e => setPickedId(e.target.value)} disabled={list.length === 0} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white">
+            {list.map(x => (
+              <option key={x.id} value={x.id}>{`${x.name} (Roll ${x.rollNo})`}</option>
+            ))}
+          </Select>
+        </div>
+        <button onClick={() => window.print()} disabled={!s} className="ui-btn ui-btn-primary">
           <Printer className="w-4 h-4" />
           Print
         </button>
       </div>
 
-      <div id="printable-sheet" className="p-6 space-y-5 max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible print:p-4">
-        {list.length === 0 && <p className="text-sm text-slate-400 text-center py-8">No students in this batch.</p>}
-        {list.map((s, i) => (
-          <div
-            key={s.id}
-            className={`border-2 border-slate-800 rounded-lg p-5 bg-white text-slate-900 ${i % 2 === 1 ? 'print-page-break' : ''}`}
-            style={{ breakInside: 'avoid' }}
-          >
+      <div id="printable-sheet" className="p-6 max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible print:p-4">
+        {!s && <p className="text-sm text-slate-400 text-center py-8">No students in this batch.</p>}
+        {s && (
+          <div className="border-2 border-slate-800 rounded-lg p-5 bg-white text-slate-900" style={{ breakInside: 'avoid' }}>
             <div className="flex items-start justify-between border-b border-slate-300 pb-3">
               <div>
                 <h3 className="text-base font-bold uppercase tracking-tight">{profile.name}</h3>
@@ -76,7 +78,7 @@ export const PrintableAdmitCardModal: React.FC<PrintableAdmitCardModalProps> = (
               <TypedSignature name={signatory} title={profile.signatoryTitle} />
             </div>
           </div>
-        ))}
+        )}
       </div>
     </ModalShell>
   );
