@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam, Student } from '../../types';
-import { fillTemplate, formatDate, rankOf, toLocalISODate } from '../utils/helpers';
+import { examResult, fillTemplate, formatDate, rankOf, toLocalISODate } from '../utils/helpers';
 import { emailTestNotice, emailTestResult } from '../utils/api';
 import { CreateExamModal } from '../modals/CreateExamModal';
 import { ExamMarksModal } from '../modals/ExamMarksModal';
@@ -534,7 +534,15 @@ export const ExamsView: React.FC = () => {
                             </td>
 
                             <td className="p-3.5 text-center font-mono font-semibold text-blue-700 @max-2xl:p-0 @max-2xl:text-right @max-2xl:col-start-3 @max-2xl:row-start-2">
-                              {item.isGraded ? `${item.percentage}%` : '—'}
+                              {item.isGraded ? (() => {
+                                const res = examResult(item.score, currentExam.maxMarks, currentExam.passMarks);
+                                return (
+                                  <>
+                                    {item.percentage}%{res.grade ? <span className="ml-1.5 text-slate-700">({res.grade})</span> : null}
+                                    <span className={`block font-sans text-[11px] font-medium ${res.pass ? 'text-emerald-600' : 'text-rose-600'}`}>{res.pass ? 'Pass' : 'Fail'}</span>
+                                  </>
+                                );
+                              })() : '—'}
                             </td>
 
                             <td className="p-3.5 text-slate-600 max-w-xs truncate @max-2xl:p-0 @max-2xl:max-w-none @max-2xl:whitespace-normal @max-2xl:col-start-2 @max-2xl:col-span-2 @max-2xl:row-start-3">

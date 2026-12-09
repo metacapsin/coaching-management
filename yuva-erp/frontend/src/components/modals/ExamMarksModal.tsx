@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useEscape } from '../ui/useEscape';
 import { useInstitute } from '../../Context/InstituteContext';
 import type { Exam } from '../../types';
-import { formatDate, toLocalISODate } from '../utils/helpers';
+import { examResult, formatDate, toLocalISODate } from '../utils/helpers';
 import { X, Award, Check } from 'lucide-react';
 import { Dialog } from '../ui/Dialog';
 
@@ -155,8 +155,9 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
                   const row = rows[student.id];
                   const score = scoreOf(row);
                   const graded = !row.absent && score !== null && !Number.isNaN(score);
-                  const percent = graded ? Math.round((score / exam.maxMarks) * 100) : null;
-                  const isPass = graded && score >= exam.passMarks;
+                  const res = graded ? examResult(score, exam.maxMarks, exam.passMarks) : null;
+                  const percent = res ? res.percent : null;
+                  const isPass = !!res?.pass;
 
                   return (
                     <tr key={student.id} className="hover:bg-slate-50/60 transition-colors @max-xl:flex @max-xl:flex-wrap @max-xl:items-center @max-xl:gap-x-4 @max-xl:gap-y-2 @max-xl:p-3">
@@ -212,9 +213,11 @@ const MarksForm: React.FC<{ exam: Exam; onClose: () => void; onPublished?: (exam
                           <span className="text-slate-300">—</span>
                         ) : (
                           <>
-                            <div className="font-semibold text-slate-900 font-mono">{percent}%</div>
+                            <div className="font-semibold text-slate-900 font-mono">
+                              {percent}%{res?.grade ? <span className="ml-1.5 text-blue-700">Grade {res.grade}</span> : null}
+                            </div>
                             <div className={`text-[11px] font-medium ${isPass ? 'text-emerald-600' : 'text-rose-600'}`}>
-                              {isPass ? 'Pass' : 'Below Cutoff'}
+                              {isPass ? 'Pass' : `Fail (needs ${exam.passMarks})`}
                             </div>
                           </>
                         )}

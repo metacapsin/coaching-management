@@ -72,6 +72,15 @@ export const normalizePhone = (phone: string): string => {
 export const rankOf = (score: number, allScores: number[]): number =>
   allScores.filter(s => s > score).length + 1;
 
+// The result of one mark in a test: Pass only with the pass marks or more (Fail below them), and the grade of a student who passed:
+// A from 80%, B from 60%, C from 40%, D below that (a student who failed has no grade)
+export const examResult = (marks: number, maxMarks: number, passMarks: number): { percent: number; pass: boolean; grade: 'A' | 'B' | 'C' | 'D' | '' } => {
+  const ratio = maxMarks > 0 ? (marks / maxMarks) * 100 : 0;
+  const pass = marks >= passMarks;
+  const grade = !pass ? '' : ratio >= 80 ? 'A' : ratio >= 60 ? 'B' : ratio >= 40 ? 'C' : 'D';
+  return { percent: Math.round(ratio), pass, grade };
+};
+
 // Replaces {{tag}} placeholders; unknown tags are left as they are.
 export const fillTemplate = (body: string, vars: Record<string, string | number>): string =>
   body.replace(/{{\s*(\w+)\s*}}/g, (match, key: string) => (key in vars ? String(vars[key]) : match));
