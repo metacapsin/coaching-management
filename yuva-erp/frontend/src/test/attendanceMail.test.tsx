@@ -22,7 +22,7 @@ const lastMonth = (() => {
 
 const open = () => {
   render(<ReportsView />);
-  fireEvent.click(screen.getByRole('button', { name: 'Attendance' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Attendance by student' }));
   fireEvent.click(screen.getByRole('button', { name: /Email to parents/ }));
 };
 
