@@ -447,6 +447,119 @@ export const DatePicker: React.FC<{
   );
 };
 
+// ---------- MonthPicker: a month and a year (value 'YYYY-MM'), the same look as the calendar ----------
+
+export const MonthPicker: React.FC<{
+  value: string;
+  onChange: (value: string) => void;
+  max?: string; // 'YYYY-MM'
+  min?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  label?: string;
+  className?: string;
+  id?: string;
+}> = ({ value, onChange, max, min, placeholder = 'Choose a month', disabled, label, className, id }) => {
+  const [open, setOpen] = useState(false);
+  const [years, setYears] = useState(false);
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [yearPage, setYearPage] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const pos = usePosition(open, box, 260, 256);
+  const [outer, inner] = splitClass(className);
+  useClose(open, () => setOpen(false), [box, layer]);
+  const key = (y: number, m: number) => `${y}-${pad(m + 1)}`;
+  const out = (v: string) => (!!min && v < min) || (!!max && v > max);
+  const cur = /^(\d{4})-(\d{2})/.exec(value);
+  const shown = cur ? `${MONTHS[Number(cur[2]) - 1]} ${cur[1]}` : '';
+  const show = () => {
+    if (disabled) return;
+    setYear(cur ? Number(cur[1]) : new Date().getFullYear());
+    setYears(false);
+    setOpen(true);
+  };
+  return (
+    <div ref={box} className={`relative ${outer || 'inline-block min-w-[9rem]'}`}>
+      <button
+        type="button"
+        id={id}
+        disabled={disabled}
+        onClick={() => (open ? setOpen(false) : show())}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={label}
+        className={`${buttonBase} ${inner || DEFAULT_BUTTON}`}
+      >
+        <span className={`truncate ${value ? '' : 'text-slate-400'}`}>{shown || placeholder}</span>
+        <CalendarDays className="w-4 h-4 text-indigo-500 shrink-0" />
+      </button>
+      {pos && (
+        <Layer ref={layer} pos={{ ...pos, width: 256 }} className="p-3" role="dialog" label="Choose a month">
+          <div className="flex items-center justify-between mb-2">
+            <button type="button" onClick={() => (years ? setYearPage(p => p - 12) : setYear(y => y - 1))} aria-label="Previous" className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setYearPage(year - (year % 12));
+                setYears(v => !v);
+              }}
+              title="Choose the year"
+              className="px-2 py-1 rounded-lg text-sm font-semibold text-slate-900 hover:bg-slate-100"
+            >
+              {years ? `${yearPage} - ${yearPage + 11}` : year}
+            </button>
+            <button type="button" onClick={() => (years ? setYearPage(p => p + 12) : setYear(y => y + 1))} aria-label="Next" className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+          {years ? (
+            <div className="grid grid-cols-3 gap-1.5">
+              {Array.from({ length: 12 }, (_, i) => yearPage + i).map(y => (
+                <button
+                  key={y}
+                  type="button"
+                  onClick={() => {
+                    setYear(y);
+                    setYears(false);
+                  }}
+                  className={`py-2 text-xs rounded-lg ${y === year ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`}
+                >
+                  {y}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-1.5">
+              {MONTHS.map((name, m) => {
+                const v = key(year, m);
+                const bad = out(v);
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    disabled={bad}
+                    aria-pressed={v === value}
+                    onClick={() => {
+                      onChange(v);
+                      setOpen(false);
+                    }}
+                    className={`py-2 text-xs rounded-lg ${v === value ? 'bg-indigo-600 text-white font-semibold' : bad ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`}
+                  >
+                    {name.slice(0, 3)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </Layer>
+      )}
+    </div>
+  );
+};
+
 // ---------- DateInput: the drop-in for <input type="date"> ----------
 
 export type DateInputProps = {

@@ -7,6 +7,7 @@ import { ExportMenu } from '../ui/ExportMenu';
 import { formatINR, toLocalISODate } from '../utils/helpers';
 import { Download, Printer } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
+import { MonthPicker } from '../ui/Pickers';
 
 type ReportId = 'fees' | 'profit' | 'exams' | 'admissions' | 'batches' | 'ledger' | 'studentAtt';
 
@@ -369,7 +370,7 @@ export const ReportsView: React.FC = () => {
             <label className="text-xs font-medium text-slate-600" htmlFor="mail-month">
               Email the attendance % of the month to the parents
             </label>
-            <input id="mail-month" type="month" value={mailMonth} max={lastMonth} onChange={e => setMailMonth(e.target.value)} className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+            <MonthPicker id="mail-month" value={mailMonth} max={lastMonth} onChange={setMailMonth} label="Month to email" />
             <button
               onClick={() => void sendMonthMail()}
               disabled={mailBusy || !mailMonth}
