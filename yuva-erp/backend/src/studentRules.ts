@@ -129,3 +129,24 @@ export function studentRulesFor(coaching: string): Rules {
       'Declaration: We have read and understood all the rules and regulations above. The student and the parent agree to follow them, and know that the institute can take action when they are not followed. We also confirm that the details given in the admission form are true.',
   };
 }
+
+/** The rules the principal wrote (from the page Rules & Regulations): checked and cut to a sane size. Throws a message when something is missing. */
+export function cleanStudentRules(input: any): Rules {
+  const t = (v: any, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('The rules are missing.');
+  const title = t(input.title, 150);
+  const intro = t(input.intro, 2000);
+  const closing = t(input.closing, 2000);
+  if (!title) throw new Error('Please write a title for the rules.');
+  if (!Array.isArray(input.sections) || input.sections.length === 0) throw new Error('Please keep at least one section.');
+  if (input.sections.length > 40) throw new Error('At most 40 sections.');
+  const sections = input.sections.map((s: any) => {
+    const st = t(s?.title, 150);
+    const items = (Array.isArray(s?.items) ? s.items : []).map((i: any) => t(i, 700)).filter(Boolean);
+    if (!st) throw new Error('Every section needs a heading.');
+    if (items.length === 0) throw new Error(`The section "${st}" has no points.`);
+    if (items.length > 50) throw new Error(`The section "${st}" has too many points (at most 50).`);
+    return { title: st, items };
+  });
+  return { title, intro, sections, closing };
+}

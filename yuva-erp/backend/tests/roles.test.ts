@@ -1805,6 +1805,23 @@ describe('Rules and regulations of the students and parents', () => {
     }
   });
 
+  it('2b the principal changes the rules for students and parents (and resets them); the teacher rules cannot be changed', async () => {
+    const std = (await call('GET', '/api/rules?for=student', null, admin))[1];
+    assert.equal(std.custom, false);
+    const mine = { title: 'My rules', intro: 'Hello', sections: [{ title: '1. Fees', items: ['Pay on time.', '  '] }], closing: 'Agree.' };
+    const [ps, pd] = await call('PUT', '/api/rules/student', { rules: mine }, admin);
+    assert.equal(ps, 200);
+    assert.equal(pd.custom, true);
+    const after = (await call('GET', '/api/rules?for=student', null, admin))[1];
+    assert.equal(after.rules.title, 'My rules');
+    assert.deepEqual(after.rules.sections[0].items, ['Pay on time.']);
+    assert.ok((await call('GET', '/api/rules', null, admin))[1].rules.title.includes('Teachers'));
+    assert.equal((await call('PUT', '/api/rules/student', { rules: { ...mine, sections: [] } }, admin))[0], 400);
+    assert.equal((await call('PUT', '/api/rules/student', { rules: mine }, ''))[0], 401);
+    assert.equal((await call('PUT', '/api/rules/student', { reset: true }, admin))[0], 200);
+    assert.ok((await call('GET', '/api/rules?for=student', null, admin))[1].rules.title.includes('Students and Parents'));
+  });
+
   it('3 a login made without the box has no gate; the principal reads both kinds of rules; the teacher rules are unchanged', async () => {
     await call('POST', '/api/users', { name: 'Bob', email: 'bob@x.com', password: PASSWORD, role: 'student', studentId: 's2' }, admin);
     assert.equal((await call('POST', '/api/auth/login', { email: 'bob@x.com', password: PASSWORD, portal: 'member' }))[1].user.mustAcceptRules, undefined);

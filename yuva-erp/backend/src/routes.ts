@@ -34,7 +34,7 @@ import { cleanTeacherDetails, cleanTeacherPhone } from './teacherDetails.ts';
 import { cleanPayout } from './payout.ts';
 import { lookupPostal } from './postal.ts';
 import { rulesAsLines, rulesFor } from './rules.ts';
-import { studentRulesFor } from './studentRules.ts';
+import { cleanStudentRules, studentRulesFor } from './studentRules.ts';
 import { applyChanges, parsePhotoDataUrl, scopeInstitute } from './scope.ts';
 import { DEFAULT_ORG, PLATFORM_ORG } from './store.ts';
 import { GREEN, RED } from './emailTemplate.ts';
@@ -1152,10 +1152,33 @@ route('/api/rules', ['GET'], 'user', async (c) => {
   return {
     coaching,
     audience: forStudents ? 'student' : 'teacher',
-    rules: forStudents ? studentRulesFor(coaching) : rulesFor(coaching),
+    rules: forStudents ? (await c.store.studentRules()) ?? studentRulesFor(coaching) : rulesFor(coaching),
+    custom: forStudents ? (await c.store.studentRules()) !== null : false,
     mustAccept: Boolean(c.user.mustAcceptRules),
     acceptedAt: c.user.rulesAcceptedAt ?? null,
   };
+});
+
+/** The principal changes the rules for students and parents (they change from time to time). { rules } saves the new text, { reset: true } goes back to the
+ * standard text. The rules for the teachers are fixed and cannot be changed here. */
+route('/api/rules/student', ['PUT'], 'admin', async (c) => {
+  const b = c.body();
+  if (b.reset === true) {
+    await c.store.setStudentRules(null);
+  } else {
+    let rules;
+    try {
+      rules = cleanStudentRules(b.rules);
+    } catch (err) {
+      throw new HttpError(400, err instanceof Error ? err.message : 'The rules are not valid.');
+    }
+    await c.store.setStudentRules(rules);
+  }
+  await c.store.bump();
+  await c.store.audit(c.user, b.reset === true ? 'student-rules-reset' : 'student-rules-changed', c.user.email);
+  const coaching = await coachingName(c, c.store);
+  const saved = await c.store.studentRules();
+  return { coaching, audience: 'student', rules: saved ?? studentRulesFor(coaching), custom: saved !== null, mustAccept: false, acceptedAt: null };
 });
 
 /** The person who agreed (teacher, student or parent) gets an email too: the proof that he or she accepted the rules and regulations. */
@@ -1275,7 +1298,7 @@ route('/api/students/<student_id>/send-rules', ['POST'], 'admin', async (c) => {
   const student = await s.getItem('students', c.req.params.student_id as string);
   if (!student) throw new HttpError(404, 'Student not found.');
   const coaching = await coachingName(c, s);
-  const rules = studentRulesFor(coaching);
+  const rules = (await s.studentRules()) ?? studentRulesFor(coaching);
   const sent: string[] = [];
   const targets: [string, string, string][] = [
     [text(student.email, 150).toLowerCase(), student.name, 'Student'],

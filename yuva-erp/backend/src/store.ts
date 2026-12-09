@@ -341,6 +341,17 @@ export class Store {
     await this.meta.replaceOne({ _id: 'profile' }, { _id: 'profile', value, logoToken: logoTokenOf(value?.logo) }, { upsert: true });
   }
 
+  /** The rules for students and parents as the principal wrote them (null = the standard text of the app is used). */
+  async studentRules(): Promise<any> {
+    const doc = await this.meta.findOne({ _id: 'studentRules' });
+    return doc ? doc.value : null;
+  }
+
+  async setStudentRules(value: any): Promise<void> {
+    if (value === null) await this.meta.deleteOne({ _id: 'studentRules' });
+    else await this.meta.replaceOne({ _id: 'studentRules' }, { _id: 'studentRules', value }, { upsert: true });
+  }
+
   /** The small token of the logo ('' when there is none); the address of the picture changes with it. Reading it does NOT load the logo
    * (a logo can be some MB), so the list of the Super Admin stays fast. */
   async logoToken(): Promise<string> {
