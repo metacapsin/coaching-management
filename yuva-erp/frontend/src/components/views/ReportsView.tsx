@@ -7,7 +7,7 @@ import { ExportMenu } from '../ui/ExportMenu';
 import { formatINR, toLocalISODate } from '../utils/helpers';
 import { Download, Printer } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
-import { MonthPicker } from '../ui/Pickers';
+import { DatePicker, MonthPicker } from '../ui/Pickers';
 
 type ReportId = 'fees' | 'profit' | 'exams' | 'admissions' | 'batches' | 'ledger' | 'studentAtt';
 
@@ -238,6 +238,33 @@ export const ReportsView: React.FC = () => {
     [students, attendance, batches]
   );
 
+  // Attendance by student has two views: the total of all days, and one day (with the percentage of that month till that day).
+  const [attView, setAttView] = useState<'total' | 'date'>('total');
+  const lastMarked = useMemo(() => attendance.filter(a => Object.keys(a.records ?? {}).length > 0).map(a => a.date).sort().pop() ?? toLocalISODate(new Date()), [attendance]);
+  const [pickedDate, setPickedDate] = useState('');
+  const attDate = pickedDate || lastMarked;
+  const attByDate = useMemo(() => {
+    const kids = [...students]
+      .filter(x => x.status !== 'inactive')
+      .sort((a, b) => a.rollNo.localeCompare(b.rollNo, undefined, { numeric: true }));
+    const info = (x: (typeof kids)[number]) => [x.rollNo, x.name, batches.find(b => b.id === x.batchId)?.name || '-'];
+    const pct = (list: string[]) => (list.length ? `${Math.round((list.filter(st => st === 'present' || st === 'late').length / list.length) * 100)}%` : '-');
+    const marks = (id: string, keep: (date: string) => boolean) => attendance.filter(a => keep(a.date) && a.records[id]).map(a => a.records[id] as string);
+    const word = (st: string) => st.charAt(0).toUpperCase() + st.slice(1);
+    const month = monthKey(attDate);
+    const day = new Date(`${attDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    return {
+      head: ['Roll no', 'Student', 'Batch', `On ${day}`, 'Present', 'Late', 'Absent', 'Excused', `% from 1st to ${day}`],
+      rows: kids.map(x => {
+        const today = marks(x.id, d => d === attDate);
+        const till = marks(x.id, d => monthKey(d) === month && d <= attDate);
+        const count = (k: string) => till.filter(st => st === k).length;
+        return [...info(x), today.length ? [...new Set(today)].map(word).join(', ') : 'Not marked', count('present'), count('late'), count('absent'), count('excused'), pct(till)];
+      }) as (string | number)[][],
+      right: [4, 5, 6, 7, 8]
+    };
+  }, [students, attendance, batches, attDate]);
+
   // month by month: what came in, what went out
   const pl = useMemo(() => {
     const byMonth = new Map<string, { collected: number; spent: number }>();
@@ -286,7 +313,7 @@ export const ReportsView: React.FC = () => {
       right: []
     }
   };
-  const current = tables[report];
+  const current = report === 'studentAtt' && attView === 'date' ? attByDate : tables[report];
 
 
   return (
@@ -362,6 +389,19 @@ export const ReportsView: React.FC = () => {
               <div className="text-xl font-bold text-rose-600 font-mono">{fees.cancelled.length}</div>
               <div className="text-[11px] text-slate-400">Not counted in the totals</div>
             </div>
+          </div>
+        )}
+
+        {report === 'studentAtt' && (
+          <div className="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3 print:hidden">
+            <div className="ui-tabs" role="group" aria-label="Attendance view">
+              {([['total', 'Total'], ['date', 'Date wise']] as const).map(([id, label]) => (
+                <button key={id} type="button" className="ui-tab" aria-pressed={attView === id} onClick={() => setAttView(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {attView === 'date' && <DatePicker value={attDate} max={toLocalISODate(new Date())} onChange={setPickedDate} label="Attendance date" />}
           </div>
         )}
 
