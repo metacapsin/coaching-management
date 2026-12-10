@@ -89,11 +89,6 @@ export const ReportsView: React.FC = () => {
   const [mailBusy, setMailBusy] = useState(false);
   const sendMonthMail = async () => {
     const label = monthLabel(mailMonth);
-    // the month that is running is not emailed (it is not complete yet)
-    if (!monthEnded) {
-      setMailState({ type: 'warn', text: `${label} has not ended yet, so it cannot be emailed now. Choose a date of ${monthLabel(lastMonth)} or an earlier month in the calendar. ${label} is sent after it ends (the server also does it by itself).` });
-      return;
-    }
     // no attendance in the month: say it, and say which months have attendance (before asking the server)
     if (!attendance.some(a => a.date.startsWith(mailMonth) && Object.keys(a.records ?? {}).length > 0)) {
       const have = [...new Set(attendance.filter(a => Object.keys(a.records ?? {}).length > 0).map(a => a.date.slice(0, 7)))].sort().reverse();
@@ -423,13 +418,13 @@ export const ReportsView: React.FC = () => {
             />
             {user?.role === 'admin' && (
               <>
-                <button onClick={() => void sendMonthMail()} disabled={mailBusy} className="ui-btn ui-btn-primary">
+                <button onClick={() => void sendMonthMail()} disabled={mailBusy || !monthEnded} className="ui-btn ui-btn-primary">
                   {mailBusy ? 'Sending…' : 'Email to parents'}
                 </button>
                 <span className="text-[11px] text-slate-400">
                   {monthEnded
                     ? `Emails the attendance % of ${monthLabel(mailMonth)}. The server also does it by itself when a new month starts.`
-                    : `${monthLabel(mailMonth)} can be emailed after it ends.`}
+                    : `${monthLabel(mailMonth)} has not ended yet. Choose a date of an earlier month to email.`}
                 </span>
                 {mailState && <p role="status" className={`w-full text-xs ${mailState.type === 'ok' ? 'text-emerald-700' : mailState.type === 'warn' ? 'text-amber-700' : 'text-rose-600'}`}>{mailState.text}</p>}
               </>
