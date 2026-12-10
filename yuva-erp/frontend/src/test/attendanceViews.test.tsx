@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('../Context/AuthContext', async original => ({ ...(await original<object>()), useAuth: () => ({ user: { id: 'a', role: 'admin', name: 'P' } }) }));
@@ -20,7 +20,14 @@ import { ReportsView } from '../components/views/ReportsView';
 const cells = () => [...document.querySelectorAll('tbody td')].map(td => td.textContent);
 
 describe('Attendance by student: date wise', () => {
-  afterEach(cleanup);
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 10));
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
   const open = (view: string) => {
     render(<ReportsView />);
     fireEvent.click(screen.getByRole('button', { name: 'Attendance by student' }));

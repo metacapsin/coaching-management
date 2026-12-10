@@ -7,7 +7,7 @@ import { ExportMenu } from '../ui/ExportMenu';
 import { formatINR, toLocalISODate } from '../utils/helpers';
 import { Download, Printer } from 'lucide-react';
 import { PageHeader } from '../ui/PageHeader';
-import { DatePicker, MonthPicker } from '../ui/Pickers';
+import { DatePicker } from '../ui/Pickers';
 
 type ReportId = 'fees' | 'profit' | 'exams' | 'admissions' | 'batches' | 'ledger' | 'studentAtt';
 
@@ -76,7 +76,15 @@ export const ReportsView: React.FC = () => {
     const d = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   })();
-  const [mailMonth, setMailMonth] = useState(lastMonth);
+  // One calendar for the whole tab: its date is the day of the "Date wise" view, and its month is the month that is emailed. At first it is the
+  // last class day of the last month.
+  const [pickedDate, setPickedDate] = useState('');
+  const attDate =
+    pickedDate ||
+    (attendance.filter(a => a.date.startsWith(lastMonth) && Object.keys(a.records ?? {}).length > 0).map(a => a.date).sort().pop() ??
+      toLocalISODate(new Date(new Date().getFullYear(), new Date().getMonth(), 0)));
+  const mailMonth = attDate.slice(0, 7);
+  const monthEnded = mailMonth <= lastMonth;
   const [mailState, setMailState] = useState<{ type: 'ok' | 'warn' | 'error'; text: string } | null>(null);
   const [mailBusy, setMailBusy] = useState(false);
   const sendMonthMail = async () => {
@@ -240,9 +248,6 @@ export const ReportsView: React.FC = () => {
 
   // Attendance by student has two views: the total of all days, and one day (with the percentage of that month till that day).
   const [attView, setAttView] = useState<'total' | 'date'>('total');
-  const lastMarked = useMemo(() => attendance.filter(a => Object.keys(a.records ?? {}).length > 0).map(a => a.date).sort().pop() ?? toLocalISODate(new Date()), [attendance]);
-  const [pickedDate, setPickedDate] = useState('');
-  const attDate = pickedDate || lastMarked;
   const attByDate = useMemo(() => {
     const kids = [...students]
       .filter(x => x.status !== 'inactive')
@@ -401,25 +406,29 @@ export const ReportsView: React.FC = () => {
                 </button>
               ))}
             </div>
-            {attView === 'date' && <DatePicker value={attDate} max={toLocalISODate(new Date())} onChange={setPickedDate} label="Attendance date" />}
-          </div>
-        )}
-
-        {report === 'studentAtt' && user?.role === 'admin' && (
-          <div className="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3 print:hidden">
-            <label className="text-xs font-medium text-slate-600" htmlFor="mail-month">
-              Email the attendance % of the month to the parents
-            </label>
-            <MonthPicker id="mail-month" value={mailMonth} max={lastMonth} onChange={setMailMonth} label="Month to email" />
-            <button
-              onClick={() => void sendMonthMail()}
-              disabled={mailBusy || !mailMonth}
-              className="ui-btn ui-btn-primary"
-            >
-              {mailBusy ? 'Sending…' : 'Email to parents'}
-            </button>
-            <span className="text-[11px] text-slate-400">The server also does it by itself for the last month, when a new month starts.</span>
-            {mailState && <p role="status" className={`w-full text-xs ${mailState.type === 'ok' ? 'text-emerald-700' : mailState.type === 'warn' ? 'text-amber-700' : 'text-rose-600'}`}>{mailState.text}</p>}
+            <DatePicker
+              value={attDate}
+              max={toLocalISODate(new Date())}
+              onChange={v => {
+                setPickedDate(v);
+                setAttView('date');
+                setMailState(null);
+              }}
+              label="Attendance date"
+            />
+            {user?.role === 'admin' && (
+              <>
+                <button onClick={() => void sendMonthMail()} disabled={mailBusy || !monthEnded} className="ui-btn ui-btn-primary">
+                  {mailBusy ? 'Sending…' : 'Email to parents'}
+                </button>
+                <span className="text-[11px] text-slate-400">
+                  {monthEnded
+                    ? `Emails the attendance % of ${monthLabel(mailMonth)}. The server also does it by itself when a new month starts.`
+                    : `${monthLabel(mailMonth)} has not ended yet. Choose a date of an earlier month to email.`}
+                </span>
+                {mailState && <p role="status" className={`w-full text-xs ${mailState.type === 'ok' ? 'text-emerald-700' : mailState.type === 'warn' ? 'text-amber-700' : 'text-rose-600'}`}>{mailState.text}</p>}
+              </>
+            )}
           </div>
         )}
 
