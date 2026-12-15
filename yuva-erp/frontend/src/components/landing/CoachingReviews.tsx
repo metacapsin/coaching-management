@@ -19,13 +19,14 @@ export const CoachingReviewsWindow: React.FC<{
   const [name, setName] = useState('');
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
+  const [website, setWebsite] = useState(''); // a trap for robots: people never see it
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
 
   const show = (next: CoachingReviews) => {
     setData(next);
-    onRating({ count: next.count, average: next.average });
+    onRating({ count: next.count, average: next.average, distribution: next.distribution });
   };
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export const CoachingReviewsWindow: React.FC<{
     setBusy(true);
     setError('');
     try {
-      show(await reviewsApi.add(orgId, { name, stars, comment }));
+      show(await reviewsApi.add(orgId, { name, stars, comment, website }));
       setSent(true);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
@@ -72,6 +73,22 @@ export const CoachingReviewsWindow: React.FC<{
         </div>
 
         <div className="px-4 sm:px-6 pb-5">
+        {data && data.count > 0 && data.distribution && (
+          <div className="mt-4 space-y-1" aria-label="Reviews by stars">
+            {[5, 4, 3, 2, 1].map(n => {
+              const k = data.distribution?.[n] ?? 0;
+              return (
+                <div key={n} className="flex items-center gap-2 text-xs text-ui-muted">
+                  <span className="w-6 text-right">{n}★</span>
+                  <div className="flex-1 h-2 rounded-full bg-ui-fill overflow-hidden">
+                    <div className="h-full rounded-full bg-amber-400" style={{ width: `${(k / data.count) * 100}%` }} />
+                  </div>
+                  <span className="w-6">{k}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
         {sent ? (
           <p role="status" className="mt-4 text-sm font-medium text-ui-success">Thank you, your review is shown below.</p>
         ) : (
@@ -87,6 +104,7 @@ export const CoachingReviewsWindow: React.FC<{
             </fieldset>
             <input value={name} onChange={e => setName(e.target.value)} maxLength={40} aria-label="Your name" placeholder="Your name" autoComplete="name" className="ui-input w-full" />
             <textarea value={comment} onChange={e => setComment(e.target.value)} maxLength={MAX_REVIEW} rows={3} aria-label="Comment" placeholder="Your experience (you may leave it empty)" className="ui-input w-full" />
+            <input value={website} onChange={e => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" className="hidden" />
             <p className="text-[11px] text-ui-muted">Your name, stars and comment are shown to everybody.</p>
             <button type="submit" disabled={busy} className="ui-btn ui-btn-primary">
               Publish review

@@ -37,7 +37,12 @@ describe('public reviews of a coaching', () => {
     assert.deepEqual(Object.keys(out.reviews[0]).sort(), ['comment', 'date', 'id', 'name', 'stars']);
     assert.equal(out.reviews[0].name, 'Mohan');
     const [, list] = await api.call('GET', '/api/public/coachings');
-    assert.deepEqual(list.coachings[0].rating, { count: 1, average: 4 });
+    assert.deepEqual(list.coachings[0].rating, { count: 1, average: 4, distribution: { 5: 0, 4: 1, 3: 0, 2: 0, 1: 0 } });
+    assert.deepEqual(out.distribution, { 5: 0, 4: 1, 3: 0, 2: 0, 1: 0 });
+    // a robot fills the hidden "website" field: it is answered as if saved, but nothing is saved
+    const [botStatus, bot] = await write({ name: 'Bot', stars: 5, comment: 'x', website: 'http://spam.example' });
+    assert.equal(botStatus, 200);
+    assert.equal(bot.count, 1);
   });
 
   it('turns away what is not a review', async () => {

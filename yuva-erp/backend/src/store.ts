@@ -170,11 +170,20 @@ export class Store {
   }
 
   /** How many reviews of a coaching are shown and the average of their stars (one decimal). */
-  async reviewSummary(orgId: string): Promise<{ count: number; average: number }> {
-    const [row] = await this.reviews
-      .aggregate([{ $match: { about: 'coaching', orgId, hidden: { $ne: true } } }, { $group: { _id: null, count: { $sum: 1 }, average: { $avg: '$stars' } } }])
+  async reviewSummary(orgId: string): Promise<{ count: number; average: number; distribution: Record<number, number> }> {
+    const rows = await this.reviews
+      .aggregate([{ $match: { about: 'coaching', orgId, hidden: { $ne: true } } }, { $group: { _id: '$stars', n: { $sum: 1 } } }])
       .toArray();
-    return { count: row?.count ?? 0, average: row ? Math.round(row.average * 10) / 10 : 0 };
+    const distribution: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    let count = 0;
+    let total = 0;
+    for (const r of rows) {
+      if (!(r._id in distribution)) continue;
+      distribution[r._id] = r.n;
+      count += r.n;
+      total += r._id * r.n;
+    }
+    return { count, average: count ? Math.round((total / count) * 10) / 10 : 0, distribution };
   }
 
   async reviewHide(reviewId: string, hidden: boolean): Promise<boolean> {

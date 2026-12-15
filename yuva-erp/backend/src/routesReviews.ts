@@ -37,6 +37,8 @@ route('/api/public/reviews/<org_id>', ['GET'], 'public', async (c) => answer(c, 
 route('/api/public/reviews/<org_id>', ['POST'], 'public', async (c) => {
   const org = await activeCoaching(c);
   const data = c.body();
+  // a hidden field that only a robot fills: it gets the same answer, and nothing is saved
+  if (typeof data.website === 'string' && data.website.trim() !== '') return answer(c, org.id);
   const name = text(data.name, MAX_NAME + 1);
   const comment = text(data.comment, MAX_COMMENT + 1);
   if (name.length < 2 || name.length > MAX_NAME) throw new HttpError(400, `Please write your name (2 to ${MAX_NAME} characters).`);
