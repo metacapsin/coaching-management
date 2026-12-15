@@ -20,7 +20,6 @@ export const CoachingReviewsWindow: React.FC<{
   const [data, setData] = useState<CoachingReviews | null>(null);
   const [name, setName] = useState('');
   const [stars, setStars] = useState(0);
-  const [hover, setHover] = useState(0);
   const [comment, setComment] = useState('');
   const [website, setWebsite] = useState(''); // a trap for robots: people never see it
   const [busy, setBusy] = useState(false);
@@ -94,14 +93,14 @@ export const CoachingReviewsWindow: React.FC<{
           <form onSubmit={submit} className="mt-5 pt-5 border-t border-ui-border">
             <p className="text-sm font-semibold">Rate this coaching</p>
             <p className="text-xs text-ui-muted">Tap a star. If you were a teacher, a student or a parent here, tell others how it was.</p>
-            <fieldset className="mt-2 flex items-center gap-1" onMouseLeave={() => setHover(0)}>
+            <fieldset className="mt-2 flex items-center gap-1">
               <legend className="sr-only">Stars</legend>
               {[1, 2, 3, 4, 5].map(n => (
-                <button key={n} type="button" aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`} aria-pressed={stars === n} onClick={() => setStars(n)} onMouseEnter={() => setHover(n)} className="p-0.5 rounded-lg">
-                  <Star aria-hidden="true" className={`w-9 h-9 transition-transform hover:scale-110 ${n <= (hover || stars) ? 'fill-amber-400 text-amber-500' : 'text-ui-disabled'}`} />
+                <button key={n} type="button" aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`} aria-pressed={stars === n} onClick={() => setStars(n)} className="p-0.5 rounded-lg">
+                  <Star aria-hidden="true" className={`w-9 h-9 ${n <= stars ? 'fill-amber-400 text-amber-500' : 'text-ui-disabled'}`} />
                 </button>
               ))}
-              {(hover || stars) > 0 && <span className="ml-2 text-sm font-medium text-ui-text-2">{LABELS[(hover || stars) - 1]}</span>}
+              {stars > 0 && <span className="ml-2 text-sm font-medium text-ui-text-2">{LABELS[stars - 1]}</span>}
             </fieldset>
             {stars > 0 && (
               <div className="mt-3 space-y-3">
