@@ -21,7 +21,6 @@ export const TAB_PATHS: Record<TabId, string> = {
   expenses: '/expenses',
   team: '/team',
   rules: '/rules',
-  review: '/write-review',
   settings: '/settings'
 };
 

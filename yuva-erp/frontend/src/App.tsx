@@ -27,7 +27,6 @@ import { EnquiriesView } from './components/views/EnquiriesView';
 import { NoticesView } from './components/views/NoticesView';
 import { MaterialView } from './components/views/MaterialView';
 import { LeavePage } from './components/views/LeavePage';
-import { ReviewView } from './components/views/ReviewView';
 import { PublicReviewsPage } from './components/landing/PublicReviewsPage';
 import { MailBanner } from './components/layout/MailBanner';
 import { ReportsView } from './components/views/ReportsView';
@@ -79,8 +78,7 @@ import { GraduationCap,
   Wallet,
   Library,
   ScrollText,
-  CalendarOff,
-  Star
+  CalendarOff
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { FeeTransaction, Student } from './types';
@@ -181,7 +179,7 @@ function MainApp() {
   const NAV_GROUP: Record<string, 'main' | 'learn' | 'manage'> = {
     dashboard: 'main', students: 'main', teachers: 'main', enquiries: 'main', attendance: 'main', fees: 'main', exams: 'main', batches: 'main',
     notifications: 'learn', notices: 'learn', material: 'learn', leave: 'learn', library: 'learn',
-    rules: 'manage', review: 'manage', reports: 'manage', expenses: 'manage', team: 'manage', settings: 'manage'
+    rules: 'manage', reports: 'manage', expenses: 'manage', team: 'manage', settings: 'manage'
   };
   const NAV_GROUP_LABEL = { main: 'Main menu', learn: 'Learning & notices', manage: 'Management' } as const;
 
@@ -203,7 +201,6 @@ function MainApp() {
     { id: 'reports', label: 'Reports', icon: BarChart3 },
     { id: 'expenses', label: 'Expenses & Profit', icon: Wallet },
     { id: 'team', label: role === 'admin' ? 'Team & Access' : 'My Account', icon: ShieldCheck },
-    { id: 'review', label: 'Write a Review', icon: Star },
     { id: 'settings', label: 'Institute Profile', icon: Settings }
   ];
 
@@ -296,8 +293,6 @@ function MainApp() {
         return <LibraryView />;
       case 'rules':
         return <RulesView />;
-      case 'review':
-        return <ReviewView />;
       case 'team':
         return <TeamView addTeacherSignal={addTeacherSignal} handledSignal={handledTeacherSignal} onAddClosed={backFromAddTeacher} />;
       case 'settings':
