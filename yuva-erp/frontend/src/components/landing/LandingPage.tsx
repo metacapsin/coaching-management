@@ -209,17 +209,30 @@ const CoachingCard: React.FC<{ co: PublicCoaching }> = ({ co }) => {
           </p>
         </div>
       </div>
-      <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
-        {rating && rating.count > 0 ? (
-          <>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
+        {co.google && (
+          <a
+            href={mapLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${co.google.place} on Google Maps`}
+            className="inline-flex items-center gap-1.5 hover:text-sky-300"
+          >
             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400/15 text-sm font-bold text-amber-200">
               <Star aria-hidden="true" className="w-4 h-4 fill-amber-400 text-amber-400" />
-              {rating.average.toFixed(1)}
+              {co.google.rating.toFixed(1)}
             </span>
-            <span>({plural(rating.count, 'review')})</span>
-          </>
+            <span>{co.google.count} Google reviews</span>
+          </a>
+        )}
+        {rating && rating.count > 0 ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="font-bold text-slate-200">{rating.average.toFixed(1)}</span>
+            <Star aria-hidden="true" className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            <span>({plural(rating.count, 'BatchSetu review')})</span>
+          </span>
         ) : (
-          <span className="py-1">No reviews yet</span>
+          !co.google && <span className="py-1">No reviews yet</span>
         )}
       </div>
       <div className="mt-4 rounded-xl bg-black/20 border border-white/5 p-3 flex items-center gap-3">

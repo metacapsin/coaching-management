@@ -1,6 +1,7 @@
 // The API routes, part 2: the Super Admin (coachings, payments; there is only ONE Super Admin), student photos and backups.
 
 import { isMapLink } from './profileRules.ts';
+import { googleRatingOf } from './googleRating.ts';
 import * as auth from './auth.ts';
 import { logoOf } from './logo.ts';
 import * as mailer from './mailer.ts';
@@ -96,24 +97,27 @@ async function newCoaching(c: Ctx, b: any, status: string): Promise<[any, any]> 
 
 route('/api/public/coachings', ['GET'], 'public', async (c) => {
   // the coachings on the platform, for the website: only the name, the principal's name and the contact number (a teacher who wants to join calls the principal)
-  const out: any[] = [];
-  for (const o of await c.root.orgActiveList()) {
-    const tenant = c.root.forOrg(o.id);
-    const principal = (await tenant.usersAll()).find((u) => u.role === 'admin');
-    const logoToken = await tenant.logoToken();
-    const mapLink = String((await tenant.profile())?.mapLink ?? '').trim();
-    out.push({
-      id: o.id,
-      name: o.name,
-      city: o.city ?? '',
-      principalName: principal?.name ?? '',
-      phone: principal?.phone ?? '',
-      email: principal?.email ?? '',
-      logoUrl: logoToken ? `/api/logo/${encodeURIComponent(o.id)}/${logoToken}` : '', // (the logo is the public face of the coaching)
-      mapLink: isMapLink(mapLink) ? mapLink : '', // (checked again: a restored backup is not checked when it is put back)
-      rating: await c.root.reviewSummary(o.id),
-    });
-  }
+  const out = await Promise.all(
+    (await c.root.orgActiveList()).map(async (o) => {
+      const tenant = c.root.forOrg(o.id);
+      const principal = (await tenant.usersAll()).find((u) => u.role === 'admin');
+      const logoToken = await tenant.logoToken();
+      const profile = (await tenant.profile()) ?? {};
+      const mapLink = String(profile.mapLink ?? '').trim();
+      return {
+        id: o.id,
+        name: o.name,
+        city: o.city ?? '',
+        principalName: principal?.name ?? '',
+        phone: principal?.phone ?? '',
+        email: principal?.email ?? '',
+        logoUrl: logoToken ? `/api/logo/${encodeURIComponent(o.id)}/${logoToken}` : '', // (the logo is the public face of the coaching)
+        mapLink: isMapLink(mapLink) ? mapLink : '', // (checked again: a restored backup is not checked when it is put back)
+        rating: await c.root.reviewSummary(o.id),
+        google: await googleRatingOf(o.id, o.name, String(profile.address || o.city || '')), // null without a Google key
+      };
+    }),
+  );
   return { coachings: out };
 });
 

@@ -422,7 +422,8 @@ export interface PublicCoaching {
   email?: string;
   logoUrl?: string;
   mapLink?: string; // the Google Maps link the principal wrote in the Institute Profile
-  rating?: { count: number; average: number }; // of the public reviews
+  rating?: { count: number; average: number }; // of the public reviews written on BatchSetu
+  google?: { rating: number; count: number; place: string } | null; // the rating of its Google listing (only when the server has a Google key)
 }
 
 // ---------- documents of a student (Aadhaar card, TC, character certificate...): only the principal adds and reads them ----------

@@ -20,7 +20,8 @@ vi.mock('../components/utils/api', async importOriginal => {
           principalName: `Owner ${i + 1}`,
           phone: '',
           email: '',
-          logoUrl: ''
+          logoUrl: '',
+          google: i === 0 ? { rating: 4.8, count: 52, place: 'Coaching 1' } : null
         }))
       )
   };
@@ -38,6 +39,14 @@ describe('the coachings on the home page', () => {
     expect(screen.queryByRole('button', { name: /See all coachings/ })).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Read the rules' })).toHaveLength(4);
   }, 20000);
+
+  it('shows the Google rating of a coaching, and nothing for one that has none', async () => {
+    total = 2;
+    render(<LandingPage />);
+    await waitFor(() => expect(screen.getByText('Coaching 2')).not.toBeNull());
+    expect(screen.getAllByText('52 Google reviews')).toHaveLength(1);
+    expect(screen.getAllByText('4.8').length).toBeGreaterThan(0);
+  });
 
   it('a single coaching has the link to its rules too', async () => {
     total = 1;

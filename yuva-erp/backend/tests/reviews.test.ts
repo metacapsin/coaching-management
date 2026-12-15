@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PASSWORD, dropDb, makeApi, newDb, startMongo, stopMongo } from './helpers.ts';
 import type { Api } from './helpers.ts';
 import { buildUser } from '../src/auth.ts';
+import { forgetGoogleRatings, overrideFetcher } from '../src/googleRating.ts';
 
 describe('public reviews of a coaching', () => {
   let db: ReturnType<typeof newDb>;
@@ -71,5 +72,39 @@ describe('public reviews of a coaching', () => {
     assert.equal(await link('https://maps.app.goo.gl/abc123'), 'https://maps.app.goo.gl/abc123');
     assert.equal(await link('javascript:alert(1)'), '');
     assert.equal(await link('https://google.com.evil.com/maps'), '');
+  });
+
+  it('shows the Google rating only with a key, and only when the Google listing is of this coaching', async () => {
+    const asked: any[] = [];
+    let answer: any = { places: [{ displayName: { text: 'My Coaching Classes' }, rating: 4.76, userRatingCount: 52 }] };
+    overrideFetcher(async (_url, init) => {
+      asked.push({ key: init.headers['X-Goog-Api-Key'], body: JSON.parse(init.body) });
+      return { ok: true, json: async () => answer };
+    });
+    const google = async () => (await api.call('GET', '/api/public/coachings'))[1].coachings[0].google;
+    try {
+      delete process.env.GOOGLE_PLACES_API_KEY;
+      forgetGoogleRatings();
+      assert.equal(await google(), null);
+      assert.equal(asked.length, 0); // no key: Google is not asked
+
+      process.env.GOOGLE_PLACES_API_KEY = 'test-key';
+      assert.deepEqual(await google(), { rating: 4.8, count: 52, place: 'My Coaching Classes' });
+      assert.equal(asked[0].key, 'test-key');
+      assert.match(asked[0].body.textQuery, /My Coaching/);
+      await google();
+      assert.equal(asked.length, 1); // the answer is kept: Google is not asked for every visitor
+
+      forgetGoogleRatings();
+      answer = { places: [{ displayName: { text: 'Totally Other Shop' }, rating: 5, userRatingCount: 900 }] };
+      assert.equal(await google(), null); // another business with the same search words is not taken
+      forgetGoogleRatings();
+      answer = {};
+      assert.equal(await google(), null);
+    } finally {
+      delete process.env.GOOGLE_PLACES_API_KEY;
+      overrideFetcher(null);
+      forgetGoogleRatings();
+    }
   });
 });
