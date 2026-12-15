@@ -34,6 +34,7 @@ import { ApiError } from '../utils/api';
 import type { AuthUser } from '../utils/api';
 import { useAuth } from '../../Context/AuthContext';
 import { superApi, useOrgs } from './superApi';
+import { ReviewsPanel } from './ReviewsPanel';
 import type { ActivityEntry, OrgStatus, OrgSummary } from './superApi';
 import { PageHeader } from '../ui/PageHeader';
 import { Field } from '../ui/Field';
@@ -772,6 +773,8 @@ You may write the reason (the principal gets it). Press Cancel to keep the reque
           </div>
         )}
       </section>
+
+      <ReviewsPanel />
 
       <ActivityPanel stamp={`${done} ${orgs.map(o => o.id + o.status).join()}`} />
 

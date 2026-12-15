@@ -11,6 +11,7 @@ import { makeLimiters, mountRoutes } from './http.ts';
 import './routes.ts';
 import './routesSuper.ts';
 import './routesModules.ts';
+import './routesReviews.ts';
 import { Store } from './store.ts';
 
 export interface Settings {

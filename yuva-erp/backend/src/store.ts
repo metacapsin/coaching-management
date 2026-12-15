@@ -6,7 +6,7 @@
 // which coaching it belongs to (orgId). The super admins belong to the "platform" pseudo coaching.
 //
 // Collections:
-//   users, sessions, orgs, leads  shared
+//   users, sessions, orgs, leads, reviews  shared
 //   meta ("version", "profile", "present"), audit, photos, backups and one collection per list (below)  per coaching
 
 import crypto from 'node:crypto';
@@ -76,6 +76,7 @@ export class Store {
   sessions: Collection<any>;
   orgs: Collection<any>;
   leads: Collection<any>;
+  reviews: Collection<any>;
   meta: Collection<any>;
   auditCol: Collection<any>;
   photos: Collection<any>;
@@ -93,6 +94,7 @@ export class Store {
     this.sessions = db.collection('sessions');
     this.orgs = db.collection('orgs');
     this.leads = db.collection('leads'); // "Book a demo" requests from the public website
+    this.reviews = db.collection('reviews'); // one for each account that wrote one (the /reviews page)
     // the data of this coaching
     this.meta = db.collection(prefix + 'meta');
     this.auditCol = db.collection(prefix + 'audit');
@@ -155,6 +157,37 @@ export class Store {
     return (await this.leads.deleteOne({ _id: leadId })).deletedCount;
   }
 
+  // ---------- reviews of BatchSetu (shared: the _id is the account) ----------
+
+  async reviewOf(userId: string): Promise<any> {
+    return clean(await this.reviews.findOne({ _id: userId }));
+  }
+
+  async reviewSave(review: any): Promise<void> {
+    await this.reviews.replaceOne({ _id: review.userId }, { ...review, _id: review.userId }, { upsert: true });
+  }
+
+  async reviewRemove(userId: string): Promise<void> {
+    await this.reviews.deleteOne({ _id: userId });
+  }
+
+  async reviewList(withHidden: boolean, limit: number): Promise<any[]> {
+    const query = withHidden ? {} : { hidden: { $ne: true } };
+    return (await this.reviews.find(query).sort('updatedAt', -1).limit(limit).toArray()).map(clean);
+  }
+
+  /** How many reviews are shown and the average of their stars (one decimal). */
+  async reviewSummary(): Promise<{ count: number; average: number }> {
+    const [row] = await this.reviews
+      .aggregate([{ $match: { hidden: { $ne: true } } }, { $group: { _id: null, count: { $sum: 1 }, average: { $avg: '$stars' } } }])
+      .toArray();
+    return { count: row?.count ?? 0, average: row ? Math.round(row.average * 10) / 10 : 0 };
+  }
+
+  async reviewHide(reviewId: string, hidden: boolean): Promise<boolean> {
+    return (await this.reviews.updateOne({ id: reviewId }, { $set: { hidden } })).matchedCount === 1;
+  }
+
   async orgActiveList(): Promise<any[]> {
     return (await this.orgList()).filter((o) => o.status === 'active');
   }
@@ -167,6 +200,7 @@ export class Store {
       if (names.has(col.collectionName)) await col.drop();
     }
     await this.users.deleteMany({ orgId: this.org });
+    await this.reviews.deleteMany({ orgId: this.org });
     this.tenants.delete(this.org);
   }
 
@@ -260,7 +294,8 @@ export class Store {
   }
 
   async removeUser(userId: string): Promise<void> {
-    await this.users.deleteOne({ _id: userId, orgId: this.org });
+    const { deletedCount } = await this.users.deleteOne({ _id: userId, orgId: this.org });
+    if (deletedCount) await this.reviewRemove(userId); // the review goes with the account
   }
 
   // ---------- sessions ----------
