@@ -1,17 +1,29 @@
 import { request } from './api';
 
-// The reviews of BatchSetu: the public list, and the list of the Super Admin.
+// The public reviews of the coachings (nobody signs in to read or write one), and the list of the Super Admin.
 
 export interface PublicReview {
   id: string;
-  name: string; // the first name only
+  name: string;
   stars: number;
   comment: string;
   date: string; // YYYY-MM-DD
 }
 
+export interface Rating {
+  count: number;
+  average: number;
+}
+
+export type CoachingReviews = Rating & { reviews: PublicReview[] };
+
+export const MAX_REVIEW = 500;
+
+const path = (orgId: string) => `/public/reviews/${encodeURIComponent(orgId)}`;
+
 export const reviewsApi = {
-  list: () => request<{ count: number; average: number; reviews: PublicReview[] }>('GET', '/public/reviews', undefined, { auth: false }),
-  all: () => request<{ reviews: (PublicReview & { hidden: boolean })[] }>('GET', '/super/reviews').then(r => r.reviews),
+  list: (orgId: string) => request<CoachingReviews>('GET', path(orgId), undefined, { auth: false }),
+  add: (orgId: string, review: { name: string; stars: number; comment: string }) => request<CoachingReviews>('POST', path(orgId), review, { auth: false }),
+  all: () => request<{ reviews: (PublicReview & { coaching: string; hidden: boolean })[] }>('GET', '/super/reviews').then(r => r.reviews),
   setHidden: (id: string, hidden: boolean) => request<unknown>('PUT', `/super/reviews/${id}`, { hidden })
 };

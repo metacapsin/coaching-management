@@ -44,6 +44,7 @@ export const ReviewsPanel: React.FC = () => {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="text-sm font-semibold text-ui-text">{r.name}</span>
+                {r.coaching && <span className="text-xs text-ui-muted">for {r.coaching}</span>}
                 <Stars value={r.stars} className="w-3.5 h-3.5" />
                 <span className="text-xs text-ui-muted">{formatDate(r.date)}</span>
                 {r.hidden && <span className="ui-badge ui-badge-warning">Hidden</span>}

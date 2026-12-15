@@ -18,6 +18,10 @@ const RULES: Record<string, [(v: string) => boolean, string]> = {
   phone: [(v) => v === '' || (/^[0-9+()/,.\s-]+$/.test(v) && v.replace(/\D/g, '').length >= 6), 'The phone number can have only numbers (and + - / , ), at least 6 of them.'],
   email: [(v) => v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Write a full email address, like office@example.com.'],
   website: [(v) => v === '' || /^(https?:\/\/)?([^\s/.]+\.)+[^\s/.]{2,}([/?#]\S*)?$/i.test(v), 'Write the website like www.example.com.'],
+  mapLink: [
+    (v) => v === '' || /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.page|g\.co|maps\.google\.(com|co\.in)|(www\.)?google\.(com|co\.in)\/maps|search\.google\.com\/local\/writereview)([/?#]\S*)?$/i.test(v),
+    'Paste the link from Google Maps (Share, then Copy link).'
+  ],
   upiId: [(v) => v === '' || /^[\w.-]{2,}@[a-z][a-z0-9.-]*$/i.test(v), 'Write the UPI ID like name@bank.'],
 };
 

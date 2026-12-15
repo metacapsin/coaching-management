@@ -1,5 +1,6 @@
 // The API routes, part 2: the Super Admin (coachings, payments; there is only ONE Super Admin), student photos and backups.
 
+import { isMapLink } from './profileRules.ts';
 import * as auth from './auth.ts';
 import { logoOf } from './logo.ts';
 import * as mailer from './mailer.ts';
@@ -100,6 +101,7 @@ route('/api/public/coachings', ['GET'], 'public', async (c) => {
     const tenant = c.root.forOrg(o.id);
     const principal = (await tenant.usersAll()).find((u) => u.role === 'admin');
     const logoToken = await tenant.logoToken();
+    const mapLink = String((await tenant.profile())?.mapLink ?? '').trim();
     out.push({
       id: o.id,
       name: o.name,
@@ -108,6 +110,8 @@ route('/api/public/coachings', ['GET'], 'public', async (c) => {
       phone: principal?.phone ?? '',
       email: principal?.email ?? '',
       logoUrl: logoToken ? `/api/logo/${encodeURIComponent(o.id)}/${logoToken}` : '', // (the logo is the public face of the coaching)
+      mapLink: isMapLink(mapLink) ? mapLink : '', // (checked again: a restored backup is not checked when it is put back)
+      rating: await c.root.reviewSummary(o.id),
     });
   }
   return { coachings: out };

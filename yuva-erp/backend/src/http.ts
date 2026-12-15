@@ -28,6 +28,7 @@ export interface Limiters {
   login: auth.Limiter;
   ip: auth.Limiter;
   register: auth.Limiter;
+  review: auth.Limiter;
 }
 
 export function makeLimiters(): Limiters {
@@ -35,6 +36,7 @@ export function makeLimiters(): Limiters {
     login: new auth.Limiter(5, 15 * MINUTE, 15 * MINUTE),
     ip: new auth.Limiter(40, 15 * MINUTE, 15 * MINUTE),
     register: new auth.Limiter(20, 60 * MINUTE, 60 * MINUTE),
+    review: new auth.Limiter(5, 60 * MINUTE, 60 * MINUTE),
   };
 }
 

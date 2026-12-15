@@ -94,7 +94,7 @@ export class Store {
     this.sessions = db.collection('sessions');
     this.orgs = db.collection('orgs');
     this.leads = db.collection('leads'); // "Book a demo" requests from the public website
-    this.reviews = db.collection('reviews'); // one for each account that wrote one (the /reviews page)
+    this.reviews = db.collection('reviews'); // the reviews of the coachings, written on the website
     // the data of this coaching
     this.meta = db.collection(prefix + 'meta');
     this.auditCol = db.collection(prefix + 'audit');
@@ -157,29 +157,22 @@ export class Store {
     return (await this.leads.deleteOne({ _id: leadId })).deletedCount;
   }
 
-  // ---------- reviews of BatchSetu (shared: the _id is the account) ----------
+  // ---------- reviews of the coachings (written on the website, shared collection) ----------
 
-  async reviewOf(userId: string): Promise<any> {
-    return clean(await this.reviews.findOne({ _id: userId }));
+  async reviewAdd(review: any): Promise<void> {
+    await this.reviews.insertOne({ ...review, _id: review.id, about: 'coaching' });
   }
 
-  async reviewSave(review: any): Promise<void> {
-    await this.reviews.replaceOne({ _id: review.userId }, { ...review, _id: review.userId }, { upsert: true });
+  /** The newest first; of one coaching, or of all of them (orgId null). */
+  async reviewList(orgId: string | null, withHidden: boolean, limit: number): Promise<any[]> {
+    const query = { about: 'coaching', ...(orgId === null ? {} : { orgId }), ...(withHidden ? {} : { hidden: { $ne: true } }) };
+    return (await this.reviews.find(query).sort('createdAt', -1).limit(limit).toArray()).map(clean);
   }
 
-  async reviewRemove(userId: string): Promise<void> {
-    await this.reviews.deleteOne({ _id: userId });
-  }
-
-  async reviewList(withHidden: boolean, limit: number): Promise<any[]> {
-    const query = withHidden ? {} : { hidden: { $ne: true } };
-    return (await this.reviews.find(query).sort('updatedAt', -1).limit(limit).toArray()).map(clean);
-  }
-
-  /** How many reviews are shown and the average of their stars (one decimal). */
-  async reviewSummary(): Promise<{ count: number; average: number }> {
+  /** How many reviews of a coaching are shown and the average of their stars (one decimal). */
+  async reviewSummary(orgId: string): Promise<{ count: number; average: number }> {
     const [row] = await this.reviews
-      .aggregate([{ $match: { hidden: { $ne: true } } }, { $group: { _id: null, count: { $sum: 1 }, average: { $avg: '$stars' } } }])
+      .aggregate([{ $match: { about: 'coaching', orgId, hidden: { $ne: true } } }, { $group: { _id: null, count: { $sum: 1 }, average: { $avg: '$stars' } } }])
       .toArray();
     return { count: row?.count ?? 0, average: row ? Math.round(row.average * 10) / 10 : 0 };
   }
@@ -294,8 +287,7 @@ export class Store {
   }
 
   async removeUser(userId: string): Promise<void> {
-    const { deletedCount } = await this.users.deleteOne({ _id: userId, orgId: this.org });
-    if (deletedCount) await this.reviewRemove(userId); // the review goes with the account
+    await this.users.deleteOne({ _id: userId, orgId: this.org });
   }
 
   // ---------- sessions ----------

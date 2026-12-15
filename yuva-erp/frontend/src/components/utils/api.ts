@@ -421,6 +421,8 @@ export interface PublicCoaching {
   phone?: string;
   email?: string;
   logoUrl?: string;
+  mapLink?: string; // the Google Maps link the principal wrote in the Institute Profile
+  rating?: { count: number; average: number }; // of the public reviews
 }
 
 // ---------- documents of a student (Aadhaar card, TC, character certificate...): only the principal adds and reads them ----------

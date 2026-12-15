@@ -27,7 +27,6 @@ import { EnquiriesView } from './components/views/EnquiriesView';
 import { NoticesView } from './components/views/NoticesView';
 import { MaterialView } from './components/views/MaterialView';
 import { LeavePage } from './components/views/LeavePage';
-import { PublicReviewsPage } from './components/landing/PublicReviewsPage';
 import { MailBanner } from './components/layout/MailBanner';
 import { ReportsView } from './components/views/ReportsView';
 import { ExpensesView } from './components/views/ExpensesView';
@@ -601,8 +600,6 @@ export default function App() {
   useCardTables(); // on a phone the lists become cards (no sideways scroll)
   // the page of a parent from a fee notice: no sign in, no app
   if (window.location.pathname === '/pay') return <PayPage />;
-  // the reviews of BatchSetu: open to anybody, signed in or not
-  if (window.location.pathname === '/reviews') return <PublicReviewsPage />;
   return (
     <AuthProvider>
       <AuthGate />

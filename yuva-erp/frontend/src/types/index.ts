@@ -165,6 +165,7 @@ export interface InstituteProfile {
   phone: string;
   email: string;
   website: string;
+  mapLink?: string; // the link of the coaching on Google Maps (the website shows a button with it)
   currencySymbol: string;
   academicYear: string;
   signatoryTitle: string;

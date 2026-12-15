@@ -17,7 +17,7 @@ export const SOCIAL: { key: 'facebook' | 'x' | 'linkedin' | 'instagram' | 'mediu
   { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/md-sahil-alam-2604883a6' }, // the profile of Md Sahil Alam
   { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/' },
   { key: 'medium', label: 'Medium', url: 'https://medium.com/' },
-  { key: 'reviews', label: 'Reviews', url: '/reviews' } // the reviews written in the app
+  { key: 'reviews', label: 'Reviews', url: '#coachings' } // the coaching cards, where the reviews are
 ];
 
 // Real quotes of real coachings (with their permission). While this list is empty the page shows no testimonials.

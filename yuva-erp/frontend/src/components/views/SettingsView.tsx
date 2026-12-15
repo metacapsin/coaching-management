@@ -31,6 +31,7 @@ const PROFILE_FIELDS: { key: string; label: string; mono?: boolean; wide?: boole
   { key: 'signatoryName', label: 'Signature name (written as the signature on receipts, admit cards and results)' },
   { key: 'address', label: 'Campus Physical Address', wide: true },
   { key: 'website', label: 'Website' },
+  { key: 'mapLink', label: 'Google Maps link (the "Google Map" button of the website)', wide: true },
   { key: 'phone', label: 'Official Front-Desk Phone' },
   { key: 'email', label: 'Admissions Inquiries Email', type: 'email' },
   { key: 'upiId', label: 'UPI ID to receive fees (the "Pay now" button of fee notices pays here)', mono: true, wide: true }

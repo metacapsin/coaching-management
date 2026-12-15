@@ -30,10 +30,14 @@ import {
   Lock,
   Eye,
   Star
+,  MapPin
 } from 'lucide-react';
 import { AuthPage } from '../auth/AuthPage';
 import { listCoachings, type PublicCoaching } from '../utils/api';
 import { Carousel } from './Carousel';
+import { CoachingReviewsWindow } from './CoachingReviews';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
+import { plural, toWhatsAppNumber } from '../utils/helpers';
 import { useLang } from '../../i18n/LangContext';
 import { SITE_INFO, SOCIAL, SCREENSHOTS, TESTIMONIALS } from '../../data/siteInfo';
 import { CountUp, FloatingButtons, Reveal, prefersReducedMotion, useTicker } from './LandingMotion';
@@ -165,13 +169,25 @@ const DAY: { title: string; text: string }[] = [
   { title: 'Month end: reports', text: 'Fees collected, expenses, salaries and profit. Download the reports as PDF or Excel.' }
 ];
 
+// Straight into the chat. On a phone wa.me opens the WhatsApp app; on a computer it would stop at a page of its own
+// ("Continue to chat"), so WhatsApp Web is opened with the chat itself.
+export const chatLink = (phone: string, text: string, agent = navigator.userAgent) => {
+  const to = toWhatsAppNumber(phone);
+  const message = encodeURIComponent(text);
+  return /Android|iPhone|iPad|iPod/i.test(agent) ? `https://wa.me/${to}?text=${message}` : `https://web.whatsapp.com/send?phone=${to}&text=${message}`;
+};
+
 // One coaching on the website: its logo (or first letter), name and city, and its principal with the contact number.
 const CoachingCard: React.FC<{ co: PublicCoaching }> = ({ co }) => {
   const [failed, setFailed] = useState(false);
+  const [reviewsOpen, setReviewsOpen] = useState(false);
+  const [rating, setRating] = useState(co.rating);
+  // the link the coaching gave; without one, Google Maps searches for its name and city
+  const mapLink = co.mapLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([co.name, co.city].filter(Boolean).join(' '))}`;
   const principal = co.principalName || 'Owner';
   const initials = principal.split(/\s+/).map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
   return (
-    <div className="lp-lift relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-sky-400/40">
+    <div className="lp-lift relative flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-sky-400/40">
       {/* the sample coaching of the platform (id "default") is marked in the corner */}
       {co.id === 'default' && (
         <span className="absolute top-3 right-3 text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">Dummy coaching</span>
@@ -183,9 +199,28 @@ const CoachingCard: React.FC<{ co: PublicCoaching }> = ({ co }) => {
           <span className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg font-bold shrink-0">{co.name.trim().charAt(0).toUpperCase()}</span>
         )}
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-white truncate">{co.name}</h3>
-          {co.city && <p className="text-[11px] text-slate-400 truncate">{co.city}</p>}
+          <h3 className="text-base font-bold text-white line-clamp-2 break-words">{co.name}</h3>
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-400 min-w-0">
+            <MapPin className="w-3.5 h-3.5 shrink-0 text-rose-400" />
+            {co.city && <span className="truncate">{co.city} ·</span>}
+            <a href={mapLink} target="_blank" rel="noopener noreferrer" className="shrink-0 text-sky-300 hover:underline">
+              Google Map
+            </a>
+          </p>
         </div>
+      </div>
+      <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
+        {rating && rating.count > 0 ? (
+          <>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400/15 text-sm font-bold text-amber-200">
+              <Star aria-hidden="true" className="w-4 h-4 fill-amber-400 text-amber-400" />
+              {rating.average.toFixed(1)}
+            </span>
+            <span>({plural(rating.count, 'review')})</span>
+          </>
+        ) : (
+          <span className="py-1">No reviews yet</span>
+        )}
       </div>
       <div className="mt-4 rounded-xl bg-black/20 border border-white/5 p-3 flex items-center gap-3">
         <span className="w-10 h-10 rounded-full bg-slate-600 text-white flex items-center justify-center text-xs font-bold shrink-0">{initials}</span>
@@ -206,9 +241,43 @@ const CoachingCard: React.FC<{ co: PublicCoaching }> = ({ co }) => {
           )}
         </div>
       </div>
-      <a href={`/rules/${encodeURIComponent(co.id)}`} className="inline-block text-sm text-sky-300 hover:underline mt-3">
+      <div className="mt-auto pt-4 flex items-center gap-2">
+        {/* straight to the principal of the coaching: a call, or a chat on WhatsApp */}
+        {co.phone && (
+          <>
+            <a
+              href={`tel:${co.phone.replace(/[^+\d]/g, '')}`}
+              aria-label={`Call ${co.name}`}
+              title="Call"
+              className="w-11 h-11 shrink-0 inline-flex items-center justify-center text-sky-300 border border-sky-400/40 hover:bg-sky-500/10 rounded-xl transition-colors"
+            >
+              <Phone className="w-5 h-5" />
+            </a>
+            <a
+              href={chatLink(co.phone, `Hello, I want to ask about ${co.name}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Chat with ${co.name} on WhatsApp`}
+              title="WhatsApp"
+              className="w-11 h-11 shrink-0 inline-flex items-center justify-center bg-emerald-500/10 border border-emerald-400/40 hover:bg-emerald-500/20 rounded-xl transition-colors"
+            >
+              <WhatsAppIcon className="w-5 h-5" />
+            </a>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => setReviewsOpen(true)}
+          className="flex-1 h-11 inline-flex items-center justify-center gap-2 px-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl transition-colors"
+        >
+          <Star className="w-4 h-4 shrink-0" />
+          Reviews
+        </button>
+      </div>
+      <a href={`/rules/${encodeURIComponent(co.id)}`} className="self-start text-xs text-slate-400 hover:text-sky-300 hover:underline mt-2">
         Read the rules
       </a>
+      {reviewsOpen && <CoachingReviewsWindow orgId={co.id} coaching={co.name} onClose={() => setReviewsOpen(false)} onRating={setRating} />}
     </div>
   );
 };
@@ -246,7 +315,7 @@ const AllCoachingsWindow: React.FC<{ coachings: PublicCoaching[]; onClose: () =>
         {shown.length === 0 ? (
           <p className="mt-8 text-center text-sm text-slate-400">No coaching found.</p>
         ) : (
-          <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {shown.map(co => (
               <CoachingCard key={co.id} co={co} />
             ))}
@@ -542,7 +611,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
         <section id="coachings" className="scroll-mt-16 bg-[#0f172a] pb-14">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">{'— '}{tr('Coachings on BatchSetu')}{' —'}</p>
-            <Reveal stagger className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Reveal stagger className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {coachings.slice(0, FEATURED_COACHINGS).map(co => (
                 <CoachingCard key={co.id} co={co} />
               ))}
@@ -772,7 +841,7 @@ export const LandingPage: React.FC<{ signedIn?: { text: string; onContinue: () =
                   <a
                     key={x.key}
                     href={x.url}
-                    target="_blank"
+                    target={x.url.startsWith('#') ? undefined : '_blank'}
                     rel="noopener noreferrer"
                     aria-label={x.label}
                     title={x.label}
